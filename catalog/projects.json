@@ -1,0 +1,342 @@
+{
+  "$schema": "./schema.json",
+  "version": 1,
+  "organization": {
+    "login": "DEV-VERN",
+    "displayName": "VΞRN",
+    "url": "https://github.com/DEV-VERN",
+    "profileRepository": "DEV-VERN/.github",
+    "profilePath": "profile/README.md",
+    "maintainer": "NeonMC23",
+    "maintainerUrl": "https://github.com/NeonMC23"
+  },
+  "presentation": {
+    "hero": {
+      "dark": "assets/branding/banner-dark.svg",
+      "light": "assets/branding/banner-light.svg",
+      "alt": "VΞRN — DEV-VERN open-source ecosystem"
+    },
+    "tagline": "Open-source systems, local AI and developer tools.",
+    "intro": [
+      "**DEV-VERN** is the home of **VΞRN** — an open-source ecosystem for people who want to understand systems, not just use them. It brings together knowledge platforms, local AI tooling, native desktop software and developer utilities.",
+      "Every project is presented where it already lives. DEV-VERN repositories carry an **ORG-OWNED** badge, the maintainer's independent projects are marked **PERSONAL**, and any third-party project would be marked **EXTERNAL**. Ownership is never altered: nothing is transferred, forked for presentation or duplicated by this showcase, and forks always link back to their upstream."
+    ],
+    "sections": {
+      "featured": {
+        "title": "Featured Projects",
+        "description": "Six projects that show the range of the ecosystem — from a self-hosted knowledge platform to local inference, Linux hardware control and native desktop software."
+      },
+      "ecosystem": {
+        "title": "Ecosystem",
+        "description": "Every catalogued project grouped by the problem it solves. Follow a category name to its repositories."
+      },
+      "additional": {
+        "title": "Additional Projects",
+        "description": "More tools and experiments from the same ecosystem, listed in editorial order."
+      },
+      "community": {
+        "title": "Community and Links",
+        "description": "Where to find the organization, follow the work and join the conversation."
+      }
+    },
+    "links": [
+      {
+        "label": "DEV-VERN on GitHub",
+        "url": "https://github.com/DEV-VERN",
+        "description": "The organization profile, its repositories and public activity."
+      },
+      {
+        "label": "NeonMC23 — maintainer",
+        "url": "https://github.com/NeonMC23",
+        "description": "Personal GitHub account of the DEV-VERN maintainer and author of the independent projects."
+      },
+      {
+        "label": "VΞRN — live site",
+        "url": "https://dev-vern.github.io/VERN/",
+        "description": "The published VΞRN knowledge platform, served as a static site from DEV-VERN/VERN."
+      },
+      {
+        "label": "VΞRN community — Discord",
+        "url": "https://discord.gg/VAK8RP43a9",
+        "description": "Community chat linked from the VERN site."
+      }
+    ],
+    "footer": "VΞRN · DEV-VERN — generated from the showcase catalog and public GitHub metadata. Edit catalog/projects.json instead of this file."
+  },
+  "categories": [
+    {
+      "id": "knowledge",
+      "title": "Knowledge & Learning",
+      "description": "Documentation, guided curricula and local-first knowledge environments.",
+      "order": 10
+    },
+    {
+      "id": "local-ai",
+      "title": "Local AI & Inference",
+      "description": "On-device inference runtimes, model tooling and private translation.",
+      "order": 20
+    },
+    {
+      "id": "desktop",
+      "title": "Desktop & Systems",
+      "description": "Native desktop applications, Linux hardware tools and shell customization.",
+      "order": 30
+    },
+    {
+      "id": "developer-tools",
+      "title": "Developer Tools",
+      "description": "Utilities that streamline local development, Git workflows and terminal setups.",
+      "order": 40
+    },
+    {
+      "id": "web-apps",
+      "title": "Web & Local-first Apps",
+      "description": "Self-contained browser tools built with open web technologies.",
+      "order": 50
+    }
+  ],
+  "projects": [
+    {
+      "id": "vern",
+      "name": "VERN",
+      "displayName": "VΞRN",
+      "owner": "DEV-VERN",
+      "url": "https://github.com/DEV-VERN/VERN",
+      "description": "A static, self-hosted technology knowledge site with guided learning tracks and a JSON-driven reference library. It documents rather than advertises.",
+      "category": "knowledge",
+      "ownership": "organization",
+      "featured": true,
+      "order": 10,
+      "labels": ["Static knowledge site", "Guided tracks", "Self-hosted"],
+      "upstream": "NeonMC23/VERN",
+      "presentation": {
+        "accent": "pink",
+        "monogram": "VΞ",
+        "motif": "grid"
+      }
+    },
+    {
+      "id": "ramforge",
+      "name": "RAMforge",
+      "owner": "NeonMC23",
+      "url": "https://github.com/NeonMC23/RAMforge",
+      "description": "The central local-inference runtime of the RAMforge ecosystem: inference orchestration, memory and device management, model execution and an official CLI over llama.cpp.",
+      "category": "local-ai",
+      "ownership": "personal",
+      "featured": true,
+      "order": 20,
+      "labels": ["Inference runtime", "GGUF models", "Rust CLI"],
+      "presentation": {
+        "accent": "green",
+        "monogram": "RF",
+        "motif": "circuit"
+      }
+    },
+    {
+      "id": "neosense",
+      "name": "NeoSense",
+      "owner": "DEV-VERN",
+      "url": "https://github.com/DEV-VERN/NeoSense",
+      "description": "A modern CLI and supervisor around NBFC (Notebook FanControl) for Linux, inspired by Acer NitroSense: safe, observable fan control for compatible laptops.",
+      "category": "desktop",
+      "ownership": "organization",
+      "featured": true,
+      "order": 30,
+      "labels": ["Linux fan control", "CLI + supervisor", "NBFC"],
+      "upstream": "NeonMC23/NeoSense",
+      "presentation": {
+        "accent": "orange",
+        "monogram": "NS",
+        "motif": "grid"
+      }
+    },
+    {
+      "id": "fluent",
+      "name": "Fluent",
+      "owner": "DEV-VERN",
+      "url": "https://github.com/DEV-VERN/Fluent",
+      "description": "A local AI-powered translation application that delivers high-quality translations without relying on cloud services.",
+      "category": "local-ai",
+      "ownership": "organization",
+      "featured": true,
+      "order": 40,
+      "labels": ["Local translation", "Offline AI", "Desktop app"],
+      "upstream": "NeonMC23/Fluent",
+      "presentation": {
+        "accent": "violet",
+        "monogram": "FL",
+        "motif": "dots"
+      }
+    },
+    {
+      "id": "flux",
+      "name": "Flux",
+      "owner": "NeonMC23",
+      "url": "https://github.com/NeonMC23/Flux",
+      "description": "A native, cross-platform desktop music player in Rust: an Iced GUI and a terminal app sharing one core library and playback engine. Successor to Flow.",
+      "category": "desktop",
+      "ownership": "personal",
+      "featured": true,
+      "order": 50,
+      "labels": ["Native desktop", "Music player", "Iced + TUI"],
+      "presentation": {
+        "accent": "cyan",
+        "monogram": "FX",
+        "motif": "circuit"
+      }
+    },
+    {
+      "id": "lidar-hd-viewer",
+      "name": "LiDAR-HD-Viewer",
+      "owner": "NeonMC23",
+      "url": "https://github.com/NeonMC23/LiDAR-HD-Viewer",
+      "description": "A desktop viewer for .laz and .las LiDAR point clouds with multi-tile loading, LOD rendering, satellite color projection and opaque surface rendering.",
+      "category": "desktop",
+      "ownership": "personal",
+      "featured": true,
+      "order": 60,
+      "labels": ["LiDAR point clouds", "PyQt6 + OpenGL", "Desktop viewer"],
+      "presentation": {
+        "accent": "blue",
+        "monogram": "LV",
+        "motif": "dots"
+      }
+    },
+    {
+      "id": "forgecore",
+      "name": "forgeCORE",
+      "owner": "NeonMC23",
+      "url": "https://github.com/NeonMC23/forgeCORE",
+      "description": "The independent foundation beneath RAMforge: a thin, high-performance safe Rust layer over llama.cpp/ggml for execution, context, device and resource primitives.",
+      "category": "local-ai",
+      "ownership": "personal",
+      "featured": false,
+      "order": 70,
+      "labels": ["Native abstraction", "llama.cpp · ggml", "Rust"],
+      "presentation": {
+        "accent": "teal",
+        "monogram": "FC",
+        "motif": "circuit"
+      }
+    },
+    {
+      "id": "0rbis-7b",
+      "name": "0rbis-7B",
+      "owner": "NeonMC23",
+      "url": "https://github.com/NeonMC23/0rbis-7B",
+      "description": "An offline knowledge box: a local-first web UI for navigating massive datasets — Wikipedia dumps, map tiles, documents and local AI models — without internet.",
+      "category": "knowledge",
+      "ownership": "personal",
+      "featured": false,
+      "order": 80,
+      "labels": ["Offline-first", "Local datasets", "Knowledge UI"],
+      "presentation": {
+        "accent": "amber",
+        "monogram": "0B",
+        "motif": "grid"
+      }
+    },
+    {
+      "id": "flow",
+      "name": "Flow",
+      "owner": "NeonMC23",
+      "url": "https://github.com/NeonMC23/Flow",
+      "description": "A lightweight, browser-based music player in vanilla JavaScript, HTML and CSS with album organization, real-time filtering and waveform visualization.",
+      "category": "web-apps",
+      "ownership": "personal",
+      "featured": false,
+      "order": 90,
+      "labels": ["Music player", "Vanilla JS", "Web Audio"],
+      "presentation": {
+        "accent": "cyan",
+        "monogram": "FL",
+        "motif": "grid"
+      }
+    },
+    {
+      "id": "neodesk",
+      "name": "NeoDesk",
+      "owner": "NeonMC23",
+      "url": "https://github.com/NeonMC23/NeoDesk",
+      "description": "A customizable browser new-tab dashboard with a live clock, weather widget, smart search, quick links, a built-in terminal and a local settings system.",
+      "category": "web-apps",
+      "ownership": "personal",
+      "featured": false,
+      "order": 100,
+      "labels": ["New-tab dashboard", "LocalStorage", "Productivity"],
+      "presentation": {
+        "accent": "blue",
+        "monogram": "ND",
+        "motif": "grid"
+      }
+    },
+    {
+      "id": "serpantinum-studio",
+      "name": "Serpantinum-Studio",
+      "owner": "NeonMC23",
+      "url": "https://github.com/NeonMC23/Serpantinum-Studio",
+      "description": "An independent, AGPL-3.0 appearance customization application for the Serpantinum bar that runs standalone or with an experimental patched-Guide integration.",
+      "category": "desktop",
+      "ownership": "personal",
+      "featured": false,
+      "order": 110,
+      "labels": ["QML", "Serpantinum bar", "AGPL-3.0"],
+      "presentation": {
+        "accent": "violet",
+        "monogram": "SS",
+        "motif": "plain"
+      }
+    },
+    {
+      "id": "neofetch-loader",
+      "name": "NeoFetch-Loader",
+      "owner": "NeonMC23",
+      "url": "https://github.com/NeonMC23/NeoFetch-Loader",
+      "description": "A Bash script that rotates the ASCII logo and matching colors in Fastfetch every time a Konsole terminal opens.",
+      "category": "developer-tools",
+      "ownership": "personal",
+      "featured": false,
+      "order": 120,
+      "labels": ["Bash", "Fastfetch", "Terminal setup"],
+      "presentation": {
+        "accent": "teal",
+        "monogram": "NL",
+        "motif": "plain"
+      }
+    },
+    {
+      "id": "gitmesh",
+      "name": "GitMesh",
+      "owner": "NeonMC23",
+      "url": "https://github.com/NeonMC23/GitMesh",
+      "description": "Keeps one logical project in a single local directory while its parts live in separate Git repositories, so teams, permissions and CI can be scoped per repo.",
+      "category": "developer-tools",
+      "ownership": "personal",
+      "featured": false,
+      "order": 130,
+      "labels": ["Git workflow", "Multi-repo", "Rust"],
+      "presentation": {
+        "accent": "orange",
+        "monogram": "GM",
+        "motif": "circuit"
+      }
+    },
+    {
+      "id": "webuilder",
+      "name": "WeBuilder",
+      "owner": "NeonMC23",
+      "url": "https://github.com/NeonMC23/WeBuilder",
+      "description": "A Python static-site builder that turns a declarative build.json file into a complete multi-page website with HTML, component CSS and vanilla JavaScript.",
+      "category": "developer-tools",
+      "ownership": "personal",
+      "featured": false,
+      "order": 140,
+      "labels": ["Static sites", "build.json", "Python"],
+      "presentation": {
+        "accent": "amber",
+        "monogram": "WB",
+        "motif": "grid"
+      }
+    }
+  ]
+}

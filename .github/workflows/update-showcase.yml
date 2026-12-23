@@ -1,0 +1,70 @@
+name: Update showcase
+
+# Refreshes public GitHub metadata, regenerates the organization profile and
+# SVG cards, verifies the result, and commits only when generated output differs.
+on:
+  schedule:
+    # Daily at 04:23 UTC. Repository metadata changes infrequently; adjust freely.
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "catalog/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/update-showcase.yml"
+
+# Least privilege: the job only needs to write generated files back to the repo.
+permissions:
+  contents: write
+
+concurrency:
+  group: update-showcase-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-showcase:
+    name: Regenerate profile and cards
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # actions/setup-python v7
+        with:
+          python-version: "3.12"
+
+      - name: Run generator test suite
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Refresh metadata and regenerate showcase
+        env:
+          # Public metadata only; the ephemeral job token raises the API limit
+          # from 60 to 1,000 requests/hour. No custom secrets are required.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/generate_showcase.py
+
+      - name: Verify reproducibility and GitHub rendering
+        env:
+          # gh api markdown uses GH_TOKEN for GitHub's own GFM rendering service.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 scripts/generate_showcase.py --offline --check
+          python3 scripts/verify_showcase.py --github
+
+      - name: Commit generated changes when outputs differ
+        run: |
+          set -euo pipefail
+          git add -- profile/README.md profile/assets/cards profile/assets/generated profile/assets/branding
+          if git diff --cached --quiet; then
+            echo "Showcase is already up to date; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(showcase): refresh generated profile and cards"
+          git push

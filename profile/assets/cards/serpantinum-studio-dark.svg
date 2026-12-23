@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="239" viewBox="0 0 600 239" role="img" aria-labelledby="card-title card-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="card-title">Serpantinum-Studio — NeonMC23/Serpantinum-Studio</title>
+  <desc id="card-desc">PERSONAL project in the Desktop &amp; Systems category. An independent, AGPL-3.0 appearance customization application for the Serpantinum bar that runs standalone or with an experimental patched-Guide integration. GitHub metadata: language QML, 0 stars, 0 forks, license AGPL-3.0, last push 2026-11-30.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E1E1E"/><stop offset="1" stop-color="#131313"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#A99BEA" stop-opacity="0.16"/><stop offset="1" stop-color="#A99BEA" stop-opacity="0"/></radialGradient>
+    <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A99BEA"/><stop offset="0.5" stop-color="#A99BEA" stop-opacity="0.6"/><stop offset="1" stop-color="#A99BEA" stop-opacity="0.1"/></linearGradient>
+    <clipPath id="clip"><rect width="600" height="239" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+  <rect width="600" height="239" fill="url(#bg)"/>
+  <ellipse cx="570" cy="0" rx="300" ry="210" fill="url(#glow)"/>
+  <rect x="0" y="0" width="4" height="239" fill="url(#rail)"/>
+  <rect x="24" y="22" width="85.911" height="20" rx="10" fill="#A3E635"/>
+  <text x="66.956" y="35.528" font-size="9.8" fill="#171717" font-weight="800" text-anchor="middle" letter-spacing="1">PERSONAL</text>
+  <text x="576" y="35.332" font-size="9.8" fill="#8E8E8A" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.1">DESKTOP &amp; SYSTEMS</text>
+  <text x="24" y="66" font-size="26" fill="#FFFFFF" font-weight="750" letter-spacing="-0.3">Serpantinum-Studio</text>
+  <rect x="532" y="46" width="44" height="44" rx="13" fill="#A99BEA" fill-opacity="0.14" stroke="#A99BEA" stroke-opacity="0.6" stroke-width="1.2"/>
+  <text x="554" y="73.76" font-size="16" fill="#A99BEA" font-weight="800" text-anchor="middle" letter-spacing="0.4">SS</text>
+  <text x="24" y="87" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.4" font-weight="500"><tspan fill="#8E8E8A">github.com/</tspan><tspan fill="#F4F4F2">NeonMC23/Serpantinum-Studio</tspan></text>
+  <text x="24" y="113" font-size="14.6" fill="#C4C4C0">An independent, AGPL-3.0 appearance customization application for the</text>
+  <text x="24" y="132.5" font-size="14.6" fill="#C4C4C0">Serpantinum bar that runs standalone or with an experimental patched-Guide…</text>
+  <rect x="24" y="144.5" width="43.009" height="20" rx="10" fill="#1F1F1F" stroke="#303030" stroke-width="1"/>
+  <text x="34" y="158.028" font-size="9.8" fill="#F4F4F2" font-weight="600" letter-spacing="0.3">QML</text>
+  <rect x="74.009" y="144.5" width="99.501" height="20" rx="10" fill="#1F1F1F" stroke="#303030" stroke-width="1"/>
+  <text x="84.009" y="158.028" font-size="9.8" fill="#F4F4F2" font-weight="600" letter-spacing="0.3">Serpantinum bar</text>
+  <rect x="180.51" y="144.5" width="70.047" height="20" rx="10" fill="#1F1F1F" stroke="#303030" stroke-width="1"/>
+  <text x="190.51" y="158.028" font-size="9.8" fill="#F4F4F2" font-weight="600" letter-spacing="0.3">AGPL-3.0</text>
+  <rect x="24" y="178.5" width="552" height="42" rx="10" fill="#1F1F1F" stroke="#343434" stroke-width="1"/>
+  <text x="36" y="192.5" font-size="8.4" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">LANGUAGE</text>
+  <text x="164.934" y="192.5" font-size="8.4" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">STARS</text>
+  <line x1="152.934" y1="188.5" x2="152.934" y2="210.5" stroke="#303030" stroke-width="1"/>
+  <text x="251.562" y="192.5" font-size="8.4" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">FORKS</text>
+  <line x1="239.562" y1="188.5" x2="239.562" y2="210.5" stroke="#303030" stroke-width="1"/>
+  <text x="338.19" y="192.5" font-size="8.4" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">LICENSE</text>
+  <line x1="326.19" y1="188.5" x2="326.19" y2="210.5" stroke="#303030" stroke-width="1"/>
+  <text x="438.92" y="192.5" font-size="8.4" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">UPDATED</text>
+  <line x1="426.92" y1="188.5" x2="426.92" y2="210.5" stroke="#303030" stroke-width="1"/>
+  <circle cx="40" cy="206.2" r="3.4" fill="#44A51C"/>
+  <text x="50" y="210.5" font-size="12.6" fill="#F4F4F2" font-weight="600">QML</text>
+  <polygon points="169.93,201.2 171.2,204.46 174.69,204.65 171.98,206.86 172.87,210.25 169.93,208.35 167,210.25 167.89,206.86 165.18,204.65 168.67,204.46" fill="#C4C4C0"/>
+  <text x="179.934" y="210.5" font-size="12.6" fill="#F4F4F2" font-weight="600">0</text>
+  <g fill="none" stroke="#C4C4C0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="252.762" cy="202.8" r="1.65"/><circle cx="260.362" cy="202.8" r="1.65"/><circle cx="256.562" cy="210" r="1.65"/><path d="M252.762 204.45V205.8Q252.762 207.2 254.262 207.2H258.862Q260.362 207.2 260.362 205.8V204.45"/><path d="M256.562 207.2V208.35"/></g>
+  <text x="266.562" y="210.5" font-size="12.6" fill="#F4F4F2" font-weight="600">0</text>
+  <text x="338.19" y="210.5" font-size="12.6" fill="#F4F4F2" font-weight="600">AGPL-3.0</text>
+  <text x="438.92" y="210.5" font-size="12.6" fill="#F4F4F2" font-weight="600">2026-11-30</text>
+  <rect x="472.36" y="170" width="89.64" height="17" rx="8.5" fill="#1B1B1B" stroke="#303030" stroke-width="1"/>
+  <text x="517.18" y="181.308" font-size="7.8" fill="#8E8E8A" font-weight="600" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="0.9">AUTO · GITHUB</text>
+  </g>
+  <rect x="0.75" y="0.75" width="598.5" height="237.5" rx="17.25" fill="none" stroke="#323232" stroke-width="1.5"/>
+</svg>

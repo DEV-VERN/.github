@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="124" viewBox="0 0 1200 124" role="img" aria-labelledby="overview-title overview-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="overview-title">Ecosystem overview</title>
+  <desc id="overview-desc">Ecosystem overview: 14 catalogued projects; 3 owned by the organization; 11 independently owned; 5 categories.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E1E1E"/><stop offset="1" stop-color="#131313"/></linearGradient>
+    <linearGradient id="rail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF66C4"/><stop offset="1" stop-color="#A3E635"/></linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/></pattern>
+    <clipPath id="frame"><rect width="1200" height="124" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="124" fill="url(#bg)"/>
+    <rect width="1200" height="124" fill="url(#grid)"/>
+    <rect x="0" y="0" width="4" height="124" fill="url(#rail)"/>
+    <text x="36" y="62" font-size="46" font-weight="800" fill="#FFFFFF" letter-spacing="-0.5">14</text>
+    <rect x="38" y="79" width="20" height="3" rx="1.5" fill="#FF66C4"/>
+    <text x="67" y="86" font-size="10.8" fill="#C4C4C0" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.4">CATALOGUED PROJECTS</text>
+    <text x="336" y="62" font-size="46" font-weight="800" fill="#FFFFFF" letter-spacing="-0.5">03</text>
+    <rect x="338" y="79" width="20" height="3" rx="1.5" fill="#FF66C4"/>
+    <text x="367" y="86" font-size="10.8" fill="#C4C4C0" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.4">ORGANIZATION-OWNED</text>
+    <line x1="300" y1="24" x2="300" y2="100" stroke="#303030" stroke-width="1"/>
+    <text x="636" y="62" font-size="46" font-weight="800" fill="#FFFFFF" letter-spacing="-0.5">11</text>
+    <rect x="638" y="79" width="20" height="3" rx="1.5" fill="#A3E635"/>
+    <text x="667" y="86" font-size="10.8" fill="#C4C4C0" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.4">INDEPENDENTLY OWNED</text>
+    <line x1="600" y1="24" x2="600" y2="100" stroke="#303030" stroke-width="1"/>
+    <text x="936" y="62" font-size="46" font-weight="800" fill="#FFFFFF" letter-spacing="-0.5">05</text>
+    <rect x="938" y="79" width="20" height="3" rx="1.5" fill="#8E8E8A"/>
+    <text x="967" y="86" font-size="10.8" fill="#C4C4C0" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.4">ECOSYSTEM CATEGORIES</text>
+    <line x1="900" y1="24" x2="900" y2="100" stroke="#303030" stroke-width="1"/>
+  </g>
+  <rect x="0.75" y="0.75" width="1198.5" height="122.5" rx="17.25" fill="none" stroke="#323232" stroke-width="1.5"/>
+</svg>

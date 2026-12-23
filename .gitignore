@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local previews and caches (never generated into the repository)
+preview/
+.cache/
+*.cache
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

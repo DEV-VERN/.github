@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DEV-VERN/.github/blob/main/catalog/schema.json",
+  "title": "DEV-VERN Organization Showcase Catalog",
+  "description": "Declarative single source of truth for the DEV-VERN organization showcase: organization identity, editorial presentation, ecosystem categories and the projects that are presented. Technical repository metadata is never stored here; it is retrieved from the public GitHub API.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "organization", "presentation", "categories", "projects"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Relative path to this schema, used by editors for completion and validation."
+    },
+    "version": {
+      "const": 1,
+      "description": "Catalog format version. Increment only for breaking format changes."
+    },
+    "organization": {
+      "$ref": "#/$defs/organization"
+    },
+    "presentation": {
+      "$ref": "#/$defs/presentation"
+    },
+    "categories": {
+      "type": "array",
+      "description": "Ecosystem categories, in editorial order via each item's order.",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/category"
+      }
+    },
+    "projects": {
+      "type": "array",
+      "description": "Every catalogued project, owned by DEV-VERN or by another owner. Each repository appears at most once.",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/project"
+      }
+    }
+  },
+  "$defs": {
+    "githubLogin": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$",
+      "description": "A GitHub user or organization login."
+    },
+    "repositoryName": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+$",
+      "not": {
+        "enum": [".", ".."]
+      },
+      "description": "A GitHub repository name, matched against the owner's actual repository name."
+    },
+    "organization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["login", "displayName", "url", "profileRepository", "profilePath", "maintainer", "maintainerUrl"],
+      "properties": {
+        "login": {
+          "$ref": "#/$defs/githubLogin",
+          "description": "GitHub organization that owns this showcase and the repositories classified as organization-owned."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9-]+$"
+        },
+        "profileRepository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9_.-]+$",
+          "description": "Repository that publishes the organization profile, normally <login>/.github."
+        },
+        "profilePath": {
+          "const": "profile/README.md",
+          "description": "Path of the rendered profile README inside profileRepository."
+        },
+        "maintainer": {
+          "$ref": "#/$defs/githubLogin",
+          "description": "Personal GitHub account that maintains the showcase and owns the projects classified as personal."
+        },
+        "maintainerUrl": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9-]+$"
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "description"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Markdown heading text. It also determines the generated anchor link used by the page navigation."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Editorial introduction rendered under the section heading."
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "url", "description"],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$",
+          "description": "Public HTTPS link. Links are not fetched during generation."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "presentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hero", "tagline", "intro", "sections", "links", "footer"],
+      "properties": {
+        "hero": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dark", "light", "alt"],
+          "properties": {
+            "dark": {
+              "type": "string",
+              "pattern": "^assets/branding/[A-Za-z0-9_.-]+\\.svg$",
+              "description": "Banner shown in GitHub dark themes, relative to the profile directory."
+            },
+            "light": {
+              "type": "string",
+              "pattern": "^assets/branding/[A-Za-z0-9_.-]+\\.svg$",
+              "description": "Banner shown in GitHub light themes, relative to the profile directory."
+            },
+            "alt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "intro": {
+          "type": "array",
+          "description": "Introductory Markdown paragraphs, in order.",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 700
+          }
+        },
+        "sections": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["featured", "ecosystem", "additional", "community"],
+          "properties": {
+            "featured": {
+              "$ref": "#/$defs/section"
+            },
+            "ecosystem": {
+              "$ref": "#/$defs/section"
+            },
+            "additional": {
+              "$ref": "#/$defs/section"
+            },
+            "community": {
+              "$ref": "#/$defs/section"
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "description": "Community and useful links. The community section is omitted when this array is empty.",
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        "footer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    },
+    "category": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "description", "order"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "Stable identifier referenced by projects[].category."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999,
+          "description": "Ascending display order. Must be unique among categories."
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "owner", "url", "description", "category", "ownership", "featured", "order"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "Stable slug used for generated card filenames and anchors."
+        },
+        "name": {
+          "$ref": "#/$defs/repositoryName",
+          "description": "Exact GitHub repository name. It is verified against the GitHub API."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Optional editorial title shown on the card instead of name."
+        },
+        "owner": {
+          "$ref": "#/$defs/githubLogin",
+          "description": "GitHub user or organization that owns the repository. Never rewritten by the showcase."
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+          "description": "Direct repository URL. It must equal https://github.com/<owner>/<name> exactly."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 320,
+          "pattern": "^[^\\n\\r\\t]+$",
+          "description": "Editorial project description shown on the card and used as card alt text. Plain text, one line."
+        },
+        "category": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "Identifier of one of the declared categories."
+        },
+        "ownership": {
+          "type": "string",
+          "enum": ["organization", "personal", "external-user", "external-org"],
+          "description": "Ownership classification. organization = owned by organization.login; personal = owned by organization.maintainer; external-user / external-org = owned by any other GitHub user or organization. The generator verifies this against the owner login and the API's owner.type."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "true renders a large card in Featured Projects; false renders a compact card in Additional Projects."
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999,
+          "description": "Ascending display order within Featured Projects and Additional Projects. Must be unique among projects."
+        },
+        "labels": {
+          "type": "array",
+          "description": "Optional editorial labels shown as chips on the card.",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 28,
+            "pattern": "^[^\\n\\r\\t]+$"
+          }
+        },
+        "upstream": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9_.-]+$",
+          "description": "Optional upstream source repository (<owner>/<repo>) when the primary repository is a fork. Verified against the API's fork flag and parent.full_name, then shown on the card."
+        },
+        "image": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\\.(?:png|jpe?g|webp)$",
+          "description": "Optional local banner image for the card, as a path relative to the repository root (PNG, JPEG or WebP, at most 300 KiB). It is embedded as a data URI in the generated SVG so the card stays self-contained."
+        },
+        "presentation": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Optional per-project presentation settings.",
+          "properties": {
+            "accent": {
+              "type": "string",
+              "enum": ["pink", "green", "violet", "cyan", "amber", "orange", "blue", "teal"],
+              "default": "pink",
+              "description": "Accent colour from the DEV-VERN palette. Each accent has a dark-theme and a light-theme value."
+            },
+            "monogram": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 3,
+              "pattern": "^[^\\n\\r\\t<>&\"']+$",
+              "description": "One to three characters drawn in the card's monogram tile."
+            },
+            "motif": {
+              "type": "string",
+              "enum": ["grid", "dots", "circuit", "plain"],
+              "default": "grid",
+              "description": "Decorative background motif of the card."
+            }
+          }
+        }
+      }
+    }
+  }
+}

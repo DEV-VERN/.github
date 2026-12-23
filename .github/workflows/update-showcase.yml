@@ -37,7 +37,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run generator test suite
+      - name: Run pre-regeneration tests (committed freshness checks deferred)
+        env:
+          # Catalog or generator pushes may legitimately leave committed output
+          # stale; the committed-artifact checks run after regeneration instead.
+          SHOWCASE_DEFER_COMMITTED_CHECKS: "1"
         run: python3 -m unittest discover -s tests -v
 
       - name: Refresh metadata and regenerate showcase
@@ -46,6 +50,9 @@ jobs:
           # from 60 to 1,000 requests/hour. No custom secrets are required.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 scripts/generate_showcase.py
+
+      - name: Run full test suite (including committed freshness checks)
+        run: python3 -m unittest discover -s tests -v
 
       - name: Verify reproducibility and GitHub rendering
         env:

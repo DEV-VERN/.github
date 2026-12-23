@@ -213,6 +213,19 @@ def check_readme(root: Path, report: Report) -> str:
     broken_anchors = [a for a in anchors if a not in headings]
     report.check("README navigation anchors resolve to headings", not broken_anchors, ", ".join(broken_anchors) or f"{len(anchors)} anchors")
 
+    catalog = json.loads((root / "catalog" / "projects.json").read_text(encoding="utf-8"))
+    upstream_projects = [p for p in catalog["projects"] if p.get("upstream")]
+    missing_upstream_links = [
+        f"{p['owner']}/{p['name']} -> {p['upstream']}"
+        for p in upstream_projects
+        if f"](https://github.com/{p['upstream']})" not in readme
+    ]
+    report.check(
+        "every fork links to its upstream repository from the native README",
+        not missing_upstream_links,
+        ", ".join(missing_upstream_links) or f"{len(upstream_projects)} upstream link(s) present",
+    )
+
     hrefs = re.findall(r'<a\b[^>]*href="([^"]+)"', readme) + re.findall(r"\]\((https://[^)\s]+)\)", readme)
     bad_links = [h for h in hrefs if not (h.startswith("https://") or h.startswith("#"))]
     report.check("all README links are HTTPS or in-page anchors", not bad_links, ", ".join(bad_links[:3]) or f"{len(hrefs)} links")

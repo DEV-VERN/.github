@@ -17,7 +17,7 @@
 
 **DEV-VERN** is the home of **VΞRN** — an open-source ecosystem for people who want to understand systems, not just use them. It brings together knowledge platforms, local AI tooling, native desktop software and developer utilities.
 
-Every project is presented where it already lives. DEV-VERN repositories carry an **ORG-OWNED** badge, the maintainer's independent projects are marked **PERSONAL**, and any third-party project would be marked **EXTERNAL**. Ownership is never altered: nothing is transferred, forked for presentation or duplicated by this showcase, and forks always link back to their upstream.
+Every project is presented where it already lives. DEV-VERN repositories carry an **ORG-OWNED** badge, the maintainer's independent projects are marked **PERSONAL**, and any third-party project would be marked **EXTERNAL**. Ownership is never altered: nothing is transferred, forked for presentation or duplicated by this showcase. Organization-owned forks credit and link directly to their original upstream repositories.
 
 <p align="center">
   <a href="#featured-projects">Featured Projects</a> &nbsp;·&nbsp; <a href="#ecosystem">Ecosystem</a> &nbsp;·&nbsp; <a href="#additional-projects">Additional Projects</a> &nbsp;·&nbsp; <a href="#community-and-links">Community and Links</a>
@@ -34,6 +34,8 @@ Every project is presented where it already lives. DEV-VERN repositories carry a
   <sub><strong>ORG-OWNED</strong> = repository owned by DEV-VERN &nbsp;·&nbsp; <strong>PERSONAL</strong> = repository owned by NeonMC23</sub>
 </p>
 
+**Upstream sources:** organization-owned forks in this showcase and their original repositories — [VΞRN](https://github.com/DEV-VERN/VERN) (upstream: [NeonMC23/VERN](https://github.com/NeonMC23/VERN)), [NeoSense](https://github.com/DEV-VERN/NeoSense) (upstream: [NeonMC23/NeoSense](https://github.com/NeonMC23/NeoSense)), [Fluent](https://github.com/DEV-VERN/Fluent) (upstream: [NeonMC23/Fluent](https://github.com/NeonMC23/Fluent)).
+
 ## Featured Projects
 
 Six projects that show the range of the ecosystem — from a self-hosted knowledge platform to local inference, Linux hardware control and native desktop software.
@@ -44,7 +46,7 @@ Six projects that show the range of the ecosystem — from a self-hosted knowled
       <a href="https://github.com/DEV-VERN/VERN">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="assets/cards/vern-dark.svg">
-          <img src="assets/cards/vern-light.svg" alt="VΞRN — DEV-VERN/VERN (ORG-OWNED). A static, self-hosted technology knowledge site with guided learning tracks and a JSON-driven reference library. It documents rather than advertises." width="100%">
+          <img src="assets/cards/vern-light.svg" alt="VΞRN — DEV-VERN/VERN (ORG-OWNED, fork of NeonMC23/VERN). A static, self-hosted technology knowledge site with guided learning tracks and a JSON-driven reference library. It documents rather than advertises." width="100%">
         </picture>
       </a>
     </td>
@@ -62,7 +64,7 @@ Six projects that show the range of the ecosystem — from a self-hosted knowled
       <a href="https://github.com/DEV-VERN/NeoSense">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="assets/cards/neosense-dark.svg">
-          <img src="assets/cards/neosense-light.svg" alt="NeoSense — DEV-VERN/NeoSense (ORG-OWNED). A modern CLI and supervisor around NBFC (Notebook FanControl) for Linux, inspired by Acer NitroSense: safe, observable fan control for compatible laptops." width="100%">
+          <img src="assets/cards/neosense-light.svg" alt="NeoSense — DEV-VERN/NeoSense (ORG-OWNED, fork of NeonMC23/NeoSense). A modern CLI and supervisor around NBFC (Notebook FanControl) for Linux, inspired by Acer NitroSense: safe, observable fan control for compatible laptops." width="100%">
         </picture>
       </a>
     </td>
@@ -70,7 +72,7 @@ Six projects that show the range of the ecosystem — from a self-hosted knowled
       <a href="https://github.com/DEV-VERN/Fluent">
         <picture>
           <source media="(prefers-color-scheme: dark)" srcset="assets/cards/fluent-dark.svg">
-          <img src="assets/cards/fluent-light.svg" alt="Fluent — DEV-VERN/Fluent (ORG-OWNED). A local AI-powered translation application that delivers high-quality translations without relying on cloud services." width="100%">
+          <img src="assets/cards/fluent-light.svg" alt="Fluent — DEV-VERN/Fluent (ORG-OWNED, fork of NeonMC23/Fluent). A local AI-powered translation application that delivers high-quality translations without relying on cloud services." width="100%">
         </picture>
       </a>
     </td>
@@ -103,9 +105,9 @@ Every catalogued project grouped by the problem it solves. Follow a category nam
 
 | Category | Focus | Projects |
 | --- | --- | --- |
-| **Knowledge & Learning** (2 projects) | Documentation, guided curricula and local-first knowledge environments. | [VΞRN](https://github.com/DEV-VERN/VERN) · [0rbis-7B](https://github.com/NeonMC23/0rbis-7B) |
-| **Local AI & Inference** (3 projects) | On-device inference runtimes, model tooling and private translation. | [RAMforge](https://github.com/NeonMC23/RAMforge) · [Fluent](https://github.com/DEV-VERN/Fluent) · [forgeCORE](https://github.com/NeonMC23/forgeCORE) |
-| **Desktop & Systems** (4 projects) | Native desktop applications, Linux hardware tools and shell customization. | [NeoSense](https://github.com/DEV-VERN/NeoSense) · [Flux](https://github.com/NeonMC23/Flux) · [LiDAR-HD-Viewer](https://github.com/NeonMC23/LiDAR-HD-Viewer) · [Serpantinum-Studio](https://github.com/NeonMC23/Serpantinum-Studio) |
+| **Knowledge & Learning** (2 projects) | Documentation, guided curricula and local-first knowledge environments. | [VΞRN](https://github.com/DEV-VERN/VERN) (upstream: [NeonMC23/VERN](https://github.com/NeonMC23/VERN)) · [0rbis-7B](https://github.com/NeonMC23/0rbis-7B) |
+| **Local AI & Inference** (3 projects) | On-device inference runtimes, model tooling and private translation. | [RAMforge](https://github.com/NeonMC23/RAMforge) · [Fluent](https://github.com/DEV-VERN/Fluent) (upstream: [NeonMC23/Fluent](https://github.com/NeonMC23/Fluent)) · [forgeCORE](https://github.com/NeonMC23/forgeCORE) |
+| **Desktop & Systems** (4 projects) | Native desktop applications, Linux hardware tools and shell customization. | [NeoSense](https://github.com/DEV-VERN/NeoSense) (upstream: [NeonMC23/NeoSense](https://github.com/NeonMC23/NeoSense)) · [Flux](https://github.com/NeonMC23/Flux) · [LiDAR-HD-Viewer](https://github.com/NeonMC23/LiDAR-HD-Viewer) · [Serpantinum-Studio](https://github.com/NeonMC23/Serpantinum-Studio) |
 | **Developer Tools** (3 projects) | Utilities that streamline local development, Git workflows and terminal setups. | [NeoFetch-Loader](https://github.com/NeonMC23/NeoFetch-Loader) · [GitMesh](https://github.com/NeonMC23/GitMesh) · [WeBuilder](https://github.com/NeonMC23/WeBuilder) |
 | **Web & Local-first Apps** (2 projects) | Self-contained browser tools built with open web technologies. | [Flow](https://github.com/NeonMC23/Flow) · [NeoDesk](https://github.com/NeonMC23/NeoDesk) |
 

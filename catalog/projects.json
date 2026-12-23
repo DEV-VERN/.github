@@ -19,7 +19,7 @@
     "tagline": "Open-source systems, local AI and developer tools.",
     "intro": [
       "**DEV-VERN** is the home of **VΞRN** — an open-source ecosystem for people who want to understand systems, not just use them. It brings together knowledge platforms, local AI tooling, native desktop software and developer utilities.",
-      "Every project is presented where it already lives. DEV-VERN repositories carry an **ORG-OWNED** badge, the maintainer's independent projects are marked **PERSONAL**, and any third-party project would be marked **EXTERNAL**. Ownership is never altered: nothing is transferred, forked for presentation or duplicated by this showcase, and forks always link back to their upstream."
+      "Every project is presented where it already lives. DEV-VERN repositories carry an **ORG-OWNED** badge, the maintainer's independent projects are marked **PERSONAL**, and any third-party project would be marked **EXTERNAL**. Ownership is never altered: nothing is transferred, forked for presentation or duplicated by this showcase. Organization-owned forks credit and link directly to their original upstream repositories."
     ],
     "sections": {
       "featured": {

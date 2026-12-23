@@ -60,7 +60,7 @@ catalog/projects.json  ──►  scripts/generate_showcase.py  ──►  profi
 │   ├── generate_showcase.py           # validator, GitHub client, SVG renderer, README renderer, writer
 │   └── verify_showcase.py             # reproducibility, SVG safety, README/GitHub compatibility checks
 ├── tests/
-│   └── test_generate_showcase.py      # 44 offline unit/integration tests
+│   └── test_generate_showcase.py      # 52 offline unit/integration tests
 ├── .github/
 │   └── workflows/
 │       └── update-showcase.yml        # refresh, verify and commit only when generated output differs

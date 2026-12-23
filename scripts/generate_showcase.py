@@ -1130,6 +1130,28 @@ def _pattern_def(motif: str, pal: Mapping[str, str], accent: str) -> str:
     return ""
 
 
+def _project_reference(project: Mapping[str, Any]) -> str:
+    """Native Markdown link to a project, with an explicit upstream link for forks."""
+    label = _md_cell(project.get("displayName") or project["name"])
+    link = f"[{label}]({project['url']})"
+    upstream = project.get("upstream")
+    if upstream:
+        link += f" (upstream: [{_md_cell(upstream)}](https://github.com/{upstream}))"
+    return link
+
+
+def _upstream_attribution(projects: Iterable[Mapping[str, Any]]) -> str:
+    """Native Markdown paragraph pairing every fork repository with its original upstream."""
+    forks = [p for p in projects if p.get("upstream")]
+    if not forks:
+        return ""
+    label = "organization-owned forks" if all(p["ownership"] == "organization" for p in forks) else "forks"
+    pairs = ", ".join(_project_reference(project) for project in forks)
+    return (
+        f"**Upstream sources:** {label} in this showcase and their original repositories — {pairs}."
+    )
+
+
 def _ownership_legend(catalog: Mapping[str, Any], ownerships: Iterable[str]) -> str:
     org = catalog["organization"]
     order = ["organization", "personal", "external-user", "external-org"]
@@ -1615,7 +1637,8 @@ def _picture(light: str, dark: str, alt: str) -> str:
 def _card_cell(project: Mapping[str, Any]) -> str:
     title = project.get("displayName") or project["name"]
     pill = OWNERSHIP[project["ownership"]]["pill"]
-    alt = f"{title} — {project['owner']}/{project['name']} ({pill}). {project['description']}"
+    relation = f", fork of {project['upstream']}" if project.get("upstream") else ""
+    alt = f"{title} — {project['owner']}/{project['name']} ({pill}{relation}). {project['description']}"
     if len(alt) > 240:
         alt = alt[:236].rstrip() + "…"
     light = f"assets/cards/{project['id']}-light.svg"
@@ -1732,6 +1755,9 @@ def render_readme(catalog: Mapping[str, Any]) -> str:
             "</p>",
             "",
         ])
+    upstream_attribution = _upstream_attribution(projects)
+    if upstream_attribution:
+        out.extend([upstream_attribution, ""])
 
     # --- featured projects
     if featured:
@@ -1754,9 +1780,7 @@ def render_readme(catalog: Mapping[str, Any]) -> str:
             members = category_projects[category["id"]]
             count = len(members)
             noun = "project" if count == 1 else "projects"
-            project_links = " · ".join(
-                f"[{_md_cell(p.get('displayName') or p['name'])}]({p['url']})" for p in members
-            )
+            project_links = " · ".join(_project_reference(p) for p in members)
             out.append(
                 f"| **{_md_cell(category['title'])}** ({count} {noun}) | "
                 f"{_md_cell(category['description'])} | {project_links} |"
@@ -2001,7 +2025,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    client = GitHubClient(timeout=args.timeout, max_wait=args.max_wait)
+    client = GitHubClient(token=resolve_token(), timeout=args.timeout, max_wait=args.max_wait)
     try:
         return generate(
             root=args.root,

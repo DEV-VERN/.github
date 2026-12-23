@@ -40,7 +40,10 @@ Rules enforced by the generator on every run:
   - `external-user` / `external-org` → the owner must be neither of the above, and the API owner type must match
     (`User` / `Organization`).
 - **Forks link upstream.** If `upstream` is declared, GitHub must report `fork: true` and `parent.full_name` must
-  match. Cards show `fork of <upstream>`; the upstream link is to its real owner.
+  match. Cards show `fork of <upstream>`, and the generated profile adds native, clickable Markdown links to the
+  original upstream repositories: an **Upstream sources** paragraph before the featured cards, an
+  `(upstream: …)` link beside each fork in the Ecosystem table, and fork attribution in each card's alt text.
+  Upstream attribution is therefore available without relying on text inside the SVG card images.
 - **One repository, one entry.** Duplicate project ids, repositories (case-insensitive), display orders and
   category ids are rejected.
 - **Unavailable repositories never crash the run.** A 404/410/451 is recorded in the snapshot as `unavailable`
@@ -257,9 +260,12 @@ python3 scripts/generate_showcase.py --strict
 ```
 
 - **Token:** the generator reads `GITHUB_TOKEN`, then `GH_TOKEN`, and never accepts a token as a command-line
-  argument. No token is needed for public data, but a token raises the rate limit from 60 to 1,000 requests/hour
-  per repository (5,000/hour for a classic personal token). A run needs one request per repository plus one
-  `/languages` request for each repository whose `language` field is null (currently 17 requests for 14 projects).
+  argument. The CLI resolves the environment token when it creates the GitHub client in `main()`, so every request
+  carries an `Authorization: Bearer …` header when a token is present; tokens are never printed, logged or written
+  to generated files. No token is needed for public data, but a token raises the rate limit from 60 to 1,000
+  requests/hour per repository (5,000/hour for a classic personal token). A run needs one request per repository
+  plus one `/languages` request for each repository whose `language` field is null (currently 17 requests for 14
+  projects).
 - **Caching / consolidation:** each unique repository is requested once per run; the committed
   `profile/assets/generated/metadata.json` is the offline cache/snapshot. It stores only stable fields — no fetch
   timestamps, ETags or rate-limit data.
@@ -267,7 +273,12 @@ python3 scripts/generate_showcase.py --strict
   A second run reports `0 written`.
 - **Exit codes:** `0` success · `1` catalog/schema error, metadata cross-check mismatch, `--check` drift or
   `--strict` unavailable repository · `2` metadata/network/rate-limit failure or missing offline snapshot.
-- **Tests:** `python3 -m unittest discover -s tests -v` (44 tests, stdlib only, fully offline).
+- **Tests:** `python3 -m unittest discover -s tests -v` (52 tests, stdlib only, fully offline). Set
+  `SHOWCASE_DEFER_COMMITTED_CHECKS=1` to skip only the three committed-artifact checks (used before
+  regeneration in CI): `SHOWCASE_DEFER_COMMITTED_CHECKS=1 python3 -m unittest discover -s tests -v` → 49 pass,
+  3 skipped. All other tests use synthetic fixtures or temporary workspaces and do not depend on the committed
+  generated files being current, so catalog-only edits (add, remove, reorder, recategorize, feature) still pass
+  the pre-regeneration gate and reach regeneration.
 - **Verification:** `python3 scripts/verify_showcase.py` (local checks) and `… --github` (also calls GitHub's GFM
   Markdown API through `gh`).
 
@@ -281,19 +292,26 @@ Workflow: [`.github/workflows/update-showcase.yml`](../.github/workflows/update-
 | --- | --- |
 | `schedule` | Daily at `23 4 * * *` (04:23 UTC) |
 | `workflow_dispatch` | Manually from the Actions tab / `gh workflow run "Update showcase"` |
-| `push` | Pushes to `main` touching `catalog/**`, `scripts/**`, `tests/**` or the workflow file (so catalog edits are reflected immediately) |
+| `push` | Pushes to `main` touching `catalog/**`, `scripts/**`, `tests/**` or the workflow file: tests that do not need current generated files run first, then regeneration, then the full test suite, so catalog or generator edits reach a bot commit even when committed outputs are stale |
 
 Pipeline steps:
 
 1. Checkout (`actions/checkout`, pinned to commit `3d3c42e…`, tag `v7`).
 2. Python 3.12 (`actions/setup-python`, pinned to commit `6d4fd22…`, tag `v7`).
-3. Run the offline test suite.
-4. `python3 scripts/generate_showcase.py` with `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}` (public metadata only;
-   no custom secrets).
-5. `--offline --check` (reproducibility) and `scripts/verify_showcase.py --github` (GitHub rendering check via
-   `GH_TOKEN`).
-6. Stage `profile/README.md`, `profile/assets/cards`, `profile/assets/generated` and `profile/assets/branding`;
-   commit as `github-actions[bot]` **only if the staged diff is non-empty**; push to the checked-out branch.
+3. **Pre-regeneration tests:** run the offline suite with `SHOWCASE_DEFER_COMMITTED_CHECKS=1`, which defers the
+   three committed-artifact checks that assert committed generated files and the snapshot are current
+   (`CommittedArtifactsTest`). All other tests use synthetic fixtures or temporary workspaces, so catalog-only
+   or generator-only pushes reach the regeneration step instead of failing on legitimately stale output.
+4. **Regenerate:** `python3 scripts/generate_showcase.py` with `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}`. The CLI
+   resolves that token (or `GH_TOKEN`) and sends it on every GitHub API request, raising the limit from 60 to
+   1,000 requests/hour; public metadata only, no custom secrets.
+5. **Full test suite:** run the complete offline suite again without deferral, now including committed-output
+   freshness, snapshot consistency and the CLI authentication/workflow contract tests.
+6. **Verify:** `--offline --check` (reproducibility) and `scripts/verify_showcase.py --github` (GitHub rendering
+   check via `GH_TOKEN`, plus native upstream-link verification).
+7. **Commit:** stage `profile/README.md`, `profile/assets/cards`, `profile/assets/generated` and
+   `profile/assets/branding`; commit as `github-actions[bot]` **only if the staged diff is non-empty**; push to the
+   checked-out branch.
 
 Safeguards:
 
@@ -319,8 +337,13 @@ Safeguards:
 4. **Schedule changes.** Edit the `cron` line (UTC). Manual runs are always available via `workflow_dispatch`.
 5. **No secrets are required.** Do not add a PAT unless you deliberately want commits to trigger other workflows.
 
-Local simulation of the workflow steps: run tests, generate with a token, run `--offline --check`, run
-`verify_showcase.py --github`, then `git status` to inspect what the commit step would stage.
+Local simulation of the workflow steps: run the pre-regeneration suite
+(`SHOWCASE_DEFER_COMMITTED_CHECKS=1 python3 -m unittest discover -s tests -v`), generate with a token
+(`GH_TOKEN="$(gh auth token)" python3 scripts/generate_showcase.py`), run the full suite again without the override,
+run `python3 scripts/generate_showcase.py --offline --check` and
+`GH_TOKEN="$(gh auth token)" python3 scripts/verify_showcase.py --github`, then `git status` to inspect what the commit
+step would stage. To confirm the CLI really sends an environment token, run it once with a deliberately invalid
+`GITHUB_TOKEN`: the API returns `401 Bad credentials`, the command exits `2`, and no files are written.
 
 ---
 
@@ -403,7 +426,7 @@ content copies are needed.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| Catalog schema + integrity rules | **Implemented** | `catalog/schema.json`; `validate_catalog` in the generator; 10 validation tests |
+| Catalog schema + integrity rules | **Implemented** | `catalog/schema.json`; `validate_catalog` in the generator; 12 catalog-validation tests |
 | JSON Schema conformance of `projects.json` | **Locally tested** | Validated with `jsonschema` 4.26 (`Draft202012Validator.check_schema` + `iter_errors`) in an ephemeral environment: schema valid, catalog valid, negative control rejected. Not a runtime dependency |
 | Repository ownership + URL correctness | **Implemented and tested** | URL must equal `https://github.com/<owner>/<name>`; owner type, fork and parent cross-checked against metadata; mismatch tests |
 | GitHub API integration | **Locally tested (live, read-only)** | 14 repositories fetched with 17 requests on 2026-12-23; language fallback via `/languages`; fake-transport tests cover 404, 5xx retry, network failure, primary and secondary rate limits |
@@ -414,7 +437,7 @@ content copies are needed.
 | SVG visual review | **Locally tested** | Rasterised with `rsvg-convert` and inspected in dark/light themes at display width (480 px cards) |
 | GitHub Markdown/SVG constraints | **Validated against GitHub's GFM API** | `scripts/verify_showcase.py --github` calls `POST /markdown` (context `DEV-VERN/.github`): 16 `<picture>`, 16 `<source>`, 16 `<img>`, 4 tables preserved; GitHub wraps each in `<themed-picture>` / `<markdown-accessiblity-table>` |
 | Relative asset path resolution on an org profile | **Not yet validated on the live org page** | Precedent: `contentauth/.github` references `profile/`-sibling assets relatively; this project places README + assets together under `profile/`. Needs a visual check after publication |
-| GitHub Actions workflow | **Implemented; YAML parsed with PyYAML; `actionlint` 1.7.12 passes; not executed on GitHub** | Pinned action commits verified via `git ls-remote`; all commands run locally. Actual permissions, schedule and commit/push require the published repository |
+| GitHub Actions workflow | **Implemented; YAML parsed with PyYAML; `actionlint` 1.7.12 passes; ordering covered by `WorkflowContractTest`; not executed on GitHub** | Pinned action commits verified via `git ls-remote`; pre-regeneration mode (`SHOWCASE_DEFER_COMMITTED_CHECKS=1` → 49 passed, 3 skipped) and all command steps run locally. Actual permissions, schedule and commit/push require the published repository |
 | Automated commit loop protection | **Designed / requires GitHub execution** | Uses `GITHUB_TOKEN` (pushes do not trigger new workflow runs) + concurrency group + staged-diff check |
 | Live org profile rendering | **Requires publication — not done** | `DEV-VERN/.github` does not exist; nothing pushed |
 | Camo image proxy behaviour for `github.com`-served SVGs | **Not validated** | Expected to work as standard repository-relative images; confirm after publishing |

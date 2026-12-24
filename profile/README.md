@@ -198,7 +198,7 @@ Where to find the organization, follow the work and join the VΞRN - NullSec Com
   <a href="https://discord.gg/VAK8RP43a9">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="assets/generated/discord-widget-dark.svg">
-      <img src="assets/generated/discord-widget-light.svg" alt="VΞRN - NullSec Community on Discord — approximately 118 members and 28 online. Discover, share, learn and build. Join at discord.gg/VAK8RP43a9." width="100%">
+      <img src="assets/generated/discord-widget-light.svg" alt="VΞRN - NullSec Community on Discord — approximately 118 members and 26 online. Discover, share, learn and build. Join at discord.gg/VAK8RP43a9." width="100%">
     </picture>
   </a>
 </p>

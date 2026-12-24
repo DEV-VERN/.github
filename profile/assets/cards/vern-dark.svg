@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="298" viewBox="0 0 600 298" role="img" aria-labelledby="card-title card-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
   <title id="card-title">VΞRN — DEV-VERN/VERN</title>
-  <desc id="card-desc">ORG-OWNED project in the Knowledge &amp; Learning category. A static, self-hosted technology knowledge site with guided learning tracks and a JSON-driven reference library. It documents rather than advertises. GitHub metadata: language JavaScript, 0 stars, 0 forks, license None, last push 2026-12-18.</desc>
+  <desc id="card-desc">ORG-OWNED project in the Knowledge &amp; Learning category. A static, self-hosted technology knowledge site with guided learning tracks and a JSON-driven reference library. It documents rather than advertises. GitHub metadata is currently unavailable.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E1E1E"/><stop offset="1" stop-color="#131313"/></linearGradient>
     <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FF66C4" stop-opacity="0.16"/><stop offset="1" stop-color="#FF66C4" stop-opacity="0"/></radialGradient>
@@ -19,7 +19,7 @@
   <text x="26" y="84" font-size="32" fill="#FFFFFF" font-weight="750" letter-spacing="-0.3">VΞRN</text>
   <rect x="518" y="54" width="56" height="56" rx="13" fill="#FF66C4" fill-opacity="0.14" stroke="#FF66C4" stroke-opacity="0.6" stroke-width="1.2"/>
   <text x="546" y="89.2" font-size="20" fill="#FF66C4" font-weight="800" text-anchor="middle" letter-spacing="0.4">VΞ</text>
-  <text x="26" y="109" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="500"><tspan fill="#8E8E8A">github.com/</tspan><tspan fill="#F4F4F2">DEV-VERN/VERN</tspan><tspan fill="#8E8E8A">  ·  fork of NeonMC23/VERN</tspan></text>
+  <text x="26" y="109" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="500"><tspan fill="#8E8E8A">github.com/</tspan><tspan fill="#F4F4F2">DEV-VERN/VERN</tspan><tspan fill="#E6B96B">  ·  metadata unavailable (HTTP 404)</tspan></text>
   <text x="26" y="136" font-size="15.4" fill="#C4C4C0">A static, self-hosted technology knowledge site with guided learning tracks</text>
   <text x="26" y="157" font-size="15.4" fill="#C4C4C0">and a JSON-driven reference library. It documents rather than advertises.</text>
   <rect x="26" y="171" width="133.334" height="22" rx="11" fill="#1F1F1F" stroke="#303030" stroke-width="1"/>
@@ -38,18 +38,17 @@
   <line x1="326" y1="221" x2="326" y2="247" stroke="#303030" stroke-width="1"/>
   <text x="438" y="226" font-size="8.8" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">UPDATED</text>
   <line x1="426" y1="221" x2="426" y2="247" stroke="#303030" stroke-width="1"/>
-  <circle cx="42" cy="241.2" r="3.4" fill="#F1E05A"/>
-  <text x="52" y="245.5" font-size="13.2" fill="#F4F4F2" font-weight="600">JavaScript</text>
-  <polygon points="171,236.2 172.26,239.46 175.76,239.65 173.04,241.86 173.94,245.25 171,243.35 168.06,245.25 168.96,241.86 166.24,239.65 169.74,239.46" fill="#C4C4C0"/>
-  <text x="181" y="245.5" font-size="13.2" fill="#F4F4F2" font-weight="600">0</text>
-  <g fill="none" stroke="#C4C4C0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="253.2" cy="237.8" r="1.65"/><circle cx="260.8" cy="237.8" r="1.65"/><circle cx="257" cy="245" r="1.65"/><path d="M253.2 239.45V240.8Q253.2 242.2 254.7 242.2H259.3Q260.8 242.2 260.8 240.8V239.45"/><path d="M257 242.2V243.35"/></g>
-  <text x="267" y="245.5" font-size="13.2" fill="#F4F4F2" font-weight="600">0</text>
-  <text x="338" y="245.5" font-size="13.2" fill="#F4F4F2" font-weight="600">None</text>
-  <text x="438" y="245.5" font-size="13.2" fill="#F4F4F2" font-weight="600">2026-12-18</text>
+  <text x="38" y="245.5" font-size="13.2" fill="#8E8E8A" font-weight="600">—</text>
+  <polygon points="171,236.2 172.26,239.46 175.76,239.65 173.04,241.86 173.94,245.25 171,243.35 168.06,245.25 168.96,241.86 166.24,239.65 169.74,239.46" fill="#8E8E8A"/>
+  <text x="181" y="245.5" font-size="13.2" fill="#8E8E8A" font-weight="600">—</text>
+  <g fill="none" stroke="#8E8E8A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="253.2" cy="237.8" r="1.65"/><circle cx="260.8" cy="237.8" r="1.65"/><circle cx="257" cy="245" r="1.65"/><path d="M253.2 239.45V240.8Q253.2 242.2 254.7 242.2H259.3Q260.8 242.2 260.8 240.8V239.45"/><path d="M257 242.2V243.35"/></g>
+  <text x="267" y="245.5" font-size="13.2" fill="#8E8E8A" font-weight="600">—</text>
+  <text x="338" y="245.5" font-size="13.2" fill="#8E8E8A" font-weight="600">—</text>
+  <text x="438" y="245.5" font-size="13.2" fill="#8E8E8A" font-weight="600">—</text>
   <rect x="467.24" y="202.5" width="92.76" height="17" rx="8.5" fill="#1B1B1B" stroke="#303030" stroke-width="1"/>
   <text x="513.62" y="213.952" font-size="8.2" fill="#8E8E8A" font-weight="600" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="0.9">AUTO · GITHUB</text>
   <text x="26" y="280" font-size="10.4" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="0.9">OWNED BY DEV-VERN</text>
-  <text x="574" y="280" font-size="10.8" fill="#FF66C4" font-weight="700" text-anchor="end" letter-spacing="1">VIEW REPOSITORY →</text>
+  <text x="574" y="280" font-size="10.8" fill="#FF66C4" font-weight="700" text-anchor="end" letter-spacing="1">CHECK REPOSITORY →</text>
   </g>
   <rect x="0.75" y="0.75" width="598.5" height="296.5" rx="17.25" fill="none" stroke="#323232" stroke-width="1.5"/>
 </svg>

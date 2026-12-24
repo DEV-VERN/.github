@@ -20,6 +20,7 @@ a native GitHub README plus custom, theme-aware SVG project cards.
 | Runtime dependencies | None — Python 3.10+ standard library only |
 | Automation | GitHub Actions: daily schedule, manual run, and runs on catalog/script changes |
 | Publication target | `DEV-VERN/.github` → `profile/README.md` + `profile/assets/**` |
+| Discord community widget | Custom light/dark SVG in **Community and Links**; approximate member and online counts from the public Discord invite endpoint, with an explicit neutral fallback when counts cannot be retrieved |
 | Publication state | **Not published.** `DEV-VERN/.github` did not exist at discovery and no remote is configured. |
 
 ## How it works
@@ -39,6 +40,12 @@ catalog/projects.json  ──►  scripts/generate_showcase.py  ──►  profi
   license, archive/fork state, parent repository and last push date. It is never typed into the catalog.
 - **Ownership is never changed.** The generator reads and verifies repositories where they live. It never
   forks, transfers, edits or copies repository contents, and every card links to the original repository URL.
+- **Discord community counts are best-effort and aggregate-only.** The widget reads the public invite endpoint
+  (`https://discord.com/api/v10/invites/<code>?with_counts=true`, code derived from
+  `presentation.discord.inviteUrl`) and stores only approximate `members` and `online` counts in the snapshot's
+  `discord` section. No bot, token, official widget, channel/member list, username or avatar data is requested.
+  Any timeout, HTTP error, malformed response or missing count is recorded as `unavailable` and renders an
+  explicit neutral fallback; it never aborts generation or the scheduled workflow.
 - **Output is deterministic.** Same catalog + same metadata snapshot ⇒ byte-identical files. Files are
   written only when their bytes change, and stale generated cards are removed.
 
@@ -55,12 +62,12 @@ catalog/projects.json  ──►  scripts/generate_showcase.py  ──►  profi
 │   └── assets/
 │       ├── branding/                  # GENERATED hero banners, light + dark
 │       ├── cards/                     # GENERATED <project>-light.svg / <project>-dark.svg
-│       └── generated/                 # GENERATED overview strips + metadata.json snapshot
+│       └── generated/                 # GENERATED overview strips + Discord widget + metadata.json snapshot
 ├── scripts/
 │   ├── generate_showcase.py           # validator, GitHub client, SVG renderer, README renderer, writer
 │   └── verify_showcase.py             # reproducibility, SVG safety, README/GitHub compatibility checks
 ├── tests/
-│   └── test_generate_showcase.py      # 52 offline unit/integration tests
+│   └── test_generate_showcase.py      # 66 offline unit/integration tests
 ├── .github/
 │   └── workflows/
 │       └── update-showcase.yml        # refresh, verify and commit only when generated output differs
@@ -84,8 +91,8 @@ python3 -m unittest discover -s tests -v
 # 2. Confirm committed outputs match the catalog + committed metadata snapshot
 python3 scripts/generate_showcase.py --offline --check
 
-# 3. Refresh metadata from GitHub and regenerate everything
-#    (public metadata only; a token raises the limit from 60 to 1,000+ requests/hour)
+# 3. Refresh GitHub metadata + Discord invite counts and regenerate everything
+#    (public data only; a GitHub token raises the API limit from 60 to 1,000+ requests/hour)
 GH_TOKEN="$(gh auth token)" python3 scripts/generate_showcase.py
 
 # 4. Verify SVG safety, README compatibility and GitHub's own GFM rendering
@@ -96,7 +103,7 @@ GH_TOKEN="$(gh auth token)" python3 scripts/verify_showcase.py --github
 
 | Command | Behaviour |
 | --- | --- |
-| `python3 scripts/generate_showcase.py` | Fetch live public metadata, validate, render, write only changed files |
+| `python3 scripts/generate_showcase.py` | Fetch live public GitHub metadata and Discord invite counts, validate, render, write only changed files |
 | `… --offline` | Reuse `profile/assets/generated/metadata.json`; no network |
 | `… --check` | Write nothing; exit 1 if any generated file would change, is missing or is stale |
 | `… --strict` | Exit 1 without writing if any catalogued repository is unavailable on GitHub |

@@ -26,6 +26,7 @@ There are exactly two kinds of information in the showcase:
 | --- | --- | --- |
 | **Editorial** | `catalog/projects.json` | Selection, owner/repo identity, description, category, ownership class, featured flag, order, labels, display title, card accent/monogram/motif, optional banner image, section copy, links |
 | **Automatic** | Public GitHub REST API (`GET /repos/{owner}/{repo}`, plus `GET …/languages` when `language` is null) | Language, stars, forks, license, archive state, fork/parent lineage, last push date |
+| **Automatic (Discord community)** | Public Discord invite endpoint (`GET https://discord.com/api/v10/invites/<code>?with_counts=true`, code derived from `presentation.discord.inviteUrl`) | Approximate community `members` and `online` counts in the generated `discord-widget-{light,dark}.svg`; stored in the snapshot's `discord` section |
 
 Rules enforced by the generator on every run:
 
@@ -49,10 +50,28 @@ Rules enforced by the generator on every run:
 - **Unavailable repositories never crash the run.** A 404/410/451 is recorded in the snapshot as `unavailable`
   and the project gets a placeholder card (`metadata unavailable (HTTP …)`, dashes instead of numbers). Transient
   failures (network, 5xx, rate limits) abort before anything is written, leaving the previous outputs intact.
+- **Discord community widget is aggregate-only and best-effort.** The invite code comes only from
+  `presentation.discord.inviteUrl`. The generator requests the public invite endpoint
+  (`https://discord.com/api/v10/invites/<code>?with_counts=true`) and reads only
+  `approximate_member_count` and `approximate_presence_count`, stored as
+  `discord: {"status": "ok", "members": <int>, "online": <int>}` in `metadata.json`. It never uses a GitHub
+  token for Discord (no `Authorization` header), never calls the official server widget or `widget.json`, and
+  never requests or stores channel lists, individual members, usernames, avatars or presence. Timeouts, HTTP
+  errors, malformed JSON, or missing/invalid counts are recorded as
+  `discord: {"status": "unavailable", "reason": "…"}` (plus `http_status` for HTTP errors); the widget then
+  renders an explicit neutral fallback while keeping the invite fully usable. Discord failures never abort
+  generation or fail the scheduled workflow, including under `--strict`.
 - **Missing values are not zero.** GitHub's `0` stars is rendered as `0`; an unreported value is rendered as `—`.
   An empty license is rendered as `None`; an unavailable repository renders `—` and an unavailable notice.
+  Discord counts use a `~` prefix and "APPROX." labels and never appear as exact or real-time values.
 
 ### Current ownership audit (2026-12-23)
+
+> **Update — 2026-12-24:** the three DEV-VERN fork repositories (`VERN`, `NeoSense`, `Fluent`) no longer exist
+> upstream; `DEV-VERN` now has only `.github`. The catalog still references them (unchanged by the Discord widget
+> work), so the next online refresh records them as `unavailable` and renders neutral placeholder cards.
+> Repointing them to the surviving `NeonMC23` upstream repositories or removing them is a separate editorial
+> decision; the Discord widget does not depend on them.
 
 | Fact | Evidence |
 | --- | --- |
@@ -83,7 +102,7 @@ metadata (owner type, canonical name, fork parent).
 | --- | --- |
 | `version` | Catalog format version; currently `1` |
 | `organization` | `login`, `displayName`, `url`, `profileRepository` (`DEV-VERN/.github`), `profilePath` (`profile/README.md`), `maintainer`, `maintainerUrl` |
-| `presentation` | `hero` (light/dark banner paths + alt), `tagline`, `intro` paragraphs (Markdown), `sections` (`featured`, `ecosystem`, `additional`, `community` each with `title` + `description`), `links`, `footer` |
+| `presentation` | `hero` (light/dark banner paths + alt), `tagline`, `intro` paragraphs (Markdown), `sections` (`featured`, `ecosystem`, `additional`, `community` each with `title` + `description`), `discord` (custom Discord community widget config), `links`, `footer` |
 | `categories` | Objects: `id`, `title`, `description`, `order` |
 | `projects` | Objects described below |
 
@@ -118,6 +137,30 @@ embedded, so unchanged metadata produces byte-identical output.
 
 **Presentation does not affect ownership.** Styling fields only change colours, tile glyphs, background motifs and
 optional card banners. They never change the repository URL, owner, or ownership class.
+
+### Discord community widget (`presentation.discord`)
+
+Required object in the catalog; generated into `profile/assets/generated/discord-widget-light.svg` and
+`discord-widget-dark.svg` (1000 × 236 each) and placed in the **Community and Links** section, wrapped in a link to
+`inviteUrl` (no iframe, script or external widget service).
+
+| Field | Notes |
+| --- | --- |
+| `inviteUrl` | Public invite URL (`https://discord.gg/<code>` or `https://discord.com/invite/<code>`). The invite code is derived from it for the public invite endpoint, and the whole README widget links here. |
+| `serverName` | Server name used in the widget's accessibility text (currently `VΞRN - NullSec Community`). |
+| `eyebrow` | Small uppercase label above the widget title. |
+| `title` | Community identity headline (`VΞRN Community`). |
+| `message` | Short community message (`Discover, share, learn and build.`). |
+| `description` | One or two quiet supporting lines inviting participation. |
+| `callToAction` | Invite label shown with an arrow inside the widget (`Join the Discord`). Do not put counts in this copy; counts are automatic. |
+
+**Data refresh and fallback.** Online runs fetch the invite endpoint once (8 s timeout, up to 2 attempts for
+transient 429/5xx/network errors, 1 s pause; no Authorization header) and store only the aggregate counts in
+`metadata.json` under `discord`. Offline runs reuse the snapshot's `discord` section and never touch the network.
+When counts are unavailable the widget keeps its identity, message, invitation call to action and invite URL, and
+explicitly shows `Temporarily unavailable` / `COMMUNITY COUNTS TEMPORARILY UNAVAILABLE · THE DISCORD INVITE STILL
+WORKS` instead of numbers. The README `alt` text switches to a matching neutral description. `--strict` applies to
+GitHub repositories only; Discord unavailability still exits `0`.
 
 ---
 
@@ -264,21 +307,29 @@ python3 scripts/generate_showcase.py --strict
   carries an `Authorization: Bearer …` header when a token is present; tokens are never printed, logged or written
   to generated files. No token is needed for public data, but a token raises the rate limit from 60 to 1,000
   requests/hour per repository (5,000/hour for a classic personal token). A run needs one request per repository
-  plus one `/languages` request for each repository whose `language` field is null (currently 17 requests for 14
-  projects).
+  plus one `/languages` request for each repository whose `language` field is null (currently 17 GitHub requests
+  for 14 projects) and one unauthenticated request to the Discord invite endpoint. The GitHub token is never sent
+  to Discord.
 - **Caching / consolidation:** each unique repository is requested once per run; the committed
-  `profile/assets/generated/metadata.json` is the offline cache/snapshot. It stores only stable fields — no fetch
-  timestamps, ETags or rate-limit data.
+  `profile/assets/generated/metadata.json` is the offline cache/snapshot and contains `repos` plus `discord`.
+  It stores only stable fields — no fetch timestamps, ETags or rate-limit data. A successful Discord lookup
+  stores `{status: "ok", members, online}` (approximate aggregate counts); a failure stores
+  `{status: "unavailable", reason, http_status?}`. Offline runs reproduce the widget from the stored snapshot and
+  never access the network.
 - **Writes:** outputs are built in memory, compared byte-for-byte with disk, and only differing files are written.
   A second run reports `0 written`.
 - **Exit codes:** `0` success · `1` catalog/schema error, metadata cross-check mismatch, `--check` drift or
-  `--strict` unavailable repository · `2` metadata/network/rate-limit failure or missing offline snapshot.
-- **Tests:** `python3 -m unittest discover -s tests -v` (52 tests, stdlib only, fully offline). Set
+  `--strict` unavailable repository · `2` GitHub metadata/network/rate-limit failure or missing offline snapshot.
+  A Discord invite failure never changes the exit code; it is recorded as `unavailable` and rendered as the
+  neutral fallback widget.
+- **Tests:** `python3 -m unittest discover -s tests -v` (66 tests, stdlib only, fully offline). Set
   `SHOWCASE_DEFER_COMMITTED_CHECKS=1` to skip only the three committed-artifact checks (used before
-  regeneration in CI): `SHOWCASE_DEFER_COMMITTED_CHECKS=1 python3 -m unittest discover -s tests -v` → 49 pass,
+  regeneration in CI): `SHOWCASE_DEFER_COMMITTED_CHECKS=1 python3 -m unittest discover -s tests -v` → 63 pass,
   3 skipped. All other tests use synthetic fixtures or temporary workspaces and do not depend on the committed
   generated files being current, so catalog-only edits (add, remove, reorder, recategorize, feature) still pass
-  the pre-regeneration gate and reach regeneration.
+  the pre-regeneration gate and reach regeneration. Discord tests cover valid responses, retries, HTTP/network
+  failures, malformed JSON, missing/invalid counts, offline counts/fallback without network access, widget SVG
+  validity in both themes, and online pipeline isolation (GitHub credentials are never sent to Discord).
 - **Verification:** `python3 scripts/verify_showcase.py` (local checks) and `… --github` (also calls GitHub's GFM
   Markdown API through `gh`).
 
@@ -304,14 +355,20 @@ Pipeline steps:
    or generator-only pushes reach the regeneration step instead of failing on legitimately stale output.
 4. **Regenerate:** `python3 scripts/generate_showcase.py` with `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}`. The CLI
    resolves that token (or `GH_TOKEN`) and sends it on every GitHub API request, raising the limit from 60 to
-   1,000 requests/hour; public metadata only, no custom secrets.
+   1,000 requests/hour; public metadata only, no custom secrets. The same step fetches the public Discord invite
+   endpoint (unauthenticated, aggregate counts only) with a short timeout and bounded retries. If Discord is
+   unavailable or returns malformed/missing counts, the run logs a warning, regenerates the neutral fallback
+   widget, and still succeeds; GitHub metadata failures keep their existing fail-before-write behavior.
 5. **Full test suite:** run the complete offline suite again without deferral, now including committed-output
-   freshness, snapshot consistency and the CLI authentication/workflow contract tests.
+   freshness, snapshot consistency, Discord community/fallback tests, and the CLI authentication/workflow
+   contract tests.
 6. **Verify:** `--offline --check` (reproducibility) and `scripts/verify_showcase.py --github` (GitHub rendering
-   check via `GH_TOKEN`, plus native upstream-link verification).
+   check via `GH_TOKEN`, native upstream-link verification, and SVG/README asset checks including the Discord
+   widget).
 7. **Commit:** stage `profile/README.md`, `profile/assets/cards`, `profile/assets/generated` and
-   `profile/assets/branding`; commit as `github-actions[bot]` **only if the staged diff is non-empty**; push to the
-   checked-out branch.
+   `profile/assets/branding` (the Discord widget lives under `profile/assets/generated`); commit as
+   `github-actions[bot]` **only if the staged diff is non-empty**; push to the checked-out branch. Approximate
+   Discord counts can change between runs, so the bot may commit updated widget/README assets when they do.
 
 Safeguards:
 
@@ -319,9 +376,12 @@ Safeguards:
   organization permissions.
 - **Concurrency:** one run per ref (`cancel-in-progress: false`); pushes made with `GITHUB_TOKEN` do not re-trigger
   the workflow, so there is no commit loop.
-- **Failure safety:** any test failure, metadata/network error, rate-limit exhaustion, failed verification or push
-  failure stops the job; generation writes only after validation and never leaves partial output behind.
+- **Failure safety:** any test failure, GitHub metadata/network error, rate-limit exhaustion, failed verification
+  or push failure stops the job. Discord invite failures are deliberately non-fatal: they render the neutral
+  fallback widget and are logged as a warning. Generation writes only after validation.
 - **No-op runs:** when nothing changed, the job logs "Showcase is already up to date" and exits successfully.
+  Discord counts are approximate snapshots; if they changed since the last commit, the generated widget/README
+  update is committed like any other generated change.
 
 ### Manual configuration required after publication
 
@@ -374,8 +434,9 @@ steps below require explicit authorization and are intentionally **not** perform
    - `profile/README.md` → rendered on <https://github.com/DEV-VERN>
    - `profile/assets/branding/banner-{light,dark}.svg` → hero
    - `profile/assets/generated/overview-{light,dark}.svg` → overview strip
+   - `profile/assets/generated/discord-widget-{light,dark}.svg` → custom VΞRN Discord community widget
    - `profile/assets/cards/<id>-{light,dark}.svg` → project cards
-   - `profile/assets/generated/metadata.json` → metadata snapshot used for offline checks
+   - `profile/assets/generated/metadata.json` → GitHub + Discord metadata snapshot used for offline checks
    - `catalog/`, `scripts/`, `tests/`, `.github/workflows/`, `docs/` → maintenance tooling
 4. **Enable automation write access** (if required by policy): Settings → Actions → General → Workflow permissions
    → Read and write permissions, or verify the first run's commit step succeeds. Then run the workflow once
@@ -426,20 +487,22 @@ content copies are needed.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| Catalog schema + integrity rules | **Implemented** | `catalog/schema.json`; `validate_catalog` in the generator; 12 catalog-validation tests |
+| Catalog schema + integrity rules | **Implemented** | `catalog/schema.json`; `validate_catalog` in the generator; 13 catalog-validation tests (including `presentation.discord`) |
 | JSON Schema conformance of `projects.json` | **Locally tested** | Validated with `jsonschema` 4.26 (`Draft202012Validator.check_schema` + `iter_errors`) in an ephemeral environment: schema valid, catalog valid, negative control rejected. Not a runtime dependency |
 | Repository ownership + URL correctness | **Implemented and tested** | URL must equal `https://github.com/<owner>/<name>`; owner type, fork and parent cross-checked against metadata; mismatch tests |
 | GitHub API integration | **Locally tested (live, read-only)** | 14 repositories fetched with 17 requests on 2026-12-23; language fallback via `/languages`; fake-transport tests cover 404, 5xx retry, network failure, primary and secondary rate limits |
+| Discord community data | **Implemented and locally tested; live endpoint verified** | Public invite endpoint (`GET /api/v10/invites/VAK8RP43a9?with_counts=true`) returned aggregate approximate counts (119 members, 27 online at verification). `DiscordCommunityTest` covers valid responses, both invite URL forms, transient retry, HTTP/network failures, malformed JSON, missing/invalid counts, and verifies no `Authorization` header is sent to Discord. Official widget/`widget.json` are never used. |
+| Discord widget rendering + offline determinism | **Locally tested** | 1000×236 light/dark SVGs validate as XML/SVG with counts or the explicit neutral fallback, no scripts/iframes/external URLs; offline generation uses snapshot `discord` with network blocked; fallback verified for unavailable and missing snapshot data. |
 | Deterministic output | **Locally tested** | `build_outputs` identical across calls; committed files byte-identical to rebuild; second run writes 0 files; `--offline --check` passes |
 | Clean-workspace reproducibility | **Locally tested** | A sources-only copy (no `profile/`) regenerated with the live API produced a `profile/` tree byte-identical to this workspace; tests passed in the copy; second offline run wrote 0 files |
 | Renamed/deleted/private/unavailable handling | **Locally tested** | 404 snapshot tests produce placeholder cards, dashes, warnings; `--strict` writes nothing; transient failures exit 2 without touching outputs |
-| SVG validity | **Locally tested** | 32 SVG files parse with ElementTree and `xmllint --noout` (all pass); consistent `viewBox`; no scripts, event handlers, inline styles, animations, external references or imported fonts |
-| SVG visual review | **Locally tested** | Rasterised with `rsvg-convert` and inspected in dark/light themes at display width (480 px cards) |
-| GitHub Markdown/SVG constraints | **Validated against GitHub's GFM API** | `scripts/verify_showcase.py --github` calls `POST /markdown` (context `DEV-VERN/.github`): 16 `<picture>`, 16 `<source>`, 16 `<img>`, 4 tables preserved; GitHub wraps each in `<themed-picture>` / `<markdown-accessiblity-table>` |
-| Relative asset path resolution on an org profile | **Not yet validated on the live org page** | Precedent: `contentauth/.github` references `profile/`-sibling assets relatively; this project places README + assets together under `profile/`. Needs a visual check after publication |
-| GitHub Actions workflow | **Implemented; YAML parsed with PyYAML; `actionlint` 1.7.12 passes; ordering covered by `WorkflowContractTest`; not executed on GitHub** | Pinned action commits verified via `git ls-remote`; pre-regeneration mode (`SHOWCASE_DEFER_COMMITTED_CHECKS=1` → 49 passed, 3 skipped) and all command steps run locally. Actual permissions, schedule and commit/push require the published repository |
-| Automated commit loop protection | **Designed / requires GitHub execution** | Uses `GITHUB_TOKEN` (pushes do not trigger new workflow runs) + concurrency group + staged-diff check |
-| Live org profile rendering | **Requires publication — not done** | `DEV-VERN/.github` does not exist; nothing pushed |
+| SVG validity | **Locally tested** | 34 SVG files parse with ElementTree and `xmllint --noout` (all pass); consistent `viewBox`; no scripts, event handlers, inline styles, animations, external references or imported fonts |
+| SVG visual review | **Locally tested** | Rasterised with `rsvg-convert` and inspected in dark/light themes at display width (480 px cards; 1000 px Discord widget plus a 480 px scaled preview) |
+| GitHub Markdown/SVG constraints | **Validated against GitHub's GFM API** | `scripts/verify_showcase.py --github` calls `POST /markdown` (context `DEV-VERN/.github`): 17 `<picture>`, 17 `<source>`, 17 `<img>`, 4 tables preserved; GitHub wraps each in `<themed-picture>` / `<markdown-accessiblity-table>` |
+| Relative asset path resolution on an org profile | **Verified live for prior assets** | Live page rewrites relative `profile/` assets to `/DEV-VERN/.github/raw/main/profile/…`; re-confirm the new Discord widget assets on the live org page after pushing this change |
+| GitHub Actions workflow | **Implemented; YAML parsed with PyYAML; `actionlint` 1.7.12 passes; ordering covered by `WorkflowContractTest`; executed on GitHub for prior publication** | Pinned action commits verified via `git ls-remote`; pre-regeneration mode (`SHOWCASE_DEFER_COMMITTED_CHECKS=1` → 63 passed, 3 skipped) and all command steps run locally; a new push run validates the Discord widget refresh path on GitHub |
+| Automated commit loop protection | **Verified on GitHub for prior publication** | Uses `GITHUB_TOKEN` (pushes do not trigger new workflow runs) + concurrency group + staged-diff check; re-confirm on the widget push run |
+| Live org profile rendering | **Verified live for the prior commit; verify the widget after this push** | https://github.com/DEV-VERN serves the generated profile and relative assets; confirm the rendered Discord widget, light/dark sources and invite link on the live org page after pushing |
 | Camo image proxy behaviour for `github.com`-served SVGs | **Not validated** | Expected to work as standard repository-relative images; confirm after publishing |
 | Mobile layout / narrow viewport appearance | **Not validated** | GitHub renders two-column tables; on narrow screens tables scroll horizontally. Confirm after publishing |
 
@@ -459,10 +522,11 @@ estimates; previews here rendered with DejaVu fallback fonts, which are wider th
 - **Theme awareness** uses `<picture>` with `prefers-color-scheme: dark` (GitHub wraps it as `<themed-picture>`);
   light and dark assets are separate generated SVGs. There is no client-side theme detection inside SVGs.
 - **SVGs are loaded as images** (`<img>` inside `<a>` / `<picture>`): they cannot run scripts or fetch external
-  resources, links inside SVG are not clickable, and web fonts are not loaded. All cards are therefore static,
-  self-contained, attribute-styled SVGs with `<title>`/`<desc>`, system font stacks, vector icons (star, fork, dot),
-  and embedded data-URI banners when an `image` is configured. GitHub's camo proxy is not relied upon for anything
-  but standard repository-relative images.
+  resources, links inside SVG are not clickable, and web fonts are not loaded. All cards and the Discord community
+  widget are therefore static, self-contained, attribute-styled SVGs with `<title>`/`<desc>`, system font stacks,
+  vector icons (star, fork, dot), and embedded data-URI banners when an `image` is configured. The widget is made
+  clickable by wrapping its `<picture>` in a normal `<a href="<inviteUrl>">`; no iframe, script or external widget
+  service is involved. GitHub's camo proxy is not relied upon for anything but standard repository-relative images.
 - **Clickable cards** come from wrapping each `<picture>` in `<a href="<repository URL>">` in the README; the SVG
   itself has no links.
 - **GitHub sanitisation:** the raw HTML tag set is allow-listed in `verify_showcase.py`; anchors are derived with
@@ -488,6 +552,8 @@ estimates; previews here rendered with DejaVu fallback fonts, which are wider th
 | `warning: <repo>: repository is unavailable` | Deleted, renamed, private or not visible to the token | Fix the catalog entry or remove the project; use `--strict` to make this fatal |
 | `Check failed: … generated file(s) differ` | Catalog, scripts or snapshot changed without regenerating, or generated files were hand-edited | Regenerate and commit the results; never hand-edit generated files |
 | Offline run says snapshot missing | Fresh clone without `profile/assets/generated/metadata.json` or deleted bundle | Run once online to recreate it |
+| Discord widget shows “Temporarily unavailable” | Invite endpoint timed out, returned an HTTP error, or returned malformed/missing counts | Check `discord.reason` (and `http_status`) in `profile/assets/generated/metadata.json`, confirm the invite is still public, then run an online generation. The widget intentionally keeps its invite link and neutral fallback; no GitHub token or Discord widget setting is required |
+| Discord widget shows an old approximate count | Counts are refreshed snapshots, not real-time | Run the generator or wait for the scheduled workflow; counts change only when the generated snapshot changes |
 | Action fails at `git push` with 403 | Workflow permissions read-only, branch protection, or org policy | See "Manual configuration required after publication" |
 | Action skipped/disabled | Scheduled workflows disabled after 60 days of inactivity, or Actions disabled | Re-enable from the Actions tab; check repository Actions settings |
 | Verification fails `unreferenced SVG asset` | A leftover SVG under `profile/assets/` that the README no longer uses | Regenerate (stale cards are removed automatically) or delete the manual asset |

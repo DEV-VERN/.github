@@ -133,7 +133,7 @@
     "presentation": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["hero", "tagline", "intro", "sections", "links", "footer"],
+      "required": ["hero", "tagline", "intro", "sections", "discord", "links", "footer"],
       "properties": {
         "hero": {
           "type": "object",
@@ -192,9 +192,58 @@
             }
           }
         },
+        "discord": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Custom VΞRN Discord community widget. Counts are fetched separately from the public Discord invite endpoint (approximate member and online counts); the widget degrades to an explicit neutral fallback when they are unavailable. No official Discord widget, bot, token or member-level data is used.",
+          "required": ["inviteUrl", "serverName", "eyebrow", "title", "message", "description", "callToAction"],
+          "properties": {
+            "inviteUrl": {
+              "type": "string",
+              "pattern": "^https://discord\\.(?:gg|com/invite)/[A-Za-z0-9-]+$",
+              "description": "Public Discord invite URL. The invite code is derived from it for the public invite endpoint and the whole widget links to it."
+            },
+            "serverName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "description": "Community server name used in widget accessibility text."
+            },
+            "eyebrow": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "description": "Small uppercase label above the widget title."
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "description": "Community identity shown as the widget's main title."
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 90,
+              "description": "Short welcoming community message."
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160,
+              "description": "One or two quiet supporting lines inviting participation."
+            },
+            "callToAction": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "description": "Invitation link label shown with an arrow inside the widget."
+            }
+          }
+        },
         "links": {
           "type": "array",
-          "description": "Community and useful links. The community section is omitted when this array is empty.",
+          "description": "Community and useful links rendered as a native table. When empty, the table is omitted while the Discord community widget still renders.",
           "maxItems": 12,
           "items": {
             "$ref": "#/$defs/link"

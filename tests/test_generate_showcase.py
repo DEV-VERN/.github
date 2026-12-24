@@ -69,6 +69,17 @@ def repo_payload(owner: str, name: str, **overrides):
     return data
 
 
+def discord_invite_payload(members=119, online=27):
+    """A Discord GET /invites/{code}?with_counts=true response for tests."""
+    return {
+        "code": "VAK8RP43a9",
+        "approximate_member_count": members,
+        "approximate_presence_count": online,
+        "guild": {"id": "1530884809336033290", "name": "VΞRN - NullSec Community"},
+        "channel": {"id": "1530891045867618395", "name": "general", "type": 0},
+    }
+
+
 def make_transport(handler):
     """Build an injectable transport from a handler(url, headers) -> (status, headers, body)."""
     calls = []
@@ -291,6 +302,20 @@ class CatalogValidationTest(WorkspaceCase):
         self.assertTrue(any("presentation.accent" in e for e in errors), errors)
         self.assertTrue(any("presentation.motif" in e for e in errors), errors)
         self.assertTrue(any("presentation.monogram" in e for e in errors), errors)
+
+    def test_discord_configuration_is_validated(self):
+        errors = self.errors_for(lambda c: c["presentation"].pop("discord"))
+        self.assertTrue(any("presentation: missing required field(s): discord" in e for e in errors), errors)
+
+        def mutate(c):
+            discord = c["presentation"]["discord"]
+            discord["inviteUrl"] = "https://example.com/invite/abc"
+            discord["title"] = "x" * 41
+            discord["callToAction"] = ""
+        errors = self.errors_for(mutate)
+        self.assertTrue(any("presentation.discord.inviteUrl" in e for e in errors), errors)
+        self.assertTrue(any("presentation.discord.title: length" in e for e in errors), errors)
+        self.assertTrue(any("presentation.discord.callToAction: length" in e for e in errors), errors)
 
     def test_featured_must_be_boolean_and_upstream_cannot_be_self(self):
         def mutate(c):
@@ -531,6 +556,13 @@ class CliAuthenticationTest(WorkspaceCase):
         owner_type = "Organization" if project["ownership"] == "organization" else "User"
 
         def handler(url, headers):
+            if url.startswith("https://discord.com/api/"):
+                return 200, {}, {
+                    "code": "VAK8RP43a9",
+                    "approximate_member_count": 119,
+                    "approximate_presence_count": 27,
+                    "guild": {"id": "1530884809336033290", "name": "VΞRN - NullSec Community"},
+                }
             if url.endswith(f"/repos/{owner}/{name}"):
                 payload = repo_payload(owner, name, language="Rust", license={"spdx_id": "MIT"}, owner_type=owner_type)
                 if project.get("upstream"):
@@ -564,11 +596,27 @@ class CliAuthenticationTest(WorkspaceCase):
                 code, out, err = self.run_cli(root, token_env, transport)
                 self.assertEqual(code, gs.EXIT_OK, out + err)
                 self.assertTrue(transport.calls)
-                for call in transport.calls:
+                github_calls = [c for c in transport.calls if c["url"].startswith("https://api.github.com/")]
+                discord_calls = [c for c in transport.calls if c["url"].startswith("https://discord.com/api/")]
+                self.assertTrue(github_calls)
+                self.assertEqual(len(discord_calls), 1)
+                for call in github_calls:
                     self.assertEqual(call["headers"].get("Authorization"), f"Bearer {expected}")
                     self.assertEqual(call["headers"].get("X-GitHub-Api-Version"), "2022-11-28")
                     self.assertIn("DEV-VERN-showcase-generator", call["headers"].get("User-Agent", ""))
+                # GitHub credentials must never be forwarded to Discord.
+                self.assertNotIn("Authorization", discord_calls[0]["headers"])
+                self.assertEqual(discord_calls[0]["headers"].get("Accept"), "application/json")
+                self.assertIn("DEV-VERN-showcase-generator", discord_calls[0]["headers"].get("User-Agent", ""))
+                for value in discord_calls[0]["headers"].values():
+                    self.assertNotIn(expected, value)
+                self.assertIn("Refreshed Discord community counts (approximate): 119 members, 27 online.", out)
                 self.assertTrue((root / "profile" / "README.md").is_file())
+                readme = (root / "profile" / "README.md").read_text(encoding="utf-8")
+                self.assertIn("assets/generated/discord-widget-light.svg", readme)
+                self.assertIn("assets/generated/discord-widget-dark.svg", readme)
+                self.assertIn("approximately 119 members and 27 online", readme)
+                self.assertIn('href="https://discord.gg/VAK8RP43a9"', readme)
                 # Secrets never appear in command output or generated files.
                 for secret in token_env.values():
                     if secret:
@@ -612,7 +660,277 @@ class CliAuthenticationTest(WorkspaceCase):
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             code = gs.generate(root=root, token="explicit-token", quiet=True)
         self.assertEqual(code, gs.EXIT_OK)
-        self.assertEqual(transport.calls[0]["headers"].get("Authorization"), "Bearer explicit-token")
+        github_call = next(c for c in transport.calls if c["url"].startswith("https://api.github.com/"))
+        self.assertEqual(github_call["headers"].get("Authorization"), "Bearer explicit-token")
+        discord_call = next(c for c in transport.calls if c["url"].startswith("https://discord.com/api/"))
+        self.assertNotIn("Authorization", discord_call["headers"])
+
+
+# --------------------------------------------------------------------------- #
+# Discord community data + widget
+# --------------------------------------------------------------------------- #
+
+
+class DiscordCommunityTest(WorkspaceCase):
+    INVITE = "https://discord.gg/VAK8RP43a9"
+    CONFIG = REAL_CATALOG["presentation"]["discord"]
+
+    def single_project_workspace(self):
+        for project in REAL_CATALOG["projects"]:
+            if project["ownership"] == "personal" and not project.get("upstream"):
+                break
+        else:  # pragma: no cover - current catalog always has one
+            self.skipTest("no personal project to exercise the online path")
+        catalog = copy.deepcopy(REAL_CATALOG)
+        catalog["projects"] = [copy.deepcopy(project)]
+        root = self.make_workspace(catalog=catalog)
+        key = f"{project['owner']}/{project['name']}"
+
+        def handler(url, headers):
+            if url.endswith(f"/repos/{key}"):
+                return 200, {}, repo_payload(project["owner"], project["name"], language="Rust",
+                                             license={"spdx_id": "MIT"})
+            raise AssertionError(f"unexpected GitHub URL: {url}")
+
+        github_transport = make_transport(handler)
+        client = gs.GitHubClient(transport=github_transport, sleep=lambda s: None)
+        return root, project, client, github_transport
+
+    # --- data retrieval -------------------------------------------------- #
+
+    def test_invite_code_supports_documented_url_forms(self):
+        self.assertEqual(gs.discord_invite_code("https://discord.gg/VAK8RP43a9"), "VAK8RP43a9")
+        self.assertEqual(gs.discord_invite_code("https://discord.com/invite/VAK8RP43a9"), "VAK8RP43a9")
+        for bad in ("http://discord.gg/VAK8RP43a9", "https://discord.gg/", "https://example.com/invite/x", None, 42):
+            self.assertIsNone(gs.discord_invite_code(bad))
+
+    def test_fetch_valid_invite_returns_only_aggregate_counts(self):
+        transport = make_transport(lambda url, headers: (200, {}, discord_invite_payload()))
+        sleeps: list[float] = []
+        state = gs.fetch_discord_community(self.INVITE, transport=transport, sleep=sleeps.append)
+        self.assertEqual(state, {"status": "ok", "members": 119, "online": 27})
+        self.assertEqual(set(state), {"status", "members", "online"})
+        self.assertEqual(len(transport.calls), 1)
+        call = transport.calls[0]
+        self.assertEqual(call["url"], "https://discord.com/api/v10/invites/VAK8RP43a9?with_counts=true")
+        self.assertEqual(call["headers"].get("Accept"), "application/json")
+        self.assertIn("DEV-VERN-showcase-generator", call["headers"].get("User-Agent", ""))
+        self.assertNotIn("Authorization", call["headers"])  # never send GitHub credentials to Discord
+        self.assertEqual(call["timeout"], gs.DISCORD_TIMEOUT)
+        self.assertEqual(sleeps, [])
+
+        # discord.com/invite/<code> URLs resolve to the same endpoint.
+        transport2 = make_transport(lambda url, headers: (200, {}, discord_invite_payload(5, 2)))
+        state2 = gs.fetch_discord_community("https://discord.com/invite/VAK8RP43a9", transport=transport2,
+                                            sleep=lambda s: None)
+        self.assertEqual(state2, {"status": "ok", "members": 5, "online": 2})
+        self.assertEqual(transport2.calls[0]["url"], transport.calls[0]["url"])
+
+    def test_fetch_retries_transient_errors_then_succeeds(self):
+        responses = [(500, {}, {"message": "oops"}), (200, {}, discord_invite_payload(members=120, online=30))]
+        transport = make_transport(lambda url, headers: responses.pop(0))
+        sleeps: list[float] = []
+        state = gs.fetch_discord_community(self.INVITE, transport=transport, sleep=sleeps.append)
+        self.assertEqual(state, {"status": "ok", "members": 120, "online": 30})
+        self.assertEqual(sleeps, [1.0])
+        self.assertEqual(len(transport.calls), 2)
+
+    def test_fetch_http_errors_degrade_without_raising(self):
+        # Non-retryable client error.
+        transport = make_transport(lambda url, headers: (404, {}, {"message": "Unknown Invite", "code": 10006}))
+        state = gs.fetch_discord_community(self.INVITE, transport=transport, sleep=lambda s: None)
+        self.assertEqual(state, {"status": "unavailable", "reason": "http_error", "http_status": 404})
+        self.assertEqual(len(transport.calls), 1)
+
+        # Retryable errors are bounded.
+        for status in (500, 429):
+            transport = make_transport(lambda url, headers, s=status: (s, {}, {"message": "busy"}))
+            sleeps: list[float] = []
+            state = gs.fetch_discord_community(self.INVITE, transport=transport, sleep=sleeps.append)
+            self.assertEqual(state, {"status": "unavailable", "reason": "http_error", "http_status": status})
+            self.assertEqual(len(transport.calls), 2)
+            self.assertEqual(sleeps, [1.0])
+
+    def test_fetch_malformed_or_missing_counts_degrade_neutral(self):
+        cases = [
+            ("invalid_json", (200, {}, "not json at all")),
+            ("invalid_json", (200, {}, [1, 2, 3])),
+            ("missing_counts", (200, {}, {"approximate_member_count": 119})),
+            ("missing_counts", (200, {}, {"approximate_member_count": "119", "approximate_presence_count": 27})),
+            ("missing_counts", (200, {}, {"approximate_member_count": True, "approximate_presence_count": 27})),
+            ("missing_counts", (200, {}, {"approximate_member_count": 119, "approximate_presence_count": -1})),
+            ("missing_counts", (200, {}, {"message": "Unknown Invite", "code": 10006})),
+        ]
+        for expected_reason, response in cases:
+            with self.subTest(response=response):
+                transport = make_transport(lambda url, headers, r=response: r)
+                state = gs.fetch_discord_community(self.INVITE, transport=transport, sleep=lambda s: None)
+                self.assertEqual(state, {"status": "unavailable", "reason": expected_reason})
+                self.assertEqual(len(transport.calls), 1)
+
+    def test_fetch_network_failures_never_raise(self):
+        for body, expected_reason in ((b"timed out", "timeout"), (b"connection refused", "network_error")):
+            transport = make_transport(lambda url, headers, b=body: (None, {}, b))
+            sleeps: list[float] = []
+            state = gs.fetch_discord_community(self.INVITE, transport=transport, sleep=sleeps.append)
+            self.assertEqual(state, {"status": "unavailable", "reason": expected_reason})
+            self.assertEqual(len(transport.calls), 2)
+            self.assertEqual(sleeps, [1.0])
+
+        raised_calls = []
+
+        def raising_transport(url, headers, timeout):
+            raised_calls.append(url)
+            raise OSError("socket closed")
+
+        state = gs.fetch_discord_community(self.INVITE, transport=raising_transport, sleep=lambda s: None)
+        self.assertEqual(state, {"status": "unavailable", "reason": "network_error"})
+        self.assertEqual(len(raised_calls), 2)
+
+        def must_not_be_called(*args, **kwargs):  # pragma: no cover
+            raise AssertionError("invalid invite URL should not trigger a request")
+
+        state = gs.fetch_discord_community("https://example.com/nope", transport=must_not_be_called)
+        self.assertEqual(state, {"status": "unavailable", "reason": "invalid_invite"})
+
+    # --- widget rendering ------------------------------------------------ #
+
+    def test_widget_renders_approximate_counts_in_both_themes(self):
+        state = {"status": "ok", "members": 119, "online": 27}
+        svgs = {}
+        for theme, panel in (("light", "#F7F6F3"), ("dark", "#161616")):
+            svg = gs.render_discord_widget(state, self.CONFIG, theme)
+            svgs[theme] = svg
+            root = ET.fromstring(svg)
+            self.assertTrue(root.tag.endswith("svg"))
+            self.assertEqual((root.attrib["width"], root.attrib["height"]), ("1000", "236"))
+            self.assertEqual(len(list(root.iter("{http://www.w3.org/2000/svg}title"))), 1)
+            self.assertEqual(len(list(root.iter("{http://www.w3.org/2000/svg}desc"))), 1)
+            for expected in (
+                "VΞRN Community", "Discover, share, learn and build.", "~119", "~27",
+                "APPROX. MEMBERS", "APPROX. ONLINE", "Join the Discord", "discord.gg/VAK8RP43a9",
+                "APPROXIMATE COUNTS FROM THE PUBLIC DISCORD INVITE · NOT REAL-TIME", panel,
+            ):
+                self.assertIn(expected, svg)
+            self.assertNotIn("Temporarily unavailable", svg)
+            self.assertNotIn("<script", svg)
+            self.assertNotIn("<iframe", svg)
+            self.assertNotIn("https://", svg)  # no external resources or links embedded in the image
+            self.assertNotIn("http://", svg.replace('xmlns="http://www.w3.org/2000/svg"', ""))
+        self.assertNotEqual(svgs["light"], svgs["dark"])
+
+    def test_widget_fallback_is_explicit_and_still_invites(self):
+        states = (
+            {"status": "unavailable", "reason": "timeout"},
+            None,
+            {"status": "ok", "members": None, "online": 27},
+        )
+        for state in states:
+            for theme in ("light", "dark"):
+                svg = gs.render_discord_widget(state, self.CONFIG, theme)
+                ET.fromstring(svg)
+                for expected in (
+                    "VΞRN Community", "Discover, share, learn and build.", "Temporarily unavailable",
+                    "Approximate counts unavailable right now.", "COMMUNITY COUNTS TEMPORARILY UNAVAILABLE",
+                    "THE DISCORD INVITE STILL WORKS", "Join the Discord", "discord.gg/VAK8RP43a9",
+                ):
+                    self.assertIn(expected, svg)
+                self.assertNotIn("~119", svg)
+                self.assertNotIn("APPROX. MEMBERS", svg)
+
+    def test_widget_large_counts_stay_valid(self):
+        state = {"status": "ok", "members": 1_234_567, "online": 123_456}
+        svg = gs.render_discord_widget(state, self.CONFIG, "dark")
+        ET.fromstring(svg)
+        self.assertIn("~1,234,567", svg)
+        self.assertIn("~123,456", svg)
+
+    # --- offline + pipeline behavior ------------------------------------- #
+
+    def test_offline_generation_uses_snapshot_counts_without_network(self):
+        snapshot = copy.deepcopy(REAL_SNAPSHOT)
+        snapshot["discord"] = {"status": "ok", "members": 119, "online": 27}
+        root = self.offline_workspace(snapshot=snapshot)
+
+        def no_network(*args, **kwargs):  # pragma: no cover - must not run
+            raise AssertionError("offline generation must not access the network")
+
+        with mock.patch.object(gs, "_default_transport", no_network):
+            self.assertEqual(self.run_generate(root), gs.EXIT_OK)
+        light = (root / "profile/assets/generated/discord-widget-light.svg").read_text(encoding="utf-8")
+        dark = (root / "profile/assets/generated/discord-widget-dark.svg").read_text(encoding="utf-8")
+        self.assertIn("~119", light)
+        self.assertIn("~27", dark)
+        readme = (root / "profile/README.md").read_text(encoding="utf-8")
+        self.assertIn("approximately 119 members and 27 online", readme)
+        self.assertIn('href="https://discord.gg/VAK8RP43a9"', readme)
+        self.assertIn("assets/generated/discord-widget-light.svg", readme)
+        self.assertIn("assets/generated/discord-widget-dark.svg", readme)
+        out_snapshot = json.loads((root / gs.METADATA_PATH).read_text(encoding="utf-8"))
+        self.assertEqual(out_snapshot["discord"], {"status": "ok", "members": 119, "online": 27})
+
+    def test_offline_generation_falls_back_gracefully_without_discord_data(self):
+        cases = (
+            ({"status": "unavailable", "reason": "timeout"}, "timeout"),
+            (None, "missing_from_snapshot"),
+        )
+        for discord_value, expected_reason in cases:
+            with self.subTest(reason=expected_reason):
+                snapshot = copy.deepcopy(REAL_SNAPSHOT)
+                if discord_value is None:
+                    snapshot.pop("discord", None)
+                else:
+                    snapshot["discord"] = discord_value
+                root = self.offline_workspace(snapshot=snapshot)
+                with mock.patch.object(gs, "_default_transport",
+                                       side_effect=AssertionError("offline must not use network")):
+                    self.assertEqual(self.run_generate(root), gs.EXIT_OK)
+                svg = (root / "profile/assets/generated/discord-widget-light.svg").read_text(encoding="utf-8")
+                self.assertIn("Temporarily unavailable", svg)
+                self.assertNotIn("~", svg)  # no numeric count values in the fallback
+                readme = (root / "profile/README.md").read_text(encoding="utf-8")
+                self.assertIn("Community counts are temporarily unavailable", readme)
+                out_snapshot = json.loads((root / gs.METADATA_PATH).read_text(encoding="utf-8"))
+                self.assertEqual(out_snapshot["discord"]["status"], "unavailable")
+                self.assertEqual(out_snapshot["discord"]["reason"], expected_reason)
+
+    def test_online_generation_fetches_discord_counts(self):
+        root, _, client, github_transport = self.single_project_workspace()
+        discord_transport = make_transport(lambda url, headers: (200, {}, discord_invite_payload()))
+        with mock.patch.object(gs, "_default_transport", discord_transport):
+            code = gs.generate(root=root, offline=False, client=client, quiet=True)
+        self.assertEqual(code, gs.EXIT_OK)
+        self.assertTrue(github_transport.calls)
+        self.assertEqual(len(discord_transport.calls), 1)
+        self.assertNotIn("Authorization", discord_transport.calls[0]["headers"])
+        svg = (root / "profile/assets/generated/discord-widget-dark.svg").read_text(encoding="utf-8")
+        self.assertIn("~119", svg)
+        self.assertIn("~27", svg)
+        readme = (root / "profile/README.md").read_text(encoding="utf-8")
+        self.assertIn("approximately 119 members and 27 online", readme)
+        snapshot = json.loads((root / gs.METADATA_PATH).read_text(encoding="utf-8"))
+        self.assertEqual(snapshot["discord"], {"status": "ok", "members": 119, "online": 27})
+
+    def test_online_generation_never_fails_when_discord_is_unavailable(self):
+        root, _, client, github_transport = self.single_project_workspace()
+        failing = make_transport(lambda url, headers: (403, {}, {"message": "Forbidden"}))
+        stderr = io.StringIO()
+        with mock.patch.object(gs, "_default_transport", failing), contextlib.redirect_stderr(stderr):
+            code = gs.generate(root=root, offline=False, client=client, quiet=True, strict=True)
+        self.assertEqual(code, gs.EXIT_OK)
+        self.assertTrue(github_transport.calls)
+        self.assertEqual(len(failing.calls), 1)
+        self.assertIn("Discord community counts unavailable (http_error)", stderr.getvalue())
+        svg = (root / "profile/assets/generated/discord-widget-light.svg").read_text(encoding="utf-8")
+        self.assertIn("Temporarily unavailable", svg)
+        self.assertIn("THE DISCORD INVITE STILL WORKS", svg)
+        self.assertNotIn("~119", svg)
+        readme = (root / "profile/README.md").read_text(encoding="utf-8")
+        self.assertIn("Community counts are temporarily unavailable", readme)
+        self.assertIn('href="https://discord.gg/VAK8RP43a9"', readme)
+        snapshot = json.loads((root / gs.METADATA_PATH).read_text(encoding="utf-8"))
+        self.assertEqual(snapshot["discord"],
+                         {"status": "unavailable", "reason": "http_error", "http_status": 403})
 
 
 # --------------------------------------------------------------------------- #
@@ -631,6 +949,8 @@ class GenerationTest(WorkspaceCase):
             "profile/assets/generated/metadata.json",
             "profile/assets/generated/overview-light.svg",
             "profile/assets/generated/overview-dark.svg",
+            "profile/assets/generated/discord-widget-light.svg",
+            "profile/assets/generated/discord-widget-dark.svg",
             "profile/assets/branding/banner-light.svg",
             "profile/assets/branding/banner-dark.svg",
         }
@@ -651,6 +971,9 @@ class GenerationTest(WorkspaceCase):
             self.assertIn(project["url"], readme)
             self.assertIn(f"assets/cards/{project['id']}-light.svg", readme)
             self.assertIn(f"assets/cards/{project['id']}-dark.svg", readme)
+        self.assertIn("assets/generated/discord-widget-light.svg", readme)
+        self.assertIn("assets/generated/discord-widget-dark.svg", readme)
+        self.assertIn('href="https://discord.gg/VAK8RP43a9"', readme)
         self.assertNotIn("http://", readme)
 
         # Pure function of inputs: rebuilding twice yields identical bytes.
@@ -751,7 +1074,12 @@ class GenerationTest(WorkspaceCase):
         gs.validate_catalog(catalog, ROOT, errors)
         gs.validate_against_metadata(catalog, snapshot, errors, warnings)
         self.assertEqual(errors, [])
-        self.assertEqual(warnings, [])
+        # The only allowed warnings concern catalogued repositories that are
+        # currently unavailable upstream; adding external entries must not add any.
+        unavailable_keys = {f"{p['owner']}/{p['name']}" for p in REAL_CATALOG["projects"]
+                            if REAL_SNAPSHOT["repos"].get(f"{p['owner']}/{p['name']}", {}).get("status") != "ok"}
+        unexpected_warnings = [w for w in warnings if w.split(":", 1)[0] not in unavailable_keys]
+        self.assertEqual(unexpected_warnings, [])
 
         root = self.offline_workspace(catalog=catalog, snapshot=snapshot)
         self.assertEqual(self.run_generate(root), gs.EXIT_OK)
@@ -959,15 +1287,21 @@ class GenerationTest(WorkspaceCase):
         self.assertEqual(readme.count('<td width="50%" valign="top">'), rows * 2)
         self.assertFalse((root / "profile" / "assets" / "cards" / "lidar-hd-viewer-light.svg").exists())
 
-    def test_empty_links_section_is_omitted_and_anchors_stay_valid(self):
+    def test_empty_links_table_is_omitted_but_discord_widget_stays(self):
         catalog = copy.deepcopy(REAL_CATALOG)
         catalog["presentation"]["links"] = []
         root = self.offline_workspace(catalog=catalog)
         self.assertEqual(self.run_generate(root), gs.EXIT_OK)
         readme = (root / "profile" / "README.md").read_text(encoding="utf-8")
-        self.assertNotIn("## Community and Links", readme)
-        self.assertNotIn('href="#community-and-links"', readme)
+        # The Discord community widget keeps the section and its anchor present.
+        self.assertIn("## Community and Links", readme)
+        self.assertIn('href="#community-and-links"', readme)
         self.assertIn('href="#featured-projects"', readme)
+        self.assertIn("assets/generated/discord-widget-light.svg", readme)
+        self.assertIn("assets/generated/discord-widget-dark.svg", readme)
+        # Only the links table is omitted.
+        self.assertNotIn("| Link | What you'll find |", readme)
+        self.assertNotIn("DEV-VERN on GitHub", readme)
 
     def test_card_separates_editorial_and_automatic_information(self):
         project = {
@@ -1025,13 +1359,29 @@ class CommittedArtifactsTest(WorkspaceCase):
                 self.assertEqual(meta["full_name"], key)
                 self.assertIsInstance(meta["stars"], int)
                 self.assertIsInstance(meta["forks"], int)
+        discord = REAL_SNAPSHOT.get("discord")
+        self.assertIsInstance(discord, dict)
+        self.assertIn(discord.get("status"), ("ok", "unavailable"))
+        if discord["status"] == "ok":
+            self.assertIsInstance(discord.get("members"), int)
+            self.assertIsInstance(discord.get("online"), int)
+            self.assertGreaterEqual(discord["members"], 0)
+            self.assertGreaterEqual(discord["online"], 0)
+        else:
+            self.assertIsInstance(discord.get("reason"), str)
 
-    def test_committed_clean_snapshot_has_no_warnings_or_errors(self):
+    def test_committed_snapshot_has_no_validation_errors(self):
         errors: list[str] = []
         warnings: list[str] = []
         gs.validate_against_metadata(REAL_CATALOG, REAL_SNAPSHOT, errors, warnings)
         self.assertEqual(errors, [])
-        self.assertEqual(warnings, [])
+        # Warnings are allowed only for catalogued repositories that are
+        # currently unavailable upstream (rendered with neutral placeholders).
+        unavailable = {
+            key for key, meta in REAL_SNAPSHOT["repos"].items() if meta.get("status") != "ok"
+        }
+        for warning in warnings:
+            self.assertIn(warning.split(":", 1)[0], unavailable, warning)
 
 
 class WorkflowContractTest(WorkspaceCase):

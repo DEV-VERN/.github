@@ -192,17 +192,26 @@ More tools and experiments from the same ecosystem, listed in editorial order.
 
 ## Community and Links
 
-Where to find the organization, follow the work and join the conversation.
+Where to find the organization, follow the work and join the VΞRN community on Discord.
+
+<p align="center">
+  <a href="https://discord.gg/VAK8RP43a9">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/generated/discord-widget-dark.svg">
+      <img src="assets/generated/discord-widget-light.svg" alt="VΞRN Community on Discord — approximately 119 members and 27 online. Discover, share, learn and build. Join at discord.gg/VAK8RP43a9." width="100%">
+    </picture>
+  </a>
+</p>
 
 | Link | What you'll find |
 | --- | --- |
 | [DEV-VERN on GitHub](https://github.com/DEV-VERN) | The organization profile, its repositories and public activity. |
 | [NeonMC23 — maintainer](https://github.com/NeonMC23) | Personal GitHub account of the DEV-VERN maintainer and author of the independent projects. |
 | [VΞRN — live site](https://dev-vern.github.io/VERN/) | The published VΞRN knowledge platform, served as a static site from DEV-VERN/VERN. |
-| [VΞRN community — Discord](https://discord.gg/VAK8RP43a9) | Community chat linked from the VERN site. |
+| [VΞRN community — Discord](https://discord.gg/VAK8RP43a9) | Community chat for questions, knowledge sharing and projects in progress. |
 
 ---
 
 <p align="center">
-  <sub>VΞRN · DEV-VERN — generated from the showcase catalog and public GitHub metadata. Edit catalog/projects.json instead of this file.</sub>
+  <sub>VΞRN · DEV-VERN — generated from the showcase catalog, public GitHub metadata and Discord invite counts. Edit catalog/projects.json instead of this file.</sub>
 </p>

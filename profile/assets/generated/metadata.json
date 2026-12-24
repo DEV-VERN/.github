@@ -1,4 +1,9 @@
 {
+  "discord": {
+    "members": 119,
+    "online": 27,
+    "status": "ok"
+  },
   "repos": {
     "DEV-VERN/Fluent": {
       "archived": false,

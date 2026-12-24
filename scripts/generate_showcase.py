@@ -50,6 +50,15 @@ GENERATED_DIR = "profile/assets/generated"
 BRANDING_DIR = "profile/assets/branding"
 SNAPSHOT_VERSION = 1
 
+# Discord community data: only the public invite endpoint is used, for aggregate
+# approximate counts. No token, bot, widget.json or member-level data.
+DISCORD_API_ROOT = "https://discord.com/api/v10"
+DISCORD_TIMEOUT = 8.0
+DISCORD_MAX_ATTEMPTS = 2
+DISCORD_INVITE_RE = re.compile(r"^https://discord\.(?:gg|com/invite)/([A-Za-z0-9-]+)$")
+DISCORD_WIDGET_WIDTH = 1000
+DISCORD_WIDGET_HEIGHT = 236
+
 FONT_SANS = "Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"
 FONT_MONO = "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
 
@@ -514,7 +523,7 @@ def validate_catalog(catalog: Any, root: Path, errors: list[str]) -> None:
     hero_paths: list[str] = []
     if _check_object_keys(
         pres,
-        ("hero", "tagline", "intro", "sections", "links", "footer"),
+        ("hero", "tagline", "intro", "sections", "discord", "links", "footer"),
         (),
         "presentation",
         errors,
@@ -549,6 +558,35 @@ def validate_catalog(catalog: Any, root: Path, errors: list[str]) -> None:
                     assert isinstance(sec, dict)
                     _check_string(sec.get("title"), f"presentation.sections.{key}.title", errors, max_len=60)
                     _check_string(sec.get("description"), f"presentation.sections.{key}.description", errors, max_len=400)
+        discord = pres.get("discord")
+        if _check_object_keys(
+            discord,
+            ("inviteUrl", "serverName", "eyebrow", "title", "message", "description", "callToAction"),
+            (),
+            "presentation.discord",
+            errors,
+        ):
+            assert isinstance(discord, dict)
+            invite_url = discord.get("inviteUrl")
+            if _check_string(
+                invite_url,
+                "presentation.discord.inviteUrl",
+                errors,
+                pattern=DISCORD_INVITE_RE,
+                max_len=120,
+                description="must be a Discord invite URL (https://discord.gg/<code> or https://discord.com/invite/<code>)",
+            ):
+                if discord_invite_code(invite_url) is None:
+                    errors.append(
+                        "presentation.discord.inviteUrl: must be a Discord invite URL "
+                        "(https://discord.gg/<code> or https://discord.com/invite/<code>)"
+                    )
+            _check_string(discord.get("serverName"), "presentation.discord.serverName", errors, max_len=80)
+            _check_string(discord.get("eyebrow"), "presentation.discord.eyebrow", errors, max_len=40)
+            _check_string(discord.get("title"), "presentation.discord.title", errors, max_len=40)
+            _check_string(discord.get("message"), "presentation.discord.message", errors, max_len=90)
+            _check_string(discord.get("description"), "presentation.discord.description", errors, max_len=160)
+            _check_string(discord.get("callToAction"), "presentation.discord.callToAction", errors, max_len=40)
         links = pres.get("links")
         if not isinstance(links, list) or len(links) > 12:
             errors.append("presentation.links: must be an array of at most 12 links")
@@ -887,6 +925,104 @@ def resolve_token(explicit: str | None = None) -> str | None:
     return os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or None
 
 
+def discord_invite_code(invite_url: Any) -> str | None:
+    """Return the invite code from a supported Discord invite URL, or None."""
+    if not isinstance(invite_url, str):
+        return None
+    match = DISCORD_INVITE_RE.match(invite_url)
+    return match.group(1) if match else None
+
+
+def _discord_unavailable(reason: str, http_status: int | None = None) -> dict[str, Any]:
+    state: dict[str, Any] = {"status": "unavailable", "reason": reason}
+    if http_status is not None:
+        state["http_status"] = int(http_status)
+    return state
+
+
+def normalize_discord_state(value: Any) -> dict[str, Any]:
+    """Coerce stored/foreign Discord community data into the canonical shape."""
+    if isinstance(value, Mapping) and value.get("status") == "ok":
+        members, online = value.get("members"), value.get("online")
+        if is_int(members) and is_int(online) and members >= 0 and online >= 0:
+            return {"status": "ok", "members": members, "online": online}
+        return _discord_unavailable("missing_counts")
+    if isinstance(value, Mapping) and value.get("status") == "unavailable":
+        reason = value.get("reason")
+        if not isinstance(reason, str) or not reason:
+            reason = "unavailable"
+        http_status = value.get("http_status")
+        return _discord_unavailable(reason, http_status if is_int(http_status) else None)
+    return _discord_unavailable("missing_from_snapshot")
+
+
+def fetch_discord_community(
+    invite_url: str,
+    *,
+    transport: Callable[[str, dict[str, str], float], tuple[int | None, dict[str, str], bytes]] | None = None,
+    timeout: float = DISCORD_TIMEOUT,
+    sleep: Callable[[float], None] = time.sleep,
+    max_attempts: int = DISCORD_MAX_ATTEMPTS,
+) -> dict[str, Any]:
+    """Fetch aggregate approximate counts from Discord's public invite endpoint.
+
+    Never raises: any failure returns a canonical ``unavailable`` state so the
+    showcase can render an explicit neutral fallback. Only the invite code and
+    aggregate counts are used; no member-level data is requested or stored.
+    """
+    code = discord_invite_code(invite_url)
+    if code is None:
+        return _discord_unavailable("invalid_invite")
+    url = f"{DISCORD_API_ROOT}/invites/{quote(code, safe='')}?with_counts=true"
+    send = transport or _default_transport
+    # Deliberately no Authorization header: never send GitHub credentials to Discord.
+    headers = {"Accept": "application/json", "User-Agent": USER_AGENT}
+
+    last_reason = "network_error"
+    for attempt in range(1, max_attempts + 1):
+        try:
+            status, _response_headers, body = send(url, headers, timeout)
+        except Exception as exc:  # transport failures must never break generation
+            detail = str(exc).lower()
+            last_reason = "timeout" if "timed out" in detail or "timeout" in detail else "network_error"
+            if attempt < max_attempts:
+                sleep(1.0)
+                continue
+            return _discord_unavailable(last_reason)
+
+        if status is None:
+            detail = body.decode("utf-8", "replace").lower()
+            last_reason = "timeout" if "timed out" in detail or "timeout" in detail else "network_error"
+            if attempt < max_attempts:
+                sleep(1.0)
+                continue
+            return _discord_unavailable(last_reason)
+
+        if status == 429 or status >= 500:
+            last_reason = "http_error"
+            if attempt < max_attempts:
+                sleep(1.0)
+                continue
+            return _discord_unavailable("http_error", status)
+
+        if status != 200:
+            return _discord_unavailable("http_error", status)
+
+        try:
+            payload = json.loads(body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return _discord_unavailable("invalid_json")
+        if not isinstance(payload, Mapping):
+            return _discord_unavailable("invalid_json")
+
+        members = payload.get("approximate_member_count")
+        online = payload.get("approximate_presence_count")
+        if not (is_int(members) and is_int(online) and members >= 0 and online >= 0):
+            return _discord_unavailable("missing_counts")
+        return {"status": "ok", "members": members, "online": online}
+    return _discord_unavailable(last_reason)
+
+
 def repo_key(project: Mapping[str, Any]) -> str:
     return f"{project['owner']}/{project['name']}"
 
@@ -996,7 +1132,11 @@ def snapshot_for_offline(snapshot: Mapping[str, Any], projects: Iterable[Mapping
         else:
             repos[key] = {"status": "unavailable", "http_status": None, "reason": "missing_from_snapshot"}
             print(f"warning: {key}: no entry in the metadata snapshot; treating as unavailable", file=sys.stderr)
-    return {"version": SNAPSHOT_VERSION, "repos": {key: repos[key] for key in sorted(repos)}}
+    return {
+        "version": SNAPSHOT_VERSION,
+        "repos": {key: repos[key] for key in sorted(repos)},
+        "discord": normalize_discord_state(snapshot.get("discord")),
+    }
 
 
 def validate_against_metadata(
@@ -1617,6 +1757,120 @@ def render_overview(stats: Mapping[str, int], theme_name: str) -> str:
 
 
 # --------------------------------------------------------------------------- #
+# Discord community widget (self-hosted, flat editorial panel)
+# --------------------------------------------------------------------------- #
+
+DISCORD_WIDGET_THEMES: dict[str, dict[str, str]] = {
+    "dark": {
+        "panel": "#161616",
+        "border": "#303030",
+        "rule": "#2E2E2E",
+        "ink": "#F4F4F2",
+        "muted": "#B9B9B5",
+        "faint": "#8A8A86",
+    },
+    "light": {
+        "panel": "#F7F6F3",
+        "border": "#D9D8D1",
+        "rule": "#D8D7D0",
+        "ink": "#1B1B1A",
+        "muted": "#55554F",
+        "faint": "#6F6F68",
+    },
+}
+
+
+def render_discord_widget(
+    discord: Mapping[str, Any],
+    config: Mapping[str, Any],
+    theme_name: str,
+) -> str:
+    """Render the VΞRN Discord community widget (1000 × 236 SVG).
+
+    The widget shows identity, an invitation, the short community message,
+    approximate member/online counts and a clear invite call to action. When
+    counts are unavailable it renders an explicit neutral fallback while keeping
+    the invitation fully usable. It never embeds scripts, iframes or external
+    resources.
+    """
+    pal = DISCORD_WIDGET_THEMES[theme_name]
+    accent = ACCENTS["pink"][0 if theme_name == "dark" else 1]
+    width, height = DISCORD_WIDGET_WIDTH, DISCORD_WIDGET_HEIGHT
+    state = normalize_discord_state(discord)
+    ok = state["status"] == "ok"
+    invite_url = str(config["inviteUrl"])
+    display_invite = invite_url.removeprefix("https://")
+    elements: list[str] = [
+        f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="18" fill="{pal["panel"]}" '
+        f'stroke="{pal["border"]}" stroke-width="1.5"/>',
+        f'<rect x="40" y="37" width="22" height="2.5" rx="1.25" fill="{accent}"/>',
+    ]
+
+    # Left: VΞRN identity, invitation, community message.
+    eyebrow = ellipsize(str(config["eyebrow"]).upper(), 520, 11.5, "600", mono=True, letter_spacing=1.8)
+    elements.append(text_el(74, 44, esc(eyebrow), 11.5, pal["muted"], weight="600", mono=True, ls=1.8))
+    title = ellipsize(str(config["title"]), 552, 42, "700", letter_spacing=-0.8)
+    elements.append(text_el(40, 100, esc(title), 42, pal["ink"], weight="700", ls=-0.8))
+    message = ellipsize(str(config["message"]), 552, 21, "600", letter_spacing=-0.2)
+    elements.append(text_el(40, 133, esc(message), 21, pal["ink"], weight="600", ls=-0.2))
+    for index, line in enumerate(wrap_text(str(config["description"]), 552, 14.5, 2)):
+        elements.append(text_el(40, 161 + index * 18, esc(line), 14.5, pal["muted"]))
+
+    elements.append(f'<line x1="628" y1="38" x2="628" y2="188" stroke="{pal["rule"]}" stroke-width="1"/>')
+
+    # Right: approximate counts (or neutral fallback) + invite call to action.
+    if ok:
+        members_text = f"~{state['members']:,}"
+        online_text = f"~{state['online']:,}"
+        for x, label, value in (
+            (660, "APPROX. MEMBERS", members_text),
+            (814, "APPROX. ONLINE", online_text),
+        ):
+            elements.append(text_el(x, 46, label, 10.5, pal["faint"], weight="600", mono=True, ls=1.5))
+            size = 42.0
+            while size > 22 and estimate_text_width(value, size, "700", letter_spacing=-0.5) > 142:
+                size -= 2.0
+            elements.append(
+                text_el(x, 94, esc(ellipsize(value, 142, size, "700", letter_spacing=-0.5)), size,
+                        pal["ink"], weight="700", ls=-0.5)
+            )
+        footnote = "APPROXIMATE COUNTS FROM THE PUBLIC DISCORD INVITE · NOT REAL-TIME"
+        counts_description = (
+            f"Approximately {state['members']:,} members and {state['online']:,} online "
+            "(approximate counts, not real-time)."
+        )
+    else:
+        elements.append(text_el(660, 46, "COMMUNITY COUNTS", 10.5, pal["faint"], weight="600", mono=True, ls=1.5))
+        fallback_title = ellipsize("Temporarily unavailable", 300, 22, "600", letter_spacing=-0.2)
+        elements.append(text_el(660, 82, esc(fallback_title), 22, pal["ink"], weight="600", ls=-0.2))
+        fallback_line = ellipsize("Approximate counts unavailable right now.", 300, 13.2, "regular")
+        elements.append(text_el(660, 103, esc(fallback_line), 13.2, pal["muted"]))
+        footnote = "COMMUNITY COUNTS TEMPORARILY UNAVAILABLE · THE DISCORD INVITE STILL WORKS"
+        counts_description = "Approximate community counts are temporarily unavailable."
+
+    elements.append(f'<line x1="660" y1="114" x2="960" y2="114" stroke="{pal["rule"]}" stroke-width="1"/>')
+    cta = ellipsize(str(config["callToAction"]), 250, 18, "700", letter_spacing=-0.1)
+    elements.append(
+        text_el(660, 148, f'{esc(cta)} <tspan fill="{accent}">→</tspan>', 18, accent, weight="700", ls=-0.1)
+    )
+    elements.append(text_el(660, 172, esc(display_invite), 11, pal["muted"], weight="500", mono=True, ls=0.2))
+    elements.append(text_el(40, 216, esc(footnote), 9.5, pal["faint"], weight="600", mono=True, ls=1.2))
+
+    title_attr = f"{config['title']} — VΞRN Discord community widget"
+    desc_attr = (
+        f"{config['title']} ({config['serverName']}) on Discord. {counts_description} "
+        f"{config['message']} {config['description']} Join at {display_invite}."
+    )
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
+        f'role="img" aria-labelledby="dw-title dw-desc" font-family="{FONT_SANS}">\n'
+        f'  <title id="dw-title">{esc(title_attr)}</title>\n'
+        f'  <desc id="dw-desc">{esc(desc_attr)}</desc>\n'
+        + "\n".join(f"  {element}" for element in elements) + "\n</svg>\n"
+    )
+
+
+# --------------------------------------------------------------------------- #
 # README rendering
 # --------------------------------------------------------------------------- #
 
@@ -1680,11 +1934,13 @@ def compute_stats(catalog: Mapping[str, Any]) -> dict[str, int]:
     }
 
 
-def render_readme(catalog: Mapping[str, Any]) -> str:
+def render_readme(catalog: Mapping[str, Any], discord: Mapping[str, Any] | None = None) -> str:
     """Render the organization profile README (Markdown + raw HTML supported by GitHub)."""
     org = catalog["organization"]
     pres = catalog["presentation"]
     sections = pres["sections"]
+    discord_config = pres["discord"]
+    discord_state = normalize_discord_state(discord)
     projects = sorted(catalog["projects"], key=lambda p: (p["order"], p["id"]))
     categories = sorted(catalog["categories"], key=lambda c: (c["order"], c["id"]))
     featured = [p for p in projects if p["featured"]]
@@ -1705,7 +1961,7 @@ def render_readme(catalog: Mapping[str, Any]) -> str:
         present.append(("ecosystem", sections["ecosystem"]["title"]))
     if additional:
         present.append(("additional", sections["additional"]["title"]))
-    if links:
+    if links or discord_config:
         present.append(("community", sections["community"]["title"]))
 
     out: list[str] = [
@@ -1793,13 +2049,39 @@ def render_readme(catalog: Mapping[str, Any]) -> str:
         out.extend([f"## {sec['title']}", "", sec["description"].strip(), "", _card_table(additional), ""])
 
     # --- community and links
-    if links:
+    if links or discord_config:
         sec = sections["community"]
         out.extend([f"## {sec['title']}", "", sec["description"].strip(), ""])
-        out.extend(["| Link | What you'll find |", "| --- | --- |"])
-        for link in links:
-            out.append(f"| [{_md_cell(link['label'])}]({link['url']}) | {_md_cell(link['description'])} |")
-        out.append("")
+        invite_url = str(discord_config["inviteUrl"])
+        display_invite = invite_url.removeprefix("https://")
+        if discord_state["status"] == "ok":
+            widget_alt = (
+                f"{discord_config['title']} on Discord — approximately {discord_state['members']:,} members and "
+                f"{discord_state['online']:,} online. {discord_config['message']} Join at {display_invite}."
+            )
+        else:
+            widget_alt = (
+                f"{discord_config['title']} on Discord — {discord_config['message']} Community counts are "
+                f"temporarily unavailable. Join at {display_invite}."
+            )
+        widget = _picture(
+            "assets/generated/discord-widget-light.svg",
+            "assets/generated/discord-widget-dark.svg",
+            widget_alt,
+        ).replace("\n", "\n    ")
+        out.extend([
+            '<p align="center">',
+            f'  <a href="{esc(invite_url)}">',
+            f"    {widget}",
+            "  </a>",
+            "</p>",
+            "",
+        ])
+        if links:
+            out.extend(["| Link | What you'll find |", "| --- | --- |"])
+            for link in links:
+                out.append(f"| [{_md_cell(link['label'])}]({link['url']}) | {_md_cell(link['description'])} |")
+            out.append("")
 
     out.extend([
         "---",
@@ -1826,15 +2108,22 @@ def build_outputs(
     projects = sorted(catalog["projects"], key=lambda p: (p["order"], p["id"]))
     categories = {c["id"]: c for c in catalog["categories"]}
     repos = snapshot.get("repos", {})
+    discord_state = normalize_discord_state(snapshot.get("discord"))
     stats = compute_stats(catalog)
     outputs: dict[str, str] = {}
 
-    outputs[README_PATH] = render_readme(catalog)
-    outputs[METADATA_PATH] = dump_json({"version": SNAPSHOT_VERSION, "repos": {k: repos[k] for k in sorted(repos)}})
+    outputs[README_PATH] = render_readme(catalog, discord_state)
+    outputs[METADATA_PATH] = dump_json(
+        {"version": SNAPSHOT_VERSION, "repos": {k: repos[k] for k in sorted(repos)}, "discord": discord_state}
+    )
 
+    discord_config = catalog["presentation"]["discord"]
     for theme_name in ("light", "dark"):
         outputs[f"{BRANDING_DIR}/banner-{theme_name}.svg"] = render_banner(theme_name)
         outputs[f"{GENERATED_DIR}/overview-{theme_name}.svg"] = render_overview(stats, theme_name)
+        outputs[f"{GENERATED_DIR}/discord-widget-{theme_name}.svg"] = render_discord_widget(
+            discord_state, discord_config, theme_name
+        )
 
     for project in projects:
         key = repo_key(project)
@@ -1950,6 +2239,21 @@ def generate(
             print(f"error: {exc}", file=sys.stderr)
             return EXIT_FETCH
         info(f"Fetched metadata for {len(snapshot['repos'])} repositories ({api.request_count} API requests).")
+        # Discord community counts are best-effort: any failure becomes a
+        # neutral fallback and never aborts generation or the workflow.
+        discord_state = fetch_discord_community(catalog["presentation"]["discord"]["inviteUrl"])
+        snapshot["discord"] = discord_state
+        if discord_state["status"] == "ok":
+            info(
+                "Refreshed Discord community counts (approximate): "
+                f"{discord_state['members']} members, {discord_state['online']} online."
+            )
+        else:
+            print(
+                "warning: Discord community counts unavailable "
+                f"({discord_state['reason']}); rendering the neutral fallback widget.",
+                file=sys.stderr,
+            )
 
     # 3. Cross-check editorial claims against metadata.
     validate_against_metadata(catalog, snapshot, errors, warnings)

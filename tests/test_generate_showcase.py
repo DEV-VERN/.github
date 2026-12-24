@@ -319,6 +319,14 @@ class CatalogValidationTest(WorkspaceCase):
         self.assertTrue(any("presentation.discord: unknown field(s): title" in e for e in errors), errors)
         self.assertTrue(any("presentation.discord.callToAction: length" in e for e in errors), errors)
 
+    def test_catalog_validation_rejects_removed_legacy_discord_fields(self):
+        def mutate(c):
+            c["presentation"]["discord"]["eyebrow"] = "VΞRN ON DISCORD"
+            c["presentation"]["discord"]["description"] = "legacy description"
+        errors = self.errors_for(mutate)
+        joined = "\n".join(errors)
+        self.assertIn("presentation.discord: unknown field(s): description, eyebrow", joined)
+
     def test_featured_must_be_boolean_and_upstream_cannot_be_self(self):
         def mutate(c):
             project = c["projects"][0]
@@ -809,20 +817,21 @@ class DiscordCommunityTest(WorkspaceCase):
             svgs[theme] = svg
             root = ET.fromstring(svg)
             self.assertTrue(root.tag.endswith("svg"))
-            self.assertEqual((root.attrib["width"], root.attrib["height"]), ("1000", "276"))
+            self.assertEqual((root.attrib["width"], root.attrib["height"]), ("1000", "112"))
             self.assertEqual(len(list(root.iter("{http://www.w3.org/2000/svg}title"))), 1)
             self.assertEqual(len(list(root.iter("{http://www.w3.org/2000/svg}desc"))), 1)
             for expected in (
-                server, "VΞRN ON DISCORD", "Discover, share, learn and build.",
+                server, "Discover, share, learn and build.",
                 ">27</tspan>", ">119</tspan>", ">online</tspan>", ">members</tspan>",
-                "Join Server", "discord.gg/VAK8RP43a9",
-                "Counts are approximate and may not be real-time.",
-                "NULLSEC HERITAGE", "ø", panel, green, blurple, 'id="dw-strip"', 'id="dw-icon"',
+                "Join Server", "Counts are approximate and may not be real-time.",
+                panel, green, blurple,
+                f'<path transform="translate(36.67 41) scale(0.5417)" d="{gs.DISCORD_ICON_PATH}" fill="#FFFFFF"/>',
             ):
                 self.assertIn(expected, svg)
-            self.assertIn(f">{server}</text>", svg)  # exact server name is the visual headline
+            self.assertIn(f">{server}</text>", svg)  # exact server name is the visual identity
             self.assertIn(f'<title id="dw-title">{server} — Discord community widget</title>', svg)
-            self.assertIn(f'<desc id="dw-desc">{server} on Discord.', svg)
+            self.assertIn(f'<desc id="dw-desc">{server} on Discord. 27 online and 119 members '
+                          '(approximate counts, not real-time). Discover, share, learn and build.', svg)
             self.assertNotIn("VΞRN Community", svg)  # never use the ecosystem alias as the server name
             # Counts read naturally: one discreet footnote, no repeated "~"/"APPROX." clutter.
             self.assertNotIn("~", svg)
@@ -836,27 +845,39 @@ class DiscordCommunityTest(WorkspaceCase):
             self.assertNotIn("http://", svg.replace('xmlns="http://www.w3.org/2000/svg"', ""))
         self.assertNotEqual(svgs["light"], svgs["dark"])
 
-    def test_widget_uses_discord_inspired_status_and_invite_cues(self):
+    def test_widget_uses_official_discord_icon_and_compact_structure(self):
+        self.assertEqual(gs.DISCORD_ICON_SOURCE, "https://discord.com/branding")
+        self.assertTrue(gs.DISCORD_ICON_PATH.startswith("M40.575 0C"))
         ok = gs.render_discord_widget({"status": "ok", "members": 118, "online": 29}, self.CONFIG, "light")
-        # Green online indicator appears on the server icon and beside the presence counts.
-        self.assertEqual(ok.count('fill="#1F9D55"'), 2)
-        # Recognizable blurple "Join Server" action and restrained Discord-inspired accents.
-        self.assertIn('<rect x="760" y="82" width="200" height="48" rx="12" fill="#5865F2"/>', ok)
-        self.assertIn('>Join Server <tspan dx="8">→</tspan>', ok)
-        self.assertIn('id="dw-strip"', ok)  # pink → violet → blurple accent strip
-        self.assertIn('id="dw-icon"', ok)   # custom ø server icon tile
+        # Genuine Discord symbol: official path used unmodified, white on a small Blurple tile.
+        self.assertIn('<rect x="28" y="28" width="52" height="52" rx="12" fill="#5865F2"/>', ok)
+        self.assertIn(
+            f'<path transform="translate(36.67 41) scale(0.5417)" d="{gs.DISCORD_ICON_PATH}" fill="#FFFFFF"/>', ok
+        )
+        # One simple green online indicator and a small blurple Join Server action.
+        self.assertEqual(ok.count('fill="#1F9D55"'), 1)
+        self.assertIn('<rect x="836" y="35" width="136" height="38" rx="8" fill="#5865F2"/>', ok)
+        self.assertIn('>Join Server <tspan dx="6">→</tspan>', ok)
         self.assertEqual(ok.count("Counts are approximate and may not be real-time."), 1)
         self.assertNotIn("~", ok)
         self.assertNotIn("APPROX", ok)
+        # Minimal: no gradients/defs, accent strips, heritage colophon, invented ø icon or old identity copy.
+        for banned in (
+            "<linearGradient", "<defs", "dw-strip", "dw-icon", "NULLSEC HERITAGE", "VΞRN ON DISCORD", "ø",
+            "#B80072", "#FF66C4", "#7C3AED", "#8B5CF6", "#7C5CFF",
+        ):
+            self.assertNotIn(banned, ok, banned)
 
         fallback = gs.render_discord_widget(
             {"status": "unavailable", "reason": "timeout"}, self.CONFIG, "light"
         )
-        # No fake green online indicator or numbers when counts are unavailable; action stays usable.
+        # No fake green online indicator or numbers when counts are unavailable; sentence and action stay.
         self.assertNotIn("#1F9D55", fallback)
+        self.assertNotIn(">29</tspan>", fallback)
         self.assertIn("Community counts temporarily unavailable", fallback)
+        self.assertIn("Discover, share, learn and build.", fallback)
         self.assertIn("Counts are approximate and may not be real-time.", fallback)
-        self.assertIn('<rect x="760" y="82" width="200" height="48" rx="12" fill="#5865F2"/>', fallback)
+        self.assertIn('<rect x="836" y="35" width="136" height="38" rx="8" fill="#5865F2"/>', fallback)
 
     def test_widget_fallback_is_explicit_and_still_invites(self):
         states = (
@@ -870,15 +891,15 @@ class DiscordCommunityTest(WorkspaceCase):
                 svg = gs.render_discord_widget(state, self.CONFIG, theme)
                 ET.fromstring(svg)
                 for expected in (
-                    server, "VΞRN ON DISCORD", "Discover, share, learn and build.",
+                    server, "Discover, share, learn and build.",
                     "Community counts temporarily unavailable",
                     "Counts are approximate and may not be real-time.",
-                    "Join Server", "discord.gg/VAK8RP43a9", "NULLSEC HERITAGE",
+                    "Join Server",
                 ):
                     self.assertIn(expected, svg)
                 self.assertNotIn("VΞRN Community", svg)
-                self.assertNotIn("~", svg)
-                self.assertNotIn("APPROX.", svg)
+                for banned in ("~", "APPROX.", "VΞRN ON DISCORD", "NULLSEC HERITAGE", "ø", "<linearGradient"):
+                    self.assertNotIn(banned, svg, banned)
                 self.assertNotIn(">119</tspan>", svg)
                 self.assertNotIn(">27</tspan>", svg)
                 self.assertNotIn(" online</tspan>", svg)
@@ -889,8 +910,9 @@ class DiscordCommunityTest(WorkspaceCase):
     def test_widget_identity_is_confirmed_server_name_everywhere(self):
         server = "VΞRN - NullSec Community"
         self.assertEqual(self.CONFIG["serverName"], server)
-        self.assertEqual(self.CONFIG["eyebrow"], "VΞRN ON DISCORD")
-        self.assertNotIn("title", self.CONFIG)  # one source of truth: no separate display alias
+        # Simplified config: one identity source, no legacy title/eyebrow/description fields.
+        for removed in ("title", "eyebrow", "description"):
+            self.assertNotIn(removed, self.CONFIG)
         for theme in ("light", "dark"):
             for state in ({"status": "ok", "members": 118, "online": 29},
                           {"status": "unavailable", "reason": "timeout"}):
@@ -916,6 +938,7 @@ class DiscordCommunityTest(WorkspaceCase):
         ET.fromstring(svg)
         self.assertIn(">123,456</tspan>", svg)
         self.assertIn(">1,234,567</tspan>", svg)
+        self.assertIn("Discover, share, learn and build.", svg)  # sentence is not pushed out/ellipsized
         self.assertNotIn("~", svg)
         self.assertIn("Counts are approximate and may not be real-time.", svg)
 

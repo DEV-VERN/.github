@@ -57,7 +57,29 @@ DISCORD_TIMEOUT = 8.0
 DISCORD_MAX_ATTEMPTS = 2
 DISCORD_INVITE_RE = re.compile(r"^https://discord\.(?:gg|com/invite)/([A-Za-z0-9-]+)$")
 DISCORD_WIDGET_WIDTH = 1000
-DISCORD_WIDGET_HEIGHT = 276
+DISCORD_WIDGET_HEIGHT = 112
+
+# Official Discord "Clyde" symbol, copied unmodified from Discord's Brand
+# Guidelines asset Symbol.svg (https://discord.com/branding, asset
+# 66e3d7f4ef6498ac018f2c55_Symbol.svg, viewBox 0 0 64 48, retrieved 2026-12-24).
+# Rendered in white on Blurple (#5865F2), an approved colour combination per
+# Discord's brand guidelines. Do not distort, recolor or reconfigure the mark.
+DISCORD_ICON_SOURCE = "https://discord.com/branding"
+DISCORD_ICON_VIEWBOX = "0 0 64 48"
+DISCORD_ICON_PATH = (
+    "M40.575 0C39.9562 1.09866 39.4006 2.2352 38.8954 3.397C34.0967 2.67719 29.2096 2.67719 24.3982 3.397"
+    "C23.9057 2.2352 23.3374 1.09866 22.7186 0C18.2104 0.770324 13.8157 2.12155 9.64839 4.02841"
+    "C1.38951 16.2652 -0.845688 28.1863 0.265599 39.9432C5.10222 43.517 10.5197 46.2447 16.2909 47.9874"
+    "C17.5916 46.2447 18.7407 44.3883 19.7257 42.4562C17.8568 41.7616 16.0509 40.8903 14.3208 39.88"
+    "C14.7755 39.5517 15.2175 39.2107 15.6468 38.8824C25.7873 43.6559 37.5316 43.6559 47.6847 38.8824"
+    "C48.1141 39.236 48.5561 39.577 49.0107 39.88C47.2806 40.9029 45.4748 41.7616 43.5931 42.4688"
+    "C44.5781 44.4009 45.7273 46.2573 47.028 48C52.7991 46.2573 58.2167 43.5422 63.0533 39.9684"
+    "C64.3666 26.3299 60.8055 14.5099 53.6452 4.04104C49.4905 2.13418 45.0959 0.782952 40.5876 0.0252565"
+    "L40.575 0ZM21.1401 32.7072C18.0209 32.7072 15.4321 29.8785 15.4321 26.3804C15.4321 22.8824 17.9199 20.041 21.1275 20.041"
+    "C24.3351 20.041 26.886 22.895 26.8354 26.3804C26.7849 29.8658 24.3224 32.7072 21.1401 32.7072Z"
+    "M42.1788 32.7072C39.047 32.7072 36.4834 29.8785 36.4834 26.3804C36.4834 22.8824 38.9712 20.041 42.1788 20.041"
+    "C45.3864 20.041 47.9246 22.895 47.8741 26.3804C47.8236 29.8658 45.3611 32.7072 42.1788 32.7072Z"
+)
 
 FONT_SANS = "Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"
 FONT_MONO = "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
@@ -561,7 +583,7 @@ def validate_catalog(catalog: Any, root: Path, errors: list[str]) -> None:
         discord = pres.get("discord")
         if _check_object_keys(
             discord,
-            ("inviteUrl", "serverName", "eyebrow", "message", "description", "callToAction"),
+            ("inviteUrl", "serverName", "message", "callToAction"),
             (),
             "presentation.discord",
             errors,
@@ -582,9 +604,7 @@ def validate_catalog(catalog: Any, root: Path, errors: list[str]) -> None:
                         "(https://discord.gg/<code> or https://discord.com/invite/<code>)"
                     )
             _check_string(discord.get("serverName"), "presentation.discord.serverName", errors, max_len=80)
-            _check_string(discord.get("eyebrow"), "presentation.discord.eyebrow", errors, max_len=40)
             _check_string(discord.get("message"), "presentation.discord.message", errors, max_len=90)
-            _check_string(discord.get("description"), "presentation.discord.description", errors, max_len=160)
             _check_string(discord.get("callToAction"), "presentation.discord.callToAction", errors, max_len=40)
         links = pres.get("links")
         if not isinstance(links, list) or len(links) > 12:
@@ -1762,29 +1782,19 @@ def render_overview(stats: Mapping[str, int], theme_name: str) -> str:
 DISCORD_WIDGET_THEMES: dict[str, dict[str, str]] = {
     "dark": {
         "panel": "#161616",
-        "border": "#303030",
-        "rule": "#2E2E2E",
         "ink": "#F4F4F2",
         "muted": "#B9B9B5",
         "faint": "#8A8A86",
-        "green": "#2DC770",
         "blurple": "#5865F2",
-        "violet": "#8B5CF6",
-        "icon_from": "#7C5CFF",
-        "icon_to": "#5865F2",
+        "green": "#2DC770",
     },
     "light": {
         "panel": "#F7F6F3",
-        "border": "#D9D8D1",
-        "rule": "#D8D7D0",
         "ink": "#1B1B1A",
         "muted": "#55554F",
         "faint": "#6F6F68",
-        "green": "#1F9D55",
         "blurple": "#5865F2",
-        "violet": "#7C3AED",
-        "icon_from": "#7C5CFF",
-        "icon_to": "#5865F2",
+        "green": "#1F9D55",
     },
 }
 
@@ -1794,128 +1804,95 @@ def render_discord_widget(
     config: Mapping[str, Any],
     theme_name: str,
 ) -> str:
-    """Render the VΞRN - NullSec Community Discord server card (1000 × 276 SVG).
+    """Render the compact VΞRN - NullSec Community Discord component (1000 × 112 SVG).
 
-    A custom Discord-inspired community server card: a restrained pink → violet
-    → blurple accent strip, a server icon tile with an online-status dot, the
-    exact server name as headline, prominent presence counts with a green online
-    indicator, a blurple "Join Server" action and one discreet note that counts
-    are approximate. When counts are unavailable it renders an explicit neutral
-    fallback while keeping the invitation fully usable. It never embeds scripts,
-    iframes or external resources.
+    Only: official Discord symbol on a Blurple tile, exact server name, natural
+    online/member counts with a simple green online indicator, the community
+    sentence, a small Blurple "Join Server" action and one discreet approximate
+    counts footnote. Flat VΞRN paper/charcoal panel; no gradients, decorative
+    strips, invented server art, pills or extra accents. When counts are
+    unavailable the green dot/numbers are replaced by a neutral hollow indicator
+    and explicit fallback text, keeping the invitation usable. Self-contained:
+    no scripts, iframes or external resources.
     """
     pal = DISCORD_WIDGET_THEMES[theme_name]
-    accent = ACCENTS["pink"][0 if theme_name == "dark" else 1]
     width, height = DISCORD_WIDGET_WIDTH, DISCORD_WIDGET_HEIGHT
     state = normalize_discord_state(discord)
     ok = state["status"] == "ok"
     invite_url = str(config["inviteUrl"])
     display_invite = invite_url.removeprefix("https://")
     server_name = str(config["serverName"])
+    sentence = str(config["message"])
     green = pal["green"]
     blurple = pal["blurple"]
 
     elements: list[str] = [
-        f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" fill="{pal["panel"]}"/>',
-        f'<rect x="1" y="1" width="{width - 2}" height="7" fill="url(#dw-strip)"/>',
+        f'<rect x="0" y="0" width="{width}" height="{height}" rx="14" fill="{pal["panel"]}"/>',
+        # Genuine Discord icon: official symbol, white on Blurple tile (unmodified path).
+        f'<rect x="28" y="28" width="52" height="52" rx="12" fill="{blurple}"/>',
+        f'<path transform="translate(36.67 41) scale(0.5417)" d="{DISCORD_ICON_PATH}" fill="#FFFFFF"/>',
     ]
 
-    # Server icon tile: a custom VΞRN/NullSec mark (not the Discord logo) with a
-    # recognizable online-status dot; neutral hollow dot when counts are down.
-    elements.append('<rect x="40" y="46" width="88" height="88" rx="22" fill="url(#dw-icon)"/>')
-    elements.append('<rect x="41.5" y="47.5" width="85" height="85" rx="20.5" fill="none" '
-                    'stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5"/>')
-    elements.append(text_el(84, 110, "ø", 50, "#FFFFFF", weight="700", anchor="middle"))
-    if ok:
-        elements.append(f'<circle cx="120" cy="126" r="9.5" fill="{green}" stroke="{pal["panel"]}" stroke-width="4"/>')
-    else:
-        elements.append(f'<circle cx="120" cy="126" r="9.5" fill="{pal["panel"]}" stroke="{pal["faint"]}" stroke-width="2"/>')
+    # Exact server name.
+    title_size = 24.0
+    while title_size > 18 and estimate_text_width(server_name, title_size, "700", letter_spacing=-0.3) > 560:
+        title_size -= 1.0
+    headline = ellipsize(server_name, 560, title_size, "700", letter_spacing=-0.3)
+    elements.append(text_el(96, 48, esc(headline), title_size, pal["ink"], weight="700", ls=-0.3))
 
-    # VΞRN ecosystem eyebrow + exact Discord server name headline.
-    elements.append(f'<rect x="154" y="53" width="18" height="2.5" rx="1.25" fill="{accent}"/>')
-    eyebrow = ellipsize(str(config["eyebrow"]).upper(), 500, 11.5, "600", mono=True, letter_spacing=1.8)
-    elements.append(text_el(180, 60, esc(eyebrow), 11.5, pal["muted"], weight="600", mono=True, ls=1.8))
-    title_size = 40.0
-    while title_size > 26 and estimate_text_width(server_name, title_size, "700", letter_spacing=-0.8) > 580:
-        title_size -= 2.0
-    headline = ellipsize(server_name, 580, title_size, "700", letter_spacing=-0.8)
-    elements.append(text_el(154, 104, esc(headline), title_size, pal["ink"], weight="700", ls=-0.8))
-
-    # Community presence: green online indicator + counts, or explicit neutral fallback.
+    # Counts (natural, no "~"/"APPROX." clutter) + community sentence.
     if ok:
-        elements.append(f'<circle cx="160" cy="132" r="5.2" fill="{green}"/>')
-        presence_markup = (
+        elements.append(f'<circle cx="101" cy="67" r="4.2" fill="{green}"/>')
+        status_plain = f"{state['online']:,} online · {state['members']:,} members"
+        status_markup = (
             f'<tspan fill="{pal["ink"]}" font-weight="700">{state["online"]:,}</tspan>'
-            f'<tspan dx="5" fill="{pal["muted"]}" font-weight="500">online</tspan>'
-            f'<tspan dx="12" fill="{pal["faint"]}" font-weight="500">·</tspan>'
-            f'<tspan dx="12" fill="{pal["ink"]}" font-weight="700">{state["members"]:,}</tspan>'
-            f'<tspan dx="5" fill="{pal["muted"]}" font-weight="500">members</tspan>'
+            f'<tspan dx="4" fill="{pal["muted"]}" font-weight="500">online</tspan>'
+            f'<tspan dx="7" fill="{pal["faint"]}" font-weight="500">·</tspan>'
+            f'<tspan dx="7" fill="{pal["ink"]}" font-weight="700">{state["members"]:,}</tspan>'
+            f'<tspan dx="4" fill="{pal["muted"]}" font-weight="500">members</tspan>'
         )
-        elements.append(text_el(174, 138, presence_markup, 18, pal["ink"], weight="500"))
+        status_font, status_weight = 15.5, "600"
+        status_w = estimate_text_width(status_plain, status_font, status_weight)
+        elements.append(text_el(112, 72, status_markup, status_font, pal["ink"], weight="500"))
         counts_description = (
             f"{state['online']:,} online and {state['members']:,} members "
             "(approximate counts, not real-time)."
         )
     else:
-        elements.append(f'<circle cx="160" cy="132" r="4.5" fill="none" stroke="{pal["faint"]}" stroke-width="1.6"/>')
-        fallback_line = ellipsize("Community counts temporarily unavailable", 500, 15.5, "500")
-        elements.append(text_el(174, 138, esc(fallback_line), 15.5, pal["muted"], weight="500"))
+        elements.append(f'<circle cx="101" cy="67" r="4.0" fill="none" stroke="{pal["faint"]}" stroke-width="1.5"/>')
+        status_plain = "Community counts temporarily unavailable"
+        status_w = estimate_text_width(status_plain, 14.5, "500")
+        elements.append(text_el(112, 72, esc(status_plain), 14.5, pal["muted"], weight="500"))
         counts_description = "Approximate community counts are temporarily unavailable."
 
-    message = ellipsize(str(config["message"]), 560, 20, "600", letter_spacing=-0.2)
-    elements.append(text_el(154, 172, esc(message), 20, pal["ink"], weight="600", ls=-0.2))
-    for index, line in enumerate(wrap_text(str(config["description"]), 560, 14.5, 2)):
-        elements.append(text_el(154, 196 + index * 18, esc(line), 14.5, pal["muted"]))
+    sep_x = 112 + status_w + 12
+    elements.append(text_el(sep_x, 72, "·", 15, pal["faint"], weight="500"))
+    sentence_x = sep_x + 12
+    sentence_text = ellipsize(sentence, max(80.0, 824.0 - sentence_x), 14.5, "500")
+    elements.append(text_el(sentence_x, 72, esc(sentence_text), 14.5, pal["muted"], weight="500"))
 
-    # Discord-style invitation action: blurple "Join Server" button + invite label.
-    cta = ellipsize(str(config["callToAction"]), 164, 17, "700", letter_spacing=-0.1)
-    elements.append(f'<rect x="760" y="82" width="200" height="48" rx="12" fill="{blurple}"/>')
+    # Simple compact Join Server action.
+    cta = ellipsize(str(config["callToAction"]), 112, 15, "700", letter_spacing=-0.1)
+    elements.append(f'<rect x="836" y="35" width="136" height="38" rx="8" fill="{blurple}"/>')
     elements.append(
-        text_el(860, 111.5, f'{esc(cta)} <tspan dx="8">→</tspan>', 17, "#FFFFFF",
+        text_el(904, 59, f'{esc(cta)} <tspan dx="6">→</tspan>', 15, "#FFFFFF",
                 weight="700", anchor="middle", ls=-0.1)
     )
-    elements.append(text_el(860, 152, esc(display_invite), 10.8, pal["muted"], weight="500",
-                            anchor="middle", mono=True, ls=0.2))
 
-    # Footer: one discreet approximate-counts note + restrained NullSec heritage mark.
-    elements.append(f'<line x1="40" y1="224" x2="960" y2="224" stroke="{pal["rule"]}" stroke-width="1"/>')
-    elements.append(text_el(40, 250, "Counts are approximate and may not be real-time.", 12, pal["faint"],
+    # Single discreet approximate-counts note.
+    elements.append(text_el(28, 100, "Counts are approximate and may not be real-time.", 11, pal["faint"],
                             weight="500"))
-    elements.append(
-        f'<text x="960" y="250" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" '
-        'font-weight="600" letter-spacing="1.2">'
-        f'<tspan fill="{accent}" font-size="12">ø</tspan>'
-        f'<tspan dx="8" fill="{pal["faint"]}">NULLSEC HERITAGE</tspan></text>'
-    )
 
     title_attr = f"{server_name} — Discord community widget"
-    desc_attr = (
-        f"{server_name} on Discord. {counts_description} "
-        f"{config['message']} {config['description']} Join at {display_invite}."
-    )
-    defs = (
-        '  <defs>\n'
-        f'    <linearGradient id="dw-strip" x1="0" y1="0" x2="1" y2="0">'
-        f'<stop offset="0" stop-color="{accent}"/><stop offset="0.5" stop-color="{pal["violet"]}"/>'
-        f'<stop offset="1" stop-color="{blurple}"/></linearGradient>\n'
-        f'    <linearGradient id="dw-icon" x1="0" y1="0" x2="1" y2="1">'
-        f'<stop offset="0" stop-color="{pal["icon_from"]}"/><stop offset="1" stop-color="{pal["icon_to"]}"/>'
-        f'</linearGradient>\n'
-        f'    <clipPath id="dw-clip"><rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="20"/></clipPath>\n'
-        '  </defs>\n'
-    )
+    desc_attr = f"{server_name} on Discord. {counts_description} {sentence} Join at {display_invite}."
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
         f'role="img" aria-labelledby="dw-title dw-desc" font-family="{FONT_SANS}">\n'
+        '  <!-- Discord symbol from Discord Brand Guidelines (discord.com/branding), used unmodified in white '
+        'on Blurple #5865F2. -->\n'
         f'  <title id="dw-title">{esc(title_attr)}</title>\n'
         f'  <desc id="dw-desc">{esc(desc_attr)}</desc>\n'
-        + defs
-        + '  <g clip-path="url(#dw-clip)">\n'
-        + "\n".join(f"    {element}" for element in elements)
-        + "\n  </g>\n"
-        + f'  <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="20" fill="none" '
-          f'stroke="{pal["border"]}" stroke-width="1.5"/>\n'
-        + '</svg>\n'
+        + "\n".join(f"  {element}" for element in elements) + "\n</svg>\n"
     )
 
 

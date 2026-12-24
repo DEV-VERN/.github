@@ -20,7 +20,7 @@ a native GitHub README plus custom, theme-aware SVG project cards.
 | Runtime dependencies | None — Python 3.10+ standard library only |
 | Automation | GitHub Actions: daily schedule, manual run, and runs on catalog/script changes |
 | Publication target | `DEV-VERN/.github` → `profile/README.md` + `profile/assets/**` |
-| Discord community widget | Custom light/dark Discord-inspired server card in **Community and Links** for **VΞRN - NullSec Community**; natural approximate member/online counts with green online indicator and blurple Join Server action, one discreet footnote, and an explicit neutral fallback when counts cannot be retrieved |
+| Discord community widget | Compact, minimal light/dark Discord component in **Community and Links** for **VΞRN - NullSec Community**; genuine Discord icon on a Blurple tile, natural approximate member/online counts with one green online dot, the sentence “Discover, share, learn and build.”, a small Blurple Join Server action, one discreet footnote, and an explicit neutral fallback when counts cannot be retrieved |
 | Publication state | **Not published.** `DEV-VERN/.github` did not exist at discovery and no remote is configured. |
 
 ## How it works
@@ -67,7 +67,7 @@ catalog/projects.json  ──►  scripts/generate_showcase.py  ──►  profi
 │   ├── generate_showcase.py           # validator, GitHub client, SVG renderer, README renderer, writer
 │   └── verify_showcase.py             # reproducibility, SVG safety, README/GitHub compatibility checks
 ├── tests/
-│   └── test_generate_showcase.py      # 68 offline unit/integration tests
+│   └── test_generate_showcase.py      # 69 offline unit/integration tests
 ├── .github/
 │   └── workflows/
 │       └── update-showcase.yml        # refresh, verify and commit only when generated output differs

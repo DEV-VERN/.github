@@ -7,7 +7,9 @@
     "Featured and Community Highlights include founder-owned personal repositories selected by the founder; editorial tier does not imply institutional ownership or community authorship.",
     "For RAMforge and forgeCORE, anonymous agent/automation commit identities are not credited as human contributors; unconfirmed external commit signatures are not credited as developers in this showcase.",
     "Section banner Style B — Typographic Rule is chosen: a restrained pink tick and curatorial note match the card accent language and avoid introducing a second numbering system beside card indices.",
-    "Discord configuration and widget assets remain frozen from the previously published component."
+    "Discord configuration and widget assets remain frozen from the previously published component.",
+    "Incremental editorial update (2026-12-25): NeoDesk moves from excluded to Community Projects (order 10) and W1CHMANOW/NullSec-Phone is added as an external-user Community Project (order 20); no repository custody changed.",
+    "The official Discord server icon (guild 1530884809336033290, icon hash 673e3a96a3305cfe7ffa4f588cb6e90e) is used for independent community-intro and Explore identity elements; the existing Discord widget configuration, renderer, counts and assets remain frozen."
   ],
   "organization": {
     "login": "DEV-VERN",
@@ -59,19 +61,19 @@
           "description": "The published VΞRN technology knowledge platform."
         },
         {
-          "label": "VΞRN - NullSec Community — Discord",
+          "label": "Discord community",
           "url": "https://discord.gg/VAK8RP43a9",
           "description": "Discord community server for questions, knowledge sharing and projects in progress."
         },
         {
-          "label": "DEV-VERN on GitHub",
+          "label": "DEV-VERN GitHub",
           "url": "https://github.com/DEV-VERN",
           "description": "The organization profile, its repositories and public activity."
         },
         {
-          "label": "NeonMC23 — maintainer",
+          "label": "NeonMC23",
           "url": "https://github.com/NeonMC23",
-          "description": "Personal GitHub account of the DEV-VERN maintainer and author of the independent projects."
+          "description": "Personal GitHub account of NeonMC23 — maintainer of DEV-VERN and author of the independent projects."
         }
       ]
     },
@@ -81,7 +83,13 @@
       "message": "Discover, share, learn and build.",
       "callToAction": "Join Server"
     },
-    "footer": "VΞRN · DEV-VERN — generated from the showcase catalog, public GitHub metadata, Discord invite counts and GitHub Linguist colours."
+    "footer": "VΞRN · DEV-VERN — generated from the showcase catalog, public GitHub metadata, Discord invite counts and GitHub Linguist colours.",
+    "serverIdentity": {
+      "source": "https://cdn.discordapp.com/icons/1530884809336033290/673e3a96a3305cfe7ffa4f588cb6e90e.png?size=256",
+      "asset": "assets/discord-server-icon.png",
+      "sha256": "f20eefd14a7a1a15a8efe05021e4825eaafa74a8b5b7936bcf0693573199431a",
+      "alt": "VΞRN - NullSec Community Discord server icon"
+    }
   },
   "categories": [
     {
@@ -113,6 +121,12 @@
       "title": "Web & Local-first Apps",
       "description": "Self-contained browser tools built with open web technologies.",
       "order": 50
+    },
+    {
+      "id": "mobile",
+      "title": "Mobile & Devices",
+      "description": "Android device customization, privacy tooling and hands-on device guides.",
+      "order": 60
     }
   ],
   "projects": [
@@ -165,7 +179,7 @@
       },
       "links": {
         "docs": null,
-        "projectPage": null
+        "projectPage": "https://neonmc23.github.io/VERN/"
       },
       "publication": {
         "status": "ready",
@@ -338,7 +352,7 @@
       },
       "links": {
         "docs": null,
-        "projectPage": null
+        "projectPage": "https://neonmc23.github.io/0rbis-7B/"
       },
       "publication": {
         "status": "ready",
@@ -525,8 +539,8 @@
         "ownership": "personal",
         "upstream": null
       },
-      "tier": null,
-      "order": null,
+      "tier": "community",
+      "order": 10,
       "category": "web-apps",
       "developers": [
         {
@@ -543,22 +557,74 @@
           "GitHub contributors API lists only NeonMC23 (44 contributions)."
         ],
         "notes": [
-          "Attribution is owner-only; excluded from the public showcase by founder decision (2026-12-25)."
+          "Attribution is owner-only; founder confirmed Community Projects editorial placement on 2026-12-25.",
+          "Editorial placement does not change repository ownership; NeonMC23/NeoDesk remains a personal repository of NeonMC23."
         ]
       },
       "editorial": {
-        "description": "A customizable browser new-tab dashboard with a live clock, weather widget, smart search, quick links, a built-in terminal and a local settings system.",
-        "technicalContext": null
+        "description": "NeoDesk turns a browser's new-tab page into a customizable local productivity dashboard with a live clock, weather, smart search, quick links, widgets and a built-in terminal. Preferences are stored in the browser via localStorage.",
+        "technicalContext": "Vanilla HTML, CSS and JavaScript with no framework, package manager or build step; MIT licensed. The single-page dashboard includes index.html, main.js, style.css and assets, with a live clock, OpenWeatherMap weather, multi-engine search, quick links, quotes/date/favorites widgets, dark/light/system themes, custom backgrounds, responsive layout and localStorage persistence. Keyboard shortcuts: / search, Tab engine, Alt+T terminal, Esc close. Weather and search require internet; a hosted GitHub Pages version is linked below."
+      },
+      "links": {
+        "docs": null,
+        "projectPage": "https://neonmc23.github.io/NeoDesk/"
+      },
+      "publication": {
+        "status": "ready",
+        "reasons": []
+      }
+    },
+    {
+      "id": "nullsec-phone",
+      "displayName": "NullSec Phone",
+      "repository": {
+        "owner": "W1CHMANOW",
+        "name": "NullSec-Phone",
+        "url": "https://github.com/W1CHMANOW/NullSec-Phone",
+        "ownership": "external-user",
+        "upstream": null
+      },
+      "tier": "community",
+      "order": 20,
+      "category": "mobile",
+      "developers": [
+        {
+          "login": "W1CHMANOW",
+          "role": "owner",
+          "representative": true
+        },
+        {
+          "login": "NeonMC23",
+          "role": "contributor",
+          "representative": false
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "confirmed",
+        "evidence": [
+          "W1CHMANOW/NullSec-Phone is a live public non-fork repository owned by GitHub user W1CHMANOW (profile name W1DEV, type User); canonical URL https://github.com/W1CHMANOW/NullSec-Phone (verified 2026-12-25).",
+          "GitHub contributors API reports W1CHMANOW (5 contributions) and NeonMC23 (3 contributions). Commit history shows W1CHMANOW authored README updates and initial files, including commits under the W1DEV name; NeonMC23 pushed OrangeFox-ugglite.zip and updated README.md.",
+          "Repository README credits \"Created by W1DEV\", matching the GitHub profile name of owner W1CHMANOW.",
+          "Founder/operator NeonMC23 explicitly authorized adding W1CHMANOW/NullSec-Phone to Community Projects and confirmed credit for NeonMC23 own repository contributions on 2026-12-25."
+        ],
+        "notes": [
+          "Credit order: W1CHMANOW (owner, principal representative) then NeonMC23 (contributor).",
+          "External owner credit is limited to public repository-owner metadata; no separate external consent statement was recorded and none is claimed. Consent recorded in this entry covers NeonMC23 own contributor credit confirmed by the operator.",
+          "No repository transfer, rename or ownership change is implied by Community Projects editorial placement."
+        ]
+      },
+      "editorial": {
+        "description": "NullSec Phone is a practical guide and toolkit for reclaiming a Xiaomi Redmi Note 5A (ugglite) as a customizable, privacy-focused Android device. It documents bootloader unlocking, OrangeFox Recovery, flashing a compatible custom ROM and configuring offline, open-source tools.",
+        "technicalContext": "Repository contains a step-by-step README, a companion plain-text guide and a bundled OrangeFox-ugglite archive. It covers bootloader unlocking, ADB/Fastboot flashing, OrangeFox recovery, optional Magisk root, privacy settings, F-Droid/Signal/Aegis/NewPipe suggestions and offline maps for Windows or Linux hosts; unlocking erases user data and flashing carries risk. No application source code, detected programming language or tagged releases are present. The README displays an MIT license badge but no license file was present at audit."
       },
       "links": {
         "docs": null,
         "projectPage": null
       },
       "publication": {
-        "status": "excluded",
-        "reasons": [
-          "Excluded from the public showcase by founder decision (2026-12-25); retained for internal catalog integrity only."
-        ]
+        "status": "ready",
+        "reasons": []
       }
     },
     {

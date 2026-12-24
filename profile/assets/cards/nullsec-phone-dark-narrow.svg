@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="190" viewBox="0 0 360 190" role="img" aria-labelledby="card-title card-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="card-title">NullSec Phone — Community B (Community)</title>
+  <desc id="card-desc">NullSec Phone — Community B card, Family B (Index Row, narrow layout). By W1CHMANOW and NeonMC23. 0 stars, 1 fork, primary language not reported. Editorial index 02.</desc>
+  <rect x="0" y="0" width="360" height="190" fill="#141414"/>
+  <rect x="0" y="0" width="360" height="1" fill="#2D2D2D"/>
+  <rect x="0" y="189" width="360" height="1" fill="#2D2D2D"/>
+  <text x="20" y="25" font-size="10" fill="#FF66C4" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.4">INDEX</text>
+  <text x="20" y="54" font-size="28" fill="#6A6A66" font-weight="700" letter-spacing="-0.8">02</text>
+  <line x1="58" y1="15" x2="58" y2="60" stroke="#2D2D2D" stroke-width="1"/>
+  <text x="72" y="31" font-size="10.5" fill="#85857F" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.2">COMMUNITY PROJECT</text>
+  <text x="20" y="84" font-size="26" fill="#F4F4F2" font-weight="700" letter-spacing="-0.3">NullSec Phone</text>
+  <text x="20" y="107" font-size="14.5" fill="#ADADA8"><tspan fill="#ADADA8">by</tspan><tspan dx="6" fill="#F4F4F2" font-weight="600">W1CHMANOW, NeonMC23</tspan></text>
+  <line x1="20" y1="123" x2="340" y2="123" stroke="#2D2D2D" stroke-width="1"/>
+  <circle cx="24.3" cy="141.505" r="4.3" fill="none" stroke="#85857F" stroke-width="1.5"/>
+  <text x="34.6" y="146" font-size="15.5" fill="#ADADA8" font-weight="600">—</text>
+  <text x="20" y="170" font-size="10.5" fill="#85857F" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">STARS</text>
+  <text x="65.9" y="170" font-size="15.5" fill="#F4F4F2" font-weight="600">0</text>
+  <text x="184" y="170" font-size="10.5" fill="#85857F" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">FORKS</text>
+  <text x="229.9" y="170" font-size="15.5" fill="#F4F4F2" font-weight="600">1</text>
+</svg>

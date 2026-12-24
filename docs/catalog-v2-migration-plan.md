@@ -68,3 +68,79 @@ Executed offline against the final working tree before committing:
 
 Post-push checks are recorded in the final delivery summary (remote HEAD, Actions run, public org page and asset
 rendering).
+
+---
+
+## Incremental update — Community Expansion & Navigation Polish (2026-12-25)
+
+This refinement preserves the approved Hero A / Family B / Style B / Linguist design and the frozen Discord
+widget while expanding Community Projects, introducing the official Discord server icon, and adding reusable
+navigation components.
+
+### Editorial and attribution changes
+
+- **NeoDesk** moved from `excluded` to `community` (Community Projects, order 10), `ready`. Repository remains
+  `NeonMC23/NeoDesk`, personal ownership, owner-only developer credit. Founder confirmed editorial placement on
+  2026-12-25; no custody change. Grounded technical context and verified live project link
+  `https://neonmc23.github.io/NeoDesk/` added; docs remain `null` (no docs directory).
+- **NullSec Phone** added as a new ready Community Project (order 20, category `mobile`):
+  - Repository audit: `W1CHMANOW/NullSec-Phone`, public, non-fork, canonical URL
+    `https://github.com/W1CHMANOW/NullSec-Phone`, owner GitHub user `W1CHMANOW` (profile name W1DEV, type User).
+  - Contents: `README.md`, `xiaomi 5a ugg.txt` and `OrangeFox-ugglite.zip`; no application source code, no
+    detected programming language, no releases, homepage null, wiki enabled but no verified documentation link.
+    README is a step-by-step Xiaomi Redmi Note 5A (ugglite) bootloader-unlock/OrangeFox/custom-ROM/privacy setup
+    guide; it shows an MIT badge but no LICENSE file was present at audit.
+  - Contributors: GitHub API reports W1CHMANOW (5) and NeonMC23 (3). Commit history shows W1CHMANOW authored
+    README/initial files as W1DEV; NeonMC23 pushed `OrangeFox-ugglite.zip` and updated README.
+  - Attribution: `W1CHMANOW` owner/principal representative, then `NeonMC23` contributor; `verified/confirmed`.
+    Evidence/notes state external owner credit is limited to public repository-owner metadata with no separate
+    external consent statement claimed; the confirmed consent covers NeonMC23's own contributor credit as
+    authorized by the operator on 2026-12-25. `links.docs`/`projectPage` remain `null` (no invented links).
+- Existing Featured/Community Highlights/remaining exclusions unchanged. Existing verified project pages added
+  for VERN (`https://neonmc23.github.io/VERN/`) and 0rbis-7B (`https://neonmc23.github.io/0rbis-7B/`); no links
+  invented.
+
+### Discord server identity
+
+- Official guild icon obtained from public invite endpoint for `VAK8RP43a9`: guild id
+  `1530884809336033290`, icon hash `673e3a96a3305cfe7ffa4f588cb6e90e`, source
+  `https://cdn.discordapp.com/icons/1530884809336033290/673e3a96a3305cfe7ffa4f588cb6e90e.png?size=256`.
+  Committed at `assets/discord-server-icon.png` (256×256 PNG, SHA-256
+  `f20eefd14a7a1a15a8efe05021e4825eaafa74a8b5b7936bcf0693573199431a`), recorded in
+  `presentation.serverIdentity` and verified during generation.
+- Embedded as data URI in independent generated assets: top community identity strip
+  (`community-identity-{light,dark}{,-narrow}.svg`, placed after positioning before About) and Explore Discord
+  resource card (`explore-discord-*`). The frozen widget configuration, renderer, counts and asset hashes remain
+  unchanged (`ceb1a764…ff1`, `aa9f3a9e…167`).
+
+### Navigation components
+
+- Reusable renderers in `scripts/showcase_render.py`: `render_link_button` for project resource rows and
+  `render_resource_card` for Explore. Project rows always show a filled primary **Repository** button plus
+  secondary **Documentation** / **Website** buttons only when verified links exist. Explore shows four resource
+  cards (Website primary, Discord official-icon card, GitHub, Maintainer). Each component has light/dark and
+  desktop/narrow SVG variants, accessible title/desc + img alt, no external resources, no status badges and no
+  empty placeholders.
+- Workflow updated to trigger on `assets/**` and stage `profile/assets/nav`.
+- Inventory grew from 60 to 160 generated files (40 cards, 20 banners, 4 hero, 4 identity, 88 nav, 2 widget,
+  README, metadata). Verifier now checks nav/identity geometry, official icon SHA/embedding, 5 exclusions and
+  frozen widget hashes.
+
+### Verification
+
+- `python3 -B scripts/catalog_v2.py catalog/projects.json` → valid, 15 records.
+- JSON Schema Draft 2020-12 via ephemeral `jsonschema` → schema valid; catalog 0 errors.
+- Full offline suite: **56 tests, OK** (25 catalog-v2 + 31 generator/renderer/pipeline/verifier tests); deferred
+  pre-regeneration mode also passed (2 skipped).
+- `generate_showcase.py --offline --strict` → 160 files generated, 0 written on repeat; `--offline --check` →
+  all 160 files up to date.
+- `verify_showcase.py --github` → all checks pass: 158 SVGs valid/safe/accessible; responsive geometry 40 cards,
+  4 hero, 20 banners, 18 project buttons, 4 Explore cards, 4 identity, 2 widget; README 40 pictures/118 sources/
+  40 images/118 media queries/24 links preserved by GFM (40 themed pictures); 5 exclusions absent; metadata v2
+  10 ready repos; frozen Discord hashes exact; official icon SHA verified and embedded in 8/8 identity + Explore
+  Discord assets.
+- Visual raster review of official-icon identity strip (desktop/narrow light/dark), project link buttons,
+  Explore resource cards, and NeoDesk/NullSec Phone Community cards in light/dark desktop/narrow.
+- All 21 unique README URLs returned HTTP 200; `W1CHMANOW/NullSec-Phone` confirmed public non-fork owned by
+  User W1CHMANOW; workflow YAML valid with `assets/**` trigger and `profile/assets/nav` staging.
+- Public post-push verification recorded in the delivery summary.

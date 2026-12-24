@@ -222,7 +222,8 @@
         "build",
         "explore",
         "discord",
-        "footer"
+        "footer",
+        "serverIdentity"
       ],
       "properties": {
         "hero": {
@@ -326,6 +327,42 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 300
+        },
+        "serverIdentity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "asset",
+            "sha256",
+            "alt"
+          ],
+          "description": "Official Discord server icon used by the independent community-intro and Explore identity elements. The frozen Discord widget configuration/assets remain separate and unchanged.",
+          "properties": {
+            "source": {
+              "type": "string",
+              "maxLength": 300,
+              "pattern": "^https://cdn\\.discordapp\\.com/icons/[0-9]+/[a-f0-9]+\\.png\\?size=(128|256|512|1024)$",
+              "description": "Official Discord CDN server-icon URL returned by the public invite endpoint."
+            },
+            "asset": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^assets/[A-Za-z0-9_.-]+$",
+              "description": "Committed local copy of the official server icon (repository source asset, not a generated file)."
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "description": "SHA-256 of the committed local icon asset; verified during generation."
+            },
+            "alt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Accessible text for the official server icon."
+            }
+          }
         }
       }
     },

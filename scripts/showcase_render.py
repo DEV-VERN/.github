@@ -9,6 +9,7 @@ generate_showcase.py and is intentionally untouched.
 from __future__ import annotations
 
 import json
+import math
 import re
 from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
@@ -28,10 +29,12 @@ TOKENS: dict[str, dict[str, str]] = {
     "light": {
         "panel": "#F7F6F3", "ink": "#1B1B1A", "muted": "#55554F", "faint": "#6B6B66",
         "rule": "#D8D7D0", "accent": "#B80072", "index": "#8C887D", "indicator_outline": "#8C887D",
+        "panel_alt": "#EFEDE7", "primary_ink": "#FFFFFF",
     },
     "dark": {
         "panel": "#141414", "ink": "#F4F4F2", "muted": "#ADADA8", "faint": "#85857F",
         "rule": "#2D2D2D", "accent": "#FF66C4", "index": "#6A6A66", "indicator_outline": "#85857F",
+        "panel_alt": "#1C1C1C", "primary_ink": "#141414",
     },
 }
 
@@ -64,6 +67,23 @@ BANNER_NOTES = {
     "build-with-vern": "LEARN · SHARE · CONTRIBUTE",
     "explore-vern": "WHERE TO FIND VΞRN",
 }
+RESOURCE_CARD_DIMENSIONS = {"desktop": (210, 80), "narrow": (300, 80)}
+COMMUNITY_IDENTITY_DIMENSIONS = {"desktop": (460, 76), "narrow": (320, 88)}
+LINK_BUTTON_HEIGHT = {"desktop": 40, "narrow": 34}
+DISCORD_GLYPH_PATH = (
+    "M40.575 0C39.9562 1.09866 39.4006 2.2352 38.8954 3.397C34.0967 2.67719 29.2096 2.67719 24.3982 3.397"
+    "C23.9057 2.2352 23.3374 1.09866 22.7186 0C18.2104 0.770324 13.8157 2.12155 9.64839 4.02841"
+    "C1.38951 16.2652 -0.845688 28.1863 0.265599 39.9432C5.10222 43.517 10.5197 46.2447 16.2909 47.9874"
+    "C17.5916 46.2447 18.7407 44.3883 19.7257 42.4562C17.8568 41.7616 16.0509 40.8903 14.3208 39.88"
+    "C14.7755 39.5517 15.2175 39.2107 15.6468 38.8824C25.7873 43.6559 37.5316 43.6559 47.6847 38.8824"
+    "C48.1141 39.236 48.5561 39.577 49.0107 39.88C47.2806 40.9029 45.4748 41.7616 43.5931 42.4688"
+    "C44.5781 44.4009 45.7273 46.2573 47.028 48C52.7991 46.2573 58.2167 43.5422 63.0533 39.9684"
+    "C64.3666 26.3299 60.8055 14.5099 53.6452 4.04104C49.4905 2.13418 45.0959 0.782952 40.5876 0.0252565"
+    "L40.575 0ZM21.1401 32.7072C18.0209 32.7072 15.4321 29.8785 15.4321 26.3804C15.4321 22.8824 17.9199 20.041 21.1275 20.041"
+    "C24.3351 20.041 26.886 22.895 26.8354 26.3804C26.7849 29.8658 24.3224 32.7072 21.1401 32.7072Z"
+    "M42.1788 32.7072C39.047 32.7072 36.4834 29.8785 36.4834 26.3804C36.4834 22.8824 38.9712 20.041 42.1788 20.041"
+    "C45.3864 20.041 47.9246 22.895 47.8741 26.3804C47.8236 29.8658 45.3611 32.7072 42.1788 32.7072Z"
+)
 
 
 # --------------------------------------------------------------------------- #
@@ -594,6 +614,207 @@ def render_banner(style_id: str, section_id: str, title: str, theme: str, narrow
 
 
 # --------------------------------------------------------------------------- #
+# Navigation components and community identity
+# --------------------------------------------------------------------------- #
+
+def _icon_path(kind: str, x: float, y: float, size: float, color: str) -> str:
+    """Small restrained vector glyph drawn within a size x size square."""
+    s = size
+    if kind == "discord":
+        scale = s / 64.0
+        ty = y + s * 0.125
+        return (
+            f'<path transform="translate({num(x)} {num(ty)}) scale({num(scale)})" '
+            f'd="{DISCORD_GLYPH_PATH}" fill="{color}"/>'
+        )
+    if kind == "docs":
+        sw = max(1.1, s * 0.095)
+        return (
+            f'<g fill="none" stroke="{color}" stroke-width="{num(sw)}" stroke-linecap="round" stroke-linejoin="round">'
+            f'<path d="M {num(x+s*0.22)} {num(y+s*0.08)} H {num(x+s*0.60)} L {num(x+s*0.80)} {num(y+s*0.28)} '
+            f'V {num(y+s*0.92)} H {num(x+s*0.22)} Z"/>'
+            f'<path d="M {num(x+s*0.60)} {num(y+s*0.08)} V {num(y+s*0.28)} H {num(x+s*0.80)}"/>'
+            f'<path d="M {num(x+s*0.34)} {num(y+s*0.50)} H {num(x+s*0.68)}"/>'
+            f'<path d="M {num(x+s*0.34)} {num(y+s*0.67)} H {num(x+s*0.68)}"/>'
+            f'</g>'
+        )
+    if kind == "website":
+        sw = max(1.1, s * 0.095)
+        cx, cy, r = x + s * 0.5, y + s * 0.5, s * 0.40
+        return (
+            f'<g fill="none" stroke="{color}" stroke-width="{num(sw)}" stroke-linecap="round">'
+            f'<circle cx="{num(cx)}" cy="{num(cy)}" r="{num(r)}"/>'
+            f'<ellipse cx="{num(cx)}" cy="{num(cy)}" rx="{num(r*0.45)}" ry="{num(r)}"/>'
+            f'<path d="M {num(cx-r)} {num(cy)} H {num(cx+r)}"/>'
+            f'<path d="M {num(cx-r*0.86)} {num(cy-r*0.42)} H {num(cx+r*0.86)}"/>'
+            f'<path d="M {num(cx-r*0.86)} {num(cy+r*0.42)} H {num(cx+r*0.86)}"/>'
+            f'</g>'
+        )
+    if kind == "github":
+        sw = max(1.1, s * 0.095)
+        return (
+            f'<g fill="none" stroke="{color}" stroke-width="{num(sw)}" stroke-linecap="round" stroke-linejoin="round">'
+            f'<rect x="{num(x+s*0.36)}" y="{num(y+s*0.08)}" width="{num(s*0.28)}" height="{num(s*0.24)}" rx="{num(s*0.05)}"/>'
+            f'<rect x="{num(x+s*0.08)}" y="{num(y+s*0.66)}" width="{num(s*0.28)}" height="{num(s*0.24)}" rx="{num(s*0.05)}"/>'
+            f'<rect x="{num(x+s*0.64)}" y="{num(y+s*0.66)}" width="{num(s*0.28)}" height="{num(s*0.24)}" rx="{num(s*0.05)}"/>'
+            f'<path d="M {num(x+s*0.5)} {num(y+s*0.32)} V {num(y+s*0.50)}"/>'
+            f'<path d="M {num(x+s*0.22)} {num(y+s*0.66)} V {num(y+s*0.50)} H {num(x+s*0.78)} V {num(y+s*0.66)}"/>'
+            f'</g>'
+        )
+    if kind == "maintainer":
+        sw = max(1.1, s * 0.095)
+        return (
+            f'<g fill="none" stroke="{color}" stroke-width="{num(sw)}" stroke-linecap="round" stroke-linejoin="round">'
+            f'<circle cx="{num(x+s*0.5)}" cy="{num(y+s*0.32)}" r="{num(s*0.16)}"/>'
+            f'<path d="M {num(x+s*0.18)} {num(y+s*0.90)} C {num(x+s*0.20)} {num(y+s*0.62)} '
+            f'{num(x+s*0.80)} {num(y+s*0.62)} {num(x+s*0.82)} {num(y+s*0.90)}"/>'
+            f'</g>'
+        )
+    # repository (default): git branch glyph
+    sw = max(1.1, s * 0.095)
+    return (
+        f'<g fill="none" stroke="{color}" stroke-width="{num(sw)}" stroke-linecap="round" stroke-linejoin="round">'
+        f'<circle cx="{num(x+s*0.30)}" cy="{num(y+s*0.22)}" r="{num(s*0.13)}"/>'
+        f'<circle cx="{num(x+s*0.30)}" cy="{num(y+s*0.78)}" r="{num(s*0.13)}"/>'
+        f'<circle cx="{num(x+s*0.72)}" cy="{num(y+s*0.34)}" r="{num(s*0.13)}"/>'
+        f'<path d="M {num(x+s*0.30)} {num(y+s*0.35)} V {num(y+s*0.65)}"/>'
+        f'<path d="M {num(x+s*0.72)} {num(y+s*0.47)} V {num(y+s*0.58)} Q {num(x+s*0.72)} {num(y+s*0.72)} '
+        f'{num(x+s*0.55)} {num(y+s*0.72)} H {num(x+s*0.43)}"/>'
+        f'</g>'
+    )
+
+
+def link_button_dimensions(label: str, kind: str, narrow: bool) -> tuple[int, int]:
+    font = 11.5 if narrow else 13.0
+    pad = 11.0 if narrow else 15.0
+    icon = 12.0 if narrow else 15.0
+    gap = 5.0 if narrow else 7.0
+    text_w = estimate_text_width(label, font, "600")
+    width = int(math.ceil(pad * 2 + icon + gap + text_w))
+    minimum = 78 if narrow else 96
+    return (max(minimum, width), LINK_BUTTON_HEIGHT["narrow" if narrow else "desktop"])
+
+
+def render_link_button(label: str, kind: str, theme: str, narrow: bool, primary: bool = False) -> str:
+    """Render a responsive link pill with a restrained icon and clear label."""
+    p = TOKENS[theme]
+    w, h = link_button_dimensions(label, kind, narrow)
+    pad = 11.0 if narrow else 15.0
+    icon = 12.0 if narrow else 15.0
+    gap = 5.0 if narrow else 7.0
+    font = 11.5 if narrow else 13.0
+    fill = p["accent"] if primary else p["panel"]
+    ink = p["primary_ink"] if primary else p["ink"]
+    icon_color = ink if primary else (("#5865F2" if theme == "light" else "#8C9BFF") if kind == "discord" else p["accent"])
+    body = [rect(0, 0, w, h, fill, rx=9)]
+    if not primary:
+        body.append(
+            f'<rect x="0.5" y="0.5" width="{num(w - 1)}" height="{num(h - 1)}" rx="9" '
+            f'fill="none" stroke="{p["rule"]}" stroke-width="1"/>'
+        )
+    body.append(_icon_path(kind, pad, (h - icon) / 2, icon, icon_color))
+    body.append(text_el(pad + icon + gap, h / 2 + font * 0.36, esc(label), font, ink, weight="600"))
+    return _doc_svg(
+        w, h, f"{label} link", f"{label} resource link button ({kind}).", body, id_prefix="nav"
+    )
+
+
+def render_resource_card(
+    label: str,
+    kind: str,
+    description: str,
+    theme: str,
+    narrow: bool,
+    *,
+    server_icon_data_uri: str | None = None,
+) -> str:
+    """Render a larger Explore destination card, using the official server icon for Discord."""
+    p = TOKENS[theme]
+    w, h = RESOURCE_CARD_DIMENSIONS["narrow" if narrow else "desktop"]
+    primary = kind == "website"
+    border = p["accent"] if primary else p["rule"]
+    body = [rect(0, 0, w, h, p["panel"], rx=12)]
+    body.append(
+        f'<rect x="0.5" y="0.5" width="{num(w - 1)}" height="{num(h - 1)}" rx="12" '
+        f'fill="none" stroke="{border}" stroke-width="{1.5 if primary else 1}"/>'
+    )
+    tile_x, tile_y, tile = 16.0, 22.0, 36.0
+    if kind == "discord" and server_icon_data_uri:
+        body.append(f'<clipPath id="rcd-icon"><rect x="{num(tile_x)}" y="{num(tile_y)}" width="{num(tile)}" height="{num(tile)}" rx="9"/></clipPath>')
+        body.append(
+            f'<image href="{server_icon_data_uri}" x="{num(tile_x)}" y="{num(tile_y)}" '
+            f'width="{num(tile)}" height="{num(tile)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#rcd-icon)"/>'
+        )
+        body.append(
+            f'<rect x="{num(tile_x + 0.5)}" y="{num(tile_y + 0.5)}" width="{num(tile - 1)}" height="{num(tile - 1)}" '
+            f'rx="9" fill="none" stroke="{p["rule"]}" stroke-width="1"/>'
+        )
+    else:
+        tile_fill = p["accent"] if primary else p["panel_alt"]
+        icon_color = p["primary_ink"] if primary else p["accent"]
+        body.append(rect(tile_x, tile_y, tile, tile, tile_fill, rx=9))
+        body.append(_icon_path(kind, tile_x + 9, tile_y + 9, 18, icon_color))
+    body.append(rect(64, 16, 18, 2.5, p["accent"]))
+    eyebrow = {
+        "website": "WEBSITE", "discord": "DISCORD",
+        "github": "GITHUB", "maintainer": "MAINTAINER",
+    }.get(kind, "RESOURCE")
+    body.append(text_el(64, 34, eyebrow, 9.5, p["accent"] if primary else p["faint"], weight="600", mono=True, ls=1.4))
+    title_w = w - 64 - 28
+    title_text, title_size = fit_text(label, title_w, 14.5, 10.5, weight="700", ls=-0.25)
+    body.append(text_el(64, 58, esc(title_text), title_size, p["ink"], weight="700", ls=-0.25))
+    body.append(text_el(w - 15, 31, "↗", 12, p["accent"] if primary else p["faint"], weight="700", anchor="end"))
+    return _doc_svg(
+        w, h, f"{label} — Explore VΞRN", f"{label} — {description}", body, id_prefix="rcd"
+    )
+
+
+def render_community_identity(
+    theme: str,
+    narrow: bool,
+    discord_config: Mapping[str, Any],
+    server_icon_data_uri: str,
+) -> str:
+    """Compact top-of-profile Discord identity using the official server icon."""
+    p = TOKENS[theme]
+    w, h = COMMUNITY_IDENTITY_DIMENSIONS["narrow" if narrow else "desktop"]
+    server_name = str(discord_config["serverName"])
+    message = str(discord_config["message"])
+    body = _frame(w, h, p)
+    if not narrow:
+        ix, iy, size = 18.0, 14.0, 48.0
+        tx = 80.0
+        body.append(f'<clipPath id="ci-icon"><rect x="{num(ix)}" y="{num(iy)}" width="{num(size)}" height="{num(size)}" rx="12"/></clipPath>')
+        body.append(
+            f'<image href="{server_icon_data_uri}" x="{num(ix)}" y="{num(iy)}" width="{num(size)}" height="{num(size)}" '
+            f'preserveAspectRatio="xMidYMid slice" clip-path="url(#ci-icon)"/>'
+        )
+        body.append(f'<rect x="{num(ix + 0.5)}" y="{num(iy + 0.5)}" width="{num(size - 1)}" height="{num(size - 1)}" rx="12" fill="none" stroke="{p["rule"]}" stroke-width="1"/>')
+        body.append(text_el(tx, 26, "COMMUNITY ON DISCORD", 9.5, p["accent"], weight="600", mono=True, ls=1.5))
+        title_text, title_size = fit_text(server_name, w - tx - 18 - 66, 17.0, 13.0, weight="700", ls=-0.3)
+        body.append(text_el(tx, 48, esc(title_text), title_size, p["ink"], weight="700", ls=-0.3))
+        body.append(text_el(tx, 65, esc(message), 10.5, p["muted"], weight="500"))
+        body.append(text_el(w - 18, 42, "Join →", 11.5, p["accent"], weight="700", anchor="end"))
+        desc = f"{server_name} on Discord. {message} Community identity link."
+    else:
+        ix, iy, size = 16.0, 18.0, 44.0
+        tx = 72.0
+        body.append(f'<clipPath id="ci-icon"><rect x="{num(ix)}" y="{num(iy)}" width="{num(size)}" height="{num(size)}" rx="11"/></clipPath>')
+        body.append(
+            f'<image href="{server_icon_data_uri}" x="{num(ix)}" y="{num(iy)}" width="{num(size)}" height="{num(size)}" '
+            f'preserveAspectRatio="xMidYMid slice" clip-path="url(#ci-icon)"/>'
+        )
+        body.append(f'<rect x="{num(ix + 0.5)}" y="{num(iy + 0.5)}" width="{num(size - 1)}" height="{num(size - 1)}" rx="11" fill="none" stroke="{p["rule"]}" stroke-width="1"/>')
+        body.append(text_el(tx, 25, "COMMUNITY ON DISCORD", 8.8, p["accent"], weight="600", mono=True, ls=1.2))
+        title_text, title_size = fit_text(server_name, w - tx - 16, 14.5, 11.5, weight="700", ls=-0.2)
+        body.append(text_el(tx, 46, esc(title_text), title_size, p["ink"], weight="700", ls=-0.2))
+        body.append(text_el(tx, 62, esc(message), 9.6, p["muted"], weight="500"))
+        body.append(text_el(w - 16, 80, "Join →", 10.5, p["accent"], weight="700", anchor="end"))
+        desc = f"{server_name} on Discord. {message} Narrow community identity link."
+    return _doc_svg(w, h, "VΞRN community on Discord", desc, body, id_prefix="ci")
+
+
+# --------------------------------------------------------------------------- #
 # README composition
 # --------------------------------------------------------------------------- #
 
@@ -636,15 +857,70 @@ def _discord_alt(discord_config: Mapping[str, Any], discord_state: Mapping[str, 
     )
 
 
-def _project_links_markdown(project: Mapping[str, Any]) -> str:
-    parts = [f"[Repository]({project['repository']['url']})"]
+def project_link_specs(project: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Ordered link specs for a project: primary repository, then secondary resources."""
+    repo = project["repository"]
+    specs: list[dict[str, Any]] = [{
+        "slot": "repository", "kind": "repository", "label": "Repository",
+        "url": repo["url"], "primary": True,
+        "alt": f"Repository: {repo['owner']}/{repo['name']}",
+    }]
     docs = project["links"].get("docs")
     if docs:
-        parts.append(f"[Documentation]({docs})")
+        specs.append({
+            "slot": "docs", "kind": "docs", "label": "Documentation",
+            "url": docs, "primary": False,
+            "alt": f"Documentation: {project_name(project)}",
+        })
     project_page = project["links"].get("projectPage")
     if project_page:
-        parts.append(f"[VΞRN project page]({project_page})")
-    return " · ".join(parts)
+        specs.append({
+            "slot": "website", "kind": "website", "label": "Website",
+            "url": project_page, "primary": False,
+            "alt": f"Website: {project_name(project)}",
+        })
+    return specs
+
+
+def explore_link_specs(catalog: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Explore destinations with derived resource kind and stable asset key."""
+    org = catalog["organization"]
+    specs: list[dict[str, Any]] = []
+    used: set[str] = set()
+    for index, link in enumerate(catalog["presentation"]["explore"]["links"]):
+        url = str(link["url"])
+        if url.startswith("https://discord."):
+            kind = "discord"
+        elif url == org["url"]:
+            kind = "github"
+        elif url == org["maintainerUrl"]:
+            kind = "maintainer"
+        else:
+            kind = "website"
+        key = kind
+        if key in used:
+            key = f"{kind}-{index + 1}"
+        used.add(key)
+        specs.append({
+            "key": key, "kind": kind, "label": link["label"], "url": url,
+            "description": link["description"], "primary": kind == "website",
+        })
+    return specs
+
+
+def _link_row(items: list[tuple[str, str, str]]) -> str:
+    """Inline responsive picture-link row for GitHub README HTML blocks."""
+    lines = ['<p align="center">']
+    for index, (url, base, alt) in enumerate(items):
+        picture = _picture(base, alt, narrow=True)
+        anchor = [f'  <a href="{esc(url)}">']
+        anchor.extend("    " + line for line in picture.splitlines())
+        anchor.append("  </a>")
+        if index < len(items) - 1:
+            anchor[-1] += "&nbsp;&nbsp;"
+        lines.extend(anchor)
+    lines.append("</p>")
+    return "\n".join(lines)
 
 
 def _project_entry_markdown(project: Mapping[str, Any], meta: Mapping[str, Any], tier: str, index: str) -> str:
@@ -654,14 +930,28 @@ def _project_entry_markdown(project: Mapping[str, Any], meta: Mapping[str, Any],
     tech = project["editorial"].get("technicalContext")
     if tech:
         lines.extend(["", tech.strip()])
-    lines.extend(["", _project_links_markdown(project)])
+    nav_items = [
+        (spec["url"], f"assets/nav/{project['id']}-{spec['slot']}", spec["alt"])
+        for spec in project_link_specs(project)
+    ]
+    lines.extend(["", _link_row(nav_items)])
     return "\n".join(lines)
+
+
+def _community_identity_alt(discord_config: Mapping[str, Any]) -> str:
+    display_invite = str(discord_config["inviteUrl"]).removeprefix("https://")
+    return (
+        f"{discord_config['serverName']} on Discord — {discord_config['message']} "
+        f"Join the community at {display_invite}."
+    )
 
 
 def render_readme(catalog: Mapping[str, Any], snapshot: Mapping[str, Any]) -> str:
     pres = catalog["presentation"]
     repos = snapshot.get("repos", {})
     discord_state = snapshot.get("discord") or {"status": "unavailable", "reason": "missing"}
+    discord_config = pres["discord"]
+    invite_url = discord_config["inviteUrl"]
     out: list[str] = [
         "<!-- GENERATED FILE — do not edit directly.",
         "     Source of truth: catalog/projects.json",
@@ -673,6 +963,17 @@ def render_readme(catalog: Mapping[str, Any], snapshot: Mapping[str, Any]) -> st
     ]
     hero = _picture("assets/branding/hero", pres["hero"]["alt"], narrow=True).replace("\n", "\n  ")
     out.extend([f"  {hero}", "</p>", "", '<p align="center">', f"  <strong>{esc(pres['positioning'])}</strong>", "</p>", ""])
+
+    # Community identity near the top, using the official Discord server icon.
+    identity_pic = _picture("assets/generated/community-identity", _community_identity_alt(discord_config), narrow=True)
+    out.extend([
+        '<p align="center">',
+        f'  <a href="{esc(invite_url)}">',
+        *("    " + line for line in identity_pic.splitlines()),
+        "  </a>",
+        "</p>",
+        "",
+    ])
 
     out.extend(["## About VΞRN", ""])
     for paragraph in pres["about"]:
@@ -706,8 +1007,6 @@ def render_readme(catalog: Mapping[str, Any], snapshot: Mapping[str, Any]) -> st
     out.extend(banner("build-with-vern", build["title"]))
     for paragraph in build["body"]:
         out.extend([paragraph.strip(), ""])
-    discord_config = pres["discord"]
-    invite_url = discord_config["inviteUrl"]
     discord_pic = _picture("assets/generated/discord-widget", _discord_alt(discord_config, discord_state), narrow=False)
     out.extend([
         '<p align="center">',
@@ -721,7 +1020,12 @@ def render_readme(catalog: Mapping[str, Any], snapshot: Mapping[str, Any]) -> st
     explore = pres["explore"]
     out.extend([f"## {explore['title']}", ""])
     out.extend(banner("explore-vern", explore["title"]))
-    for link in explore["links"]:
-        out.append(f"- [{_md_cell(link['label'])}]({link['url']}) — {_md_cell(link['description'])}")
-    out.extend(["", '<p align="center">', f"  <sub>{esc(pres['footer'])}</sub>", "</p>", ""])
+    explore_items: list[tuple[str, str, str]] = []
+    for spec in explore_link_specs(catalog):
+        alt = f"{spec['label']} — {spec['description']}"
+        if spec["kind"] == "discord":
+            alt = f"{spec['label']} — {discord_config['serverName']}. {spec['description']}"
+        explore_items.append((spec["url"], f"assets/nav/explore-{spec['key']}", alt))
+    out.extend([_link_row(explore_items), ""])
+    out.extend(['<p align="center">', f"  <sub>{esc(pres['footer'])}</sub>", "</p>", ""])
     return "\n".join(out)

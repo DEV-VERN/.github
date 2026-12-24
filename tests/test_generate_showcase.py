@@ -26,9 +26,11 @@ DISCORD_HASHES = {
     "profile/assets/generated/discord-widget-light.svg": "ceb1a764bcf1538f2b4bbf3aa191260e27da489ab0b8badaa862d368bed4aff1",
     "profile/assets/generated/discord-widget-dark.svg": "aa9f3a9e0e02029ec9c165bf21b01391b2f98dfbbb9c497f1de6594a7cc48167",
 }
-EXCLUDED_IDS = ["flow", "gitmesh", "neodesk", "neofetch-loader", "serpantinum-studio", "webuilder"]
-EXCLUDED_NAMES = ["Flow", "GitMesh", "NeoDesk", "NeoFetch-Loader", "Serpantinum-Studio", "WeBuilder"]
-READY_ORDER = ["vern", "forgecore", "ramforge", "fluent", "0rbis-7b", "neosense", "flux", "lidar-hd-viewer"]
+EXCLUDED_IDS = ["flow", "gitmesh", "neofetch-loader", "serpantinum-studio", "webuilder"]
+EXCLUDED_NAMES = ["Flow", "GitMesh", "NeoFetch-Loader", "Serpantinum-Studio", "WeBuilder"]
+READY_ORDER = ["vern", "forgecore", "ramforge", "fluent", "0rbis-7b", "neosense", "flux", "lidar-hd-viewer",
+               "neodesk", "nullsec-phone"]
+ICON_SHA256 = "f20eefd14a7a1a15a8efe05021e4825eaafa74a8b5b7936bcf0693573199431a"
 
 
 def load_catalog():
@@ -132,9 +134,15 @@ class RendererTests(unittest.TestCase):
                     self.assertIn("<title", svg)
                     self.assertIn("<desc", svg)
                     lang = sr.language_info(m.get("language"))
-                    self.assertIn(lang["color"], svg)
+                    if lang["color"] is None:
+                        self.assertIn('fill="none"', svg)
+                    else:
+                        self.assertIn(lang["color"], svg)
                     if tier == "community-highlight":
                         self.assertIn("COMMUNITY HIGHLIGHT", svg)
+                        self.assertIn(f">{index}</text>", svg)
+                    elif tier == "community":
+                        self.assertIn("COMMUNITY PROJECT", svg)
                         self.assertIn(f">{index}</text>", svg)
                     else:
                         self.assertIn("FEATURED PROJECT", svg)
@@ -191,6 +199,91 @@ class RendererTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sr.render_banner("banner-c", "featured-projects", "Featured Projects", "light", False)
 
+    def test_project_navigation_specs_only_include_existing_links(self):
+        self.assertEqual(
+            [(s["slot"], s["kind"], s["label"], s["primary"]) for s in sr.project_link_specs(self.by_id["vern"])],
+            [("repository", "repository", "Repository", True), ("website", "website", "Website", False)],
+        )
+        self.assertEqual(
+            [(s["slot"], s["label"]) for s in sr.project_link_specs(self.by_id["forgecore"])],
+            [("repository", "Repository"), ("docs", "Documentation")],
+        )
+        self.assertEqual(
+            [(s["slot"], s["label"]) for s in sr.project_link_specs(self.by_id["nullsec-phone"])],
+            [("repository", "Repository")],
+        )
+        # No empty placeholders: every slot corresponds to a non-null catalog URL.
+        for p in self.ready:
+            for spec in sr.project_link_specs(p):
+                self.assertTrue(spec["url"].startswith("https://"))
+                if spec["slot"] == "docs":
+                    self.assertEqual(spec["url"], p["links"]["docs"])
+                if spec["slot"] == "website":
+                    self.assertEqual(spec["url"], p["links"]["projectPage"])
+        explore = sr.explore_link_specs(self.catalog)
+        self.assertEqual([s["key"] for s in explore], ["website", "discord", "github", "maintainer"])
+        self.assertEqual([s["kind"] for s in explore], ["website", "discord", "github", "maintainer"])
+        self.assertEqual([s["primary"] for s in explore], [True, False, False, False])
+
+    def test_link_button_components_light_dark_narrow_and_primary(self):
+        for theme, accent in (("light", "#B80072"), ("dark", "#FF66C4")):
+            primary = sr.render_link_button("Repository", "repository", theme, False, primary=True)
+            secondary = sr.render_link_button("Documentation", "docs", theme, False, primary=False)
+            narrow = sr.render_link_button("Website", "website", theme, True, primary=False)
+            w, h = sr.link_button_dimensions("Repository", "repository", False)
+            self.assertIn(f'width="{w}" height="{h}"', primary)
+            self.assertIn(f'fill="{accent}"', primary)
+            self.assertIn("Repository", primary)
+            self.assertNotIn('<rect x="0.5"', primary)  # primary is filled, no secondary outline
+            self.assertIn('fill="none"', secondary)
+            self.assertIn("Documentation", secondary)
+            nw, nh = sr.link_button_dimensions("Website", "website", True)
+            self.assertIn(f'width="{nw}" height="{nh}"', narrow)
+            self.assertIn("Website", narrow)
+            self.assertIn("<title", primary)
+            self.assertIn("<desc", primary)
+            self.assertNotIn("https://", primary)
+        self.assertLess(sr.link_button_dimensions("Website", "website", True)[1],
+                        sr.link_button_dimensions("Website", "website", False)[1])
+
+    def test_resource_cards_and_official_server_icon_embedding(self):
+        icon_uri = gen.load_server_icon_data_uri(self.catalog, ROOT)
+        self.assertTrue(icon_uri.startswith("data:image/png;base64,"))
+        for theme, accent in (("light", "#B80072"), ("dark", "#FF66C4")):
+            for narrow in (False, True):
+                w, h = sr.RESOURCE_CARD_DIMENSIONS["narrow" if narrow else "desktop"]
+                website = sr.render_resource_card("VΞRN website", "website", "The published platform.", theme, narrow)
+                github = sr.render_resource_card("DEV-VERN GitHub", "github", "Organization profile.", theme, narrow)
+                discord = sr.render_resource_card("Discord community", "discord", "Community server.", theme, narrow,
+                                                  server_icon_data_uri=icon_uri)
+                self.assertIn(f'width="{w}" height="{h}"', website)
+                self.assertIn("WEBSITE", website)
+                self.assertIn(f'fill="{accent}"', website)
+                self.assertIn("VΞRN website", website)
+                self.assertIn('fill="none"', github)
+                self.assertIn("GITHUB", github)
+                self.assertIn("<image href=\"data:image/png;base64,", discord)
+                self.assertIn('clip-path="url(#rcd-icon)"', discord)
+                self.assertIn("DISCORD", discord)
+                self.assertIn("Discord community", discord)
+                self.assertNotIn("https://", discord)
+
+    def test_community_identity_uses_official_server_icon(self):
+        icon_uri = gen.load_server_icon_data_uri(self.catalog, ROOT)
+        config = self.catalog["presentation"]["discord"]
+        for theme in ("light", "dark"):
+            for narrow in (False, True):
+                w, h = sr.COMMUNITY_IDENTITY_DIMENSIONS["narrow" if narrow else "desktop"]
+                svg = sr.render_community_identity(theme, narrow, config, icon_uri)
+                self.assertIn(f'width="{w}" height="{h}"', svg)
+                self.assertIn("<image href=\"data:image/png;base64,", svg)
+                self.assertIn('clip-path="url(#ci-icon)"', svg)
+                self.assertIn("VΞRN - NullSec Community", svg)
+                self.assertIn("Discover, share, learn and build.", svg)
+                self.assertIn("COMMUNITY ON DISCORD", svg)
+                self.assertIn("Join →", svg)
+                self.assertNotIn("https://", svg)
+
     def test_readme_structure_links_and_exclusions(self):
         readme = sr.render_readme(self.catalog, self.metadata)
         headings = [line[3:] for line in readme.splitlines() if line.startswith("## ")]
@@ -200,17 +293,35 @@ class RendererTests(unittest.TestCase):
         ])
         self.assertNotIn("<table", readme)
         self.assertNotIn("<h1", readme)
+        self.assertNotIn("No community projects are currently selected.", readme)
         self.assertIn("An independent, open and community-driven technology ecosystem.", readme)
         self.assertIn("OPEN SOURCE", sr.render_hero("light", False, "alt"))
-        self.assertIn("No community projects are currently selected.", readme)
-        self.assertEqual(readme.count("<picture>"), 15)
+        self.assertEqual(readme.count("<picture>"), 40)
+        # Community identity near the top, before About, and official server icon card in Explore.
+        top = readme.split("## About VΞRN", 1)[0]
+        self.assertIn("assets/generated/community-identity-light.svg", top)
+        self.assertIn("VΞRN - NullSec Community", top)
+        explore = readme.split("## Explore VΞRN", 1)[1]
+        for key in ("website", "discord", "github", "maintainer"):
+            self.assertIn(f"assets/nav/explore-{key}-light.svg", explore)
+        self.assertIn("assets/nav/explore-discord-light.svg", explore)
+        self.assertIn("Discord community — VΞRN - NullSec Community", explore)
         for pid in READY_ORDER:
             p = self.by_id[pid]
             self.assertIn(p["editorial"]["description"], readme)
             self.assertIn(p["editorial"]["technicalContext"], readme)
-            self.assertIn(f"[Repository]({p['repository']['url']})", readme)
+            self.assertIn(f'<a href="{p["repository"]["url"]}">', readme)
+            self.assertIn(f"assets/nav/{pid}-repository-light.svg", readme)
             if p["links"]["docs"]:
-                self.assertIn(f"[Documentation]({p['links']['docs']})", readme)
+                self.assertIn(f'<a href="{p["links"]["docs"]}">', readme)
+                self.assertIn(f"assets/nav/{pid}-docs-light.svg", readme)
+            else:
+                self.assertNotIn(f"assets/nav/{pid}-docs-", readme)
+            if p["links"]["projectPage"]:
+                self.assertIn(f'<a href="{p["links"]["projectPage"]}">', readme)
+                self.assertIn(f"assets/nav/{pid}-website-light.svg", readme)
+            else:
+                self.assertNotIn(f"assets/nav/{pid}-website-", readme)
         for pid in EXCLUDED_IDS:
             self.assertNotIn(self.by_id[pid]["repository"]["name"], readme, pid)
             self.assertNotIn(f"assets/cards/{pid}", readme, pid)
@@ -237,32 +348,48 @@ class BuildAndPipelineTests(unittest.TestCase):
         for theme in ("light", "dark"):
             for suffix in ("", "-narrow"):
                 expected.add(f"profile/assets/branding/hero-{theme}{suffix}.svg")
+                expected.add(f"profile/assets/generated/community-identity-{theme}{suffix}.svg")
         for section in gen.BANNER_NOTES:
             for theme in ("light", "dark"):
                 for suffix in ("", "-narrow"):
                     expected.add(f"profile/assets/generated/sections/{section}-{theme}{suffix}.svg")
-        for pid in READY_ORDER:
+        ready_projects = [p for p in self.catalog["projects"] if p["publication"]["status"] == "ready"]
+        for p in ready_projects:
             for theme in ("light", "dark"):
                 for suffix in ("", "-narrow"):
-                    expected.add(f"profile/assets/cards/{pid}-{theme}{suffix}.svg")
+                    expected.add(f"profile/assets/cards/{p['id']}-{theme}{suffix}.svg")
+                    for spec in sr.project_link_specs(p):
+                        expected.add(f"profile/assets/nav/{p['id']}-{spec['slot']}-{theme}{suffix}.svg")
+            self.assertIn(p["id"], READY_ORDER)
+        for spec in sr.explore_link_specs(self.catalog):
+            for theme in ("light", "dark"):
+                for suffix in ("", "-narrow"):
+                    expected.add(f"profile/assets/nav/explore-{spec['key']}-{theme}{suffix}.svg")
         self.assertEqual(set(self.outputs), expected)
-        self.assertEqual(len(self.outputs), 60)
+        self.assertEqual(len(self.outputs), 160)
+        self.assertEqual(sum(1 for k in self.outputs if k.startswith("profile/assets/nav/")), 88)
+        self.assertEqual(sum(1 for k in self.outputs if k.startswith("profile/assets/cards/")), 40)
 
     def test_outputs_never_contain_excluded_projects(self):
-        needles = EXCLUDED_IDS + EXCLUDED_NAMES
+        import re
         for path, data in self.outputs.items():
-            if path.endswith(".json") and path.endswith("metadata.json"):
+            if path.endswith("metadata.json"):
                 obj = json.loads(data.decode("utf-8"))
                 self.assertEqual(obj["version"], 2)
-                self.assertEqual(set(obj["repos"]), {f"NeonMC23/{self._name(pid)}" for pid in READY_ORDER})
-                self.assertNotIn("discord-widget", path)
+                self.assertEqual(set(obj["repos"]), {self._key(pid) for pid in READY_ORDER})
+                self.assertIn("W1CHMANOW/NullSec-Phone", obj["repos"])
+                self.assertIn("NeonMC23/NeoDesk", obj["repos"])
+                continue
             text = data.decode("utf-8", "ignore")
-            for needle in needles:
-                # Excluded ids only matter as paths/words; SVG content is checked too.
-                self.assertNotIn(f"/{needle}", text.lower(), f"{path} leaks {needle}")
-            if path.endswith(".svg"):
-                for name in EXCLUDED_NAMES:
-                    self.assertNotIn(name, text, f"{path} leaks {name}")
+            for needle in EXCLUDED_IDS + EXCLUDED_NAMES:
+                self.assertIsNone(
+                    re.search(rf"(?<![A-Za-z0-9-]){re.escape(needle)}(?![A-Za-z0-9-])", path + "\n" + text, re.IGNORECASE),
+                    f"{path} leaks {needle}",
+                )
+
+    def _key(self, pid):
+        p = next(p for p in self.catalog["projects"] if p["id"] == pid)
+        return f"{p['repository']['owner']}/{p['repository']['name']}"
 
     def _name(self, pid):
         return next(p["repository"]["name"] for p in self.catalog["projects"] if p["id"] == pid)
@@ -292,6 +419,7 @@ class BuildAndPipelineTests(unittest.TestCase):
     def _temp_root(self):
         tmp = Path(tempfile.mkdtemp(prefix="vern-showcase-test-"))
         shutil.copytree(ROOT / "catalog", tmp / "catalog")
+        shutil.copytree(ROOT / "assets", tmp / "assets")
         (tmp / "profile/assets/generated").mkdir(parents=True)
         shutil.copy2(ROOT / "profile/assets/generated/metadata.json", tmp / "profile/assets/generated/metadata.json")
         return tmp
@@ -310,12 +438,17 @@ class BuildAndPipelineTests(unittest.TestCase):
             stale_section.write_text("old", encoding="utf-8")
             stale_overview = tmp / "profile/assets/generated/overview-light.svg"
             stale_overview.write_text("old", encoding="utf-8")
+            (tmp / "profile/assets/nav").mkdir(parents=True)
+            stale_nav = tmp / "profile/assets/nav/old-repository-light.svg"
+            stale_nav.write_text("old", encoding="utf-8")
+            stale_identity = tmp / "profile/assets/generated/community-identity-old.svg"
+            stale_identity.write_text("old", encoding="utf-8")
 
             rc = gen.generate(root=tmp, offline=True, strict=True, quiet=True)
             self.assertEqual(rc, gen.EXIT_OK)
             for rel, data in self.outputs.items():
                 self.assertEqual((tmp / rel).read_bytes(), data, rel)
-            for stale in (stale_cards, stale_banner, stale_section, stale_overview):
+            for stale in (stale_cards, stale_banner, stale_section, stale_overview, stale_nav, stale_identity):
                 self.assertFalse(stale.exists(), stale)
             self.assertFalse((tmp / "profile/assets/cards/flow-dark.svg").exists())
         finally:
@@ -456,19 +589,26 @@ class BuildAndPipelineTests(unittest.TestCase):
     def test_online_generation_preserves_frozen_discord_widget_by_default(self):
         tmp = self._temp_root()
         try:
-            languages = {f"NeonMC23/{self._name(pid)}": self.metadata["repos"][f"NeonMC23/{self._name(pid)}"]["language"]
-                         for pid in READY_ORDER}
+            keys = {self._key(pid): next(p for p in self.catalog["projects"] if p["id"] == pid)
+                    for pid in READY_ORDER}
             seen = []
 
             def transport(url, headers, timeout):
                 seen.append(url)
-                if not url.startswith("https://api.github.com/repos/NeonMC23/"):
+                prefix = "https://api.github.com/repos/"
+                if not url.startswith(prefix):
                     raise AssertionError(f"unexpected network request: {url}")
-                key = url.rsplit("/repos/", 1)[1]
+                key = url[len(prefix):]
+                if key.endswith("/languages"):
+                    return 200, {}, b"{}"
+                p = keys[key]
+                repo = p["repository"]
+                owner_type = "User"
+                language = self.metadata["repos"][key]["language"]
                 return 200, {}, json.dumps({
-                    "full_name": key, "html_url": f"https://github.com/{key}",
-                    "stargazers_count": 0, "forks_count": 0, "language": languages[key],
-                    "license": None, "owner": {"login": "NeonMC23", "type": "User"},
+                    "full_name": key, "html_url": repo["url"],
+                    "stargazers_count": 0, "forks_count": 0, "language": language,
+                    "license": None, "owner": {"login": repo["owner"], "type": owner_type},
                     "fork": False, "default_branch": "main", "pushed_at": "2026-12-24T00:00:00Z",
                     "archived": False,
                 }).encode()
@@ -476,12 +616,37 @@ class BuildAndPipelineTests(unittest.TestCase):
             client = gen.GitHubClient(transport=transport)
             rc = gen.generate(root=tmp, offline=False, strict=True, client=client, quiet=True)
             self.assertEqual(rc, gen.EXIT_OK)
-            self.assertEqual(len(seen), 8)
             self.assertTrue(all("discord.com" not in url for url in seen))
+            self.assertIn("https://api.github.com/repos/W1CHMANOW/NullSec-Phone", seen)
+            self.assertIn("https://api.github.com/repos/W1CHMANOW/NullSec-Phone/languages", seen)
             for rel, expected_hash in DISCORD_HASHES.items():
                 self.assertEqual(hashlib.sha256((tmp / rel).read_bytes()).hexdigest(), expected_hash)
             snap = json.loads((tmp / "profile/assets/generated/metadata.json").read_text(encoding="utf-8"))
             self.assertEqual(snap["discord"], {"status": "ok", "members": 118, "online": 26})
+            self.assertEqual(len(snap["repos"]), 10)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_server_icon_hash_and_independent_embeddings(self):
+        icon = ROOT / self.catalog["presentation"]["serverIdentity"]["asset"]
+        self.assertEqual(hashlib.sha256(icon.read_bytes()).hexdigest(), ICON_SHA256)
+        self.assertEqual(self.catalog["presentation"]["serverIdentity"]["sha256"], ICON_SHA256)
+        uri = gen.load_server_icon_data_uri(self.catalog, ROOT)
+        for rel in ("profile/assets/generated/community-identity-light.svg",
+                    "profile/assets/generated/community-identity-dark.svg",
+                    "profile/assets/generated/community-identity-light-narrow.svg",
+                    "profile/assets/generated/community-identity-dark-narrow.svg",
+                    "profile/assets/nav/explore-discord-light.svg",
+                    "profile/assets/nav/explore-discord-dark-narrow.svg"):
+            self.assertIn(uri, self.outputs[rel].decode("utf-8"))
+        # The frozen widget is a separate renderer and does not contain the server image embed.
+        for rel in DISCORD_HASHES:
+            self.assertNotIn("data:image/png", self.outputs[rel].decode("utf-8"))
+        tmp = self._temp_root()
+        try:
+            (tmp / "assets/discord-server-icon.png").write_bytes(b"tampered")
+            with self.assertRaises(gen.ShowcaseError):
+                gen.build_outputs(self.catalog, self.metadata, tmp)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

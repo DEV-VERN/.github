@@ -122,7 +122,7 @@ def _validate_links_list(links: Any, where: str, errors: list[str]) -> None:
 
 
 def _validate_presentation(pres: Any, errors: list[str]) -> None:
-    required = ("hero", "positioning", "about", "sectionBannerStyle", "tiers", "build", "explore", "discord", "footer")
+    required = ("hero", "positioning", "about", "sectionBannerStyle", "serverIdentity", "tiers", "build", "explore", "discord", "footer")
     if not check_keys(pres, required, (), "presentation", errors):
         return
     assert isinstance(pres, Mapping)
@@ -146,6 +146,20 @@ def _validate_presentation(pres: Any, errors: list[str]) -> None:
     style = pres.get("sectionBannerStyle")
     if style not in ("banner-a", "banner-b"):
         errors.append("presentation.sectionBannerStyle: must be 'banner-a' or 'banner-b' (a single approved style; no rejected style)")
+
+    server_icon = pres.get("serverIdentity")
+    if check_keys(server_icon, ("source", "asset", "sha256", "alt"), (), "presentation.serverIdentity", errors):
+        assert isinstance(server_icon, Mapping)
+        icon_source = server_icon.get("source")
+        if check_string(icon_source, "presentation.serverIdentity.source", errors, max_len=300,
+                        pattern=re.compile(r"^https://cdn\.discordapp\.com/icons/[0-9]+/[a-f0-9]+\.png\?size=(?:128|256|512|1024)$")):
+            if not icon_source.startswith("https://cdn.discordapp.com/icons/"):
+                errors.append("presentation.serverIdentity.source: must be the official Discord CDN server icon URL")
+        check_string(server_icon.get("asset"), "presentation.serverIdentity.asset", errors, max_len=120,
+                     pattern=re.compile(r"^assets/[A-Za-z0-9_.-]+$"))
+        check_string(server_icon.get("sha256"), "presentation.serverIdentity.sha256", errors,
+                     pattern=re.compile(r"^[a-f0-9]{64}$"))
+        check_string(server_icon.get("alt"), "presentation.serverIdentity.alt", errors, max_len=200)
 
     tiers = pres.get("tiers")
     if check_keys(tiers, ("featured", "communityHighlights", "communityProjects"), (), "presentation.tiers", errors):

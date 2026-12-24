@@ -28,6 +28,8 @@ Exit codes: 0 success, 1 invalid catalog / drift (--check) / strict unavailable,
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
 import json
 import math
 import os
@@ -51,10 +53,15 @@ from showcase_render import (  # noqa: E402
     esc,
     estimate_text_width,
     num,
+    explore_link_specs,
+    project_link_specs,
     render_banner,
     render_card,
+    render_community_identity,
     render_hero,
+    render_link_button,
     render_readme as render_profile_readme,
+    render_resource_card,
     text_el,
 )
 
@@ -70,6 +77,7 @@ CARDS_DIR = "profile/assets/cards"
 GENERATED_DIR = "profile/assets/generated"
 BRANDING_DIR = "profile/assets/branding"
 SECTIONS_DIR = f"{GENERATED_DIR}/sections"
+NAV_DIR = "profile/assets/nav"
 SNAPSHOT_VERSION = 2
 
 # Discord community data: only the public invite endpoint is used, for aggregate
@@ -687,6 +695,21 @@ def _section_titles(catalog: Mapping[str, Any]) -> list[tuple[str, str]]:
     ]
 
 
+def load_server_icon_data_uri(catalog: Mapping[str, Any], root: Path) -> str:
+    """Load the official committed Discord server icon and verify its SHA-256."""
+    info = catalog["presentation"]["serverIdentity"]
+    icon_path = Path(root) / info["asset"]
+    if not icon_path.is_file():
+        raise ShowcaseError(f"server icon asset not found: {icon_path}")
+    raw = icon_path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != info["sha256"]:
+        raise ShowcaseError(
+            f"server icon SHA-256 mismatch for {info['asset']}: expected {info['sha256']}, got {digest}"
+        )
+    return "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
+
+
 def build_outputs(
     catalog: Mapping[str, Any],
     snapshot: Mapping[str, Any],
@@ -696,6 +719,7 @@ def build_outputs(
     projects = ready_projects(catalog)
     repos = snapshot.get("repos", {})
     discord_state = normalize_discord_state(snapshot.get("discord"))
+    server_icon_uri = load_server_icon_data_uri(catalog, root)
     outputs: dict[str, str] = {}
 
     outputs[README_PATH] = render_profile_readme(catalog, {
@@ -714,6 +738,11 @@ def build_outputs(
         outputs[f"{GENERATED_DIR}/discord-widget-{theme_name}.svg"] = render_discord_widget(
             discord_state, discord_config, theme_name
         )
+        for layout, narrow in (("desktop", False), ("narrow", True)):
+            suffix = "-narrow" if narrow else ""
+            outputs[f"{GENERATED_DIR}/community-identity-{theme_name}{suffix}.svg"] = render_community_identity(
+                theme_name, narrow, discord_config, server_icon_uri
+            )
 
     hero_alt = catalog["presentation"]["hero"]["alt"]
     for theme_name in ("light", "dark"):
@@ -746,6 +775,22 @@ def build_outputs(
                 suffix = "-narrow" if narrow else ""
                 outputs[f"{CARDS_DIR}/{project['id']}-{theme_name}{suffix}.svg"] = render_card(
                     project, meta, tier, index, theme_name, layout
+                )
+        for spec in project_link_specs(project):
+            for theme_name in ("light", "dark"):
+                for layout, narrow in (("desktop", False), ("narrow", True)):
+                    suffix = "-narrow" if narrow else ""
+                    outputs[f"{NAV_DIR}/{project['id']}-{spec['slot']}-{theme_name}{suffix}.svg"] = render_link_button(
+                        spec["label"], spec["kind"], theme_name, narrow, primary=spec["primary"]
+                    )
+
+    for spec in explore_link_specs(catalog):
+        for theme_name in ("light", "dark"):
+            for layout, narrow in (("desktop", False), ("narrow", True)):
+                suffix = "-narrow" if narrow else ""
+                outputs[f"{NAV_DIR}/explore-{spec['key']}-{theme_name}{suffix}.svg"] = render_resource_card(
+                    spec["label"], spec["kind"], spec["description"], theme_name, narrow,
+                    server_icon_data_uri=server_icon_uri if spec["kind"] == "discord" else None,
                 )
 
     return {path: text.encode("utf-8") for path, text in outputs.items()}
@@ -785,10 +830,14 @@ def apply_outputs(outputs: Mapping[str, bytes], root: Path, check: bool) -> dict
     if branding_dir.is_dir():
         stale_candidates.extend(p for p in branding_dir.iterdir()
                                 if p.is_file() and re.match(r"^(?:banner|hero)-(?:light|dark)(?:-narrow)?\.svg$", p.name))
+    nav_dir = root / NAV_DIR
+    if nav_dir.is_dir():
+        stale_candidates.extend(p for p in nav_dir.iterdir()
+                                if p.is_file() and p.suffix == ".svg")
     generated_dir = root / GENERATED_DIR
     if generated_dir.is_dir():
         stale_candidates.extend(p for p in generated_dir.iterdir()
-                                if p.is_file() and re.match(r"^(?:overview|discord-widget)-(?:light|dark)\.svg$", p.name))
+                                if p.is_file() and re.match(r"^(?:overview|discord-widget|community-identity)-.*\.svg$", p.name))
 
     for existing in sorted(set(stale_candidates)):
         relative = existing.relative_to(root).as_posix()

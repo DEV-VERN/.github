@@ -17,6 +17,17 @@
   <strong>An independent, open and community-driven technology ecosystem.</strong>
 </p>
 
+<p align="center">
+  <a href="https://discord.gg/VAK8RP43a9">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/generated/community-identity-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/generated/community-identity-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/generated/community-identity-dark.svg">
+      <img src="assets/generated/community-identity-light.svg" alt="VΞRN - NullSec Community on Discord — Discover, share, learn and build. Join the community at discord.gg/VAK8RP43a9." width="100%">
+    </picture>
+  </a>
+</p>
+
 ## About VΞRN
 
 VΞRN brings together knowledge platforms, local AI tooling, native desktop applications and developer utilities. Its projects explore open source, digital sovereignty, privacy and independent alternatives, and document their choices rather than advertise them.
@@ -43,7 +54,24 @@ VΞRN is a static, self-hosted technology knowledge site built to document syste
 
 Vanilla HTML, CSS and JavaScript with Python build and validation scripts; no backend, database, accounts or telemetry. The Tracks engine supports 17 widget types and five exercise types; 2,744 library entries are organised across P1–P15 topic areas. Five public Tracks are complete; Tools remains planned. Google Fonts is the only external runtime service, with system fallbacks defined.
 
-[Repository](https://github.com/NeonMC23/VERN)
+<p align="center">
+  <a href="https://github.com/NeonMC23/VERN">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/vern-repository-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/vern-repository-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/vern-repository-dark.svg">
+      <img src="assets/nav/vern-repository-light.svg" alt="Repository: NeonMC23/VERN" width="100%">
+    </picture>
+  </a>&nbsp;&nbsp;
+  <a href="https://neonmc23.github.io/VERN/">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/vern-website-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/vern-website-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/vern-website-dark.svg">
+      <img src="assets/nav/vern-website-light.svg" alt="Website: VΞRN" width="100%">
+    </picture>
+  </a>
+</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/cards/forgecore-dark-narrow.svg">
@@ -56,7 +84,24 @@ forgeCORE is the independent Rust foundation beneath the RAMforge ecosystem. It 
 
 Rust workspace (forge-sys, forge-core and forge-staging) built over a pinned llama.cpp/ggml revision, with integration tests and frozen scalar reference oracles. It covers backend and device discovery, GGUF model loading, contexts, batches, tokenizers, samplers, GPU-offload options, KV/state snapshots and staged or streaming execution paths, with CPU and CUDA/MoE work validated on targeted hardware. Active engineering project with explicit scope boundaries and no tagged release yet; MIT licensed.
 
-[Repository](https://github.com/NeonMC23/forgeCORE) · [Documentation](https://github.com/NeonMC23/forgeCORE/tree/main/docs)
+<p align="center">
+  <a href="https://github.com/NeonMC23/forgeCORE">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/forgecore-repository-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/forgecore-repository-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/forgecore-repository-dark.svg">
+      <img src="assets/nav/forgecore-repository-light.svg" alt="Repository: NeonMC23/forgeCORE" width="100%">
+    </picture>
+  </a>&nbsp;&nbsp;
+  <a href="https://github.com/NeonMC23/forgeCORE/tree/main/docs">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/forgecore-docs-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/forgecore-docs-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/forgecore-docs-dark.svg">
+      <img src="assets/nav/forgecore-docs-light.svg" alt="Documentation: forgeCORE" width="100%">
+    </picture>
+  </a>
+</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/cards/ramforge-dark-narrow.svg">
@@ -69,7 +114,24 @@ RAMforge is the local inference runtime at the centre of the RAMforge ecosystem.
 
 Rust workspace with ramforge-core, ramforge-runtime and ramforge-cli, consuming forgeCORE through a pinned Git revision. It includes GGUF inspection, file-backed tensor access, bounded LRU caching, a managed memory ledger, staged and out-of-core residency, speculative decoding, profiling, a local JSON-lines service and an optional cgroup v2 hard-memory supervisor. GPU/CUDA and MoE residency work is validated on specific hardware; releases so far are alpha pre-releases and the runtime remains under active development. Apache-2.0.
 
-[Repository](https://github.com/NeonMC23/RAMforge) · [Documentation](https://github.com/NeonMC23/RAMforge/tree/main/docs)
+<p align="center">
+  <a href="https://github.com/NeonMC23/RAMforge">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/ramforge-repository-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/ramforge-repository-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/ramforge-repository-dark.svg">
+      <img src="assets/nav/ramforge-repository-light.svg" alt="Repository: NeonMC23/RAMforge" width="100%">
+    </picture>
+  </a>&nbsp;&nbsp;
+  <a href="https://github.com/NeonMC23/RAMforge/tree/main/docs">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/ramforge-docs-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/ramforge-docs-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/ramforge-docs-dark.svg">
+      <img src="assets/nav/ramforge-docs-light.svg" alt="Documentation: RAMforge" width="100%">
+    </picture>
+  </a>
+</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/cards/fluent-dark-narrow.svg">
@@ -82,7 +144,24 @@ Fluent is a local-first desktop application for translation and local AI chat. I
 
 Rust desktop application using egui/eframe with in-app model management and separate model downloads. Translation supports NLLB-200 1.3B/3.3B, MADLAD-400 3B and SMaLL-100 (up to 202 language variants depending on the model); local chat uses Qwen2.5 0.5B/1.5B Instruct GGUF models. Desktop version v0.2.0 is current; Linux x86-64 is physically validated while Windows/macOS packages are CI-built and not physically runtime-tested. Chat history is session-only. Source is MIT; model licences vary (NLLB-200 is non-commercial).
 
-[Repository](https://github.com/NeonMC23/Fluent) · [Documentation](https://github.com/NeonMC23/Fluent/tree/main/docs)
+<p align="center">
+  <a href="https://github.com/NeonMC23/Fluent">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/fluent-repository-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/fluent-repository-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/fluent-repository-dark.svg">
+      <img src="assets/nav/fluent-repository-light.svg" alt="Repository: NeonMC23/Fluent" width="100%">
+    </picture>
+  </a>&nbsp;&nbsp;
+  <a href="https://github.com/NeonMC23/Fluent/tree/main/docs">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/fluent-docs-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/fluent-docs-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/fluent-docs-dark.svg">
+      <img src="assets/nav/fluent-docs-light.svg" alt="Documentation: Fluent" width="100%">
+    </picture>
+  </a>
+</p>
 
 ## Community Highlights
 
@@ -104,7 +183,24 @@ Rust desktop application using egui/eframe with in-app model management and sepa
 
 Plain HTML, CSS and JavaScript front end with a Python FastAPI backend skeleton, SQLite storage and a model-manager abstraction; optional AI dependencies include llama-cpp-python, FAISS, sentence-transformers and Transformers. The repository is an early UI/backend prototype with multiple placeholder or future endpoints, no tagged releases and no license file reported.
 
-[Repository](https://github.com/NeonMC23/0rbis-7B)
+<p align="center">
+  <a href="https://github.com/NeonMC23/0rbis-7B">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/0rbis-7b-repository-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/0rbis-7b-repository-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/0rbis-7b-repository-dark.svg">
+      <img src="assets/nav/0rbis-7b-repository-light.svg" alt="Repository: NeonMC23/0rbis-7B" width="100%">
+    </picture>
+  </a>&nbsp;&nbsp;
+  <a href="https://neonmc23.github.io/0rbis-7B/">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/0rbis-7b-website-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/0rbis-7b-website-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/0rbis-7b-website-dark.svg">
+      <img src="assets/nav/0rbis-7b-website-light.svg" alt="Website: 0rbis-7B" width="100%">
+    </picture>
+  </a>
+</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/cards/neosense-dark-narrow.svg">
@@ -117,7 +213,24 @@ NeoSense brings safe, observable fan control to Linux laptops using NBFC as the 
 
 Rust application with a root neosensed supervisor, Ratatui terminal UI, scriptable CLI with stable JSON output and a shell installer. Supports auto, silent, balanced, maximum and manual modes, temperature-driven profiles, leased fan targets, diagnostics, and systemd notify/watchdog integration. Requires Linux with systemd/hwmon and NBFC 0.5.4+; v2.4.0 and a CachyOS support build are released, with hardware validation concentrated on the documented x86-64 test machine. MIT licensed.
 
-[Repository](https://github.com/NeonMC23/NeoSense) · [Documentation](https://github.com/NeonMC23/NeoSense/tree/main/docs)
+<p align="center">
+  <a href="https://github.com/NeonMC23/NeoSense">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/neosense-repository-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/neosense-repository-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/neosense-repository-dark.svg">
+      <img src="assets/nav/neosense-repository-light.svg" alt="Repository: NeonMC23/NeoSense" width="100%">
+    </picture>
+  </a>&nbsp;&nbsp;
+  <a href="https://github.com/NeonMC23/NeoSense/tree/main/docs">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/neosense-docs-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/neosense-docs-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/neosense-docs-dark.svg">
+      <img src="assets/nav/neosense-docs-light.svg" alt="Documentation: NeoSense" width="100%">
+    </picture>
+  </a>
+</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/cards/flux-dark-narrow.svg">
@@ -130,7 +243,24 @@ Flux is a native desktop and terminal music player written in Rust. It keeps a s
 
 Rust workspace split across library, audio, provider, platform, app, GUI and TUI crates, using Iced and Crossterm. Features include copy-only import with metadata review, stable artist/album/track identity, playlists, ratings, artwork and lyrics management, queue persistence, crossfade, visualizers and configurable themes and motion. A v0.0.1 pre-release exists, but public release is currently suspended pending manual native UX validation and signing. MIT licensed.
 
-[Repository](https://github.com/NeonMC23/Flux) · [Documentation](https://github.com/NeonMC23/Flux/tree/main/docs)
+<p align="center">
+  <a href="https://github.com/NeonMC23/Flux">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/flux-repository-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/flux-repository-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/flux-repository-dark.svg">
+      <img src="assets/nav/flux-repository-light.svg" alt="Repository: NeonMC23/Flux" width="100%">
+    </picture>
+  </a>&nbsp;&nbsp;
+  <a href="https://github.com/NeonMC23/Flux/tree/main/docs">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/flux-docs-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/flux-docs-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/flux-docs-dark.svg">
+      <img src="assets/nav/flux-docs-light.svg" alt="Documentation: Flux" width="100%">
+    </picture>
+  </a>
+</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/cards/lidar-hd-viewer-dark-narrow.svg">
@@ -143,7 +273,16 @@ LiDAR View is a desktop viewer for .las and .laz LiDAR point clouds, built for i
 
 Python 3.10+ application using PyQt6, pyqtgraph/PyOpenGL, NumPy, laspy/lazrs and pyproj. Features include asynchronous multi-tile loading with append or replace workflows, per-tile and global point budgets, level-of-detail rendering, classification filters, coordinate scale and offset decoding, caching, and satellite-imagery projection (internet access is required for imagery). Supports Windows, macOS and Linux with OpenGL; v0.1.0 released, with the automated setup script focused on Windows. MIT licensed.
 
-[Repository](https://github.com/NeonMC23/LiDAR-HD-Viewer)
+<p align="center">
+  <a href="https://github.com/NeonMC23/LiDAR-HD-Viewer">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/lidar-hd-viewer-repository-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/lidar-hd-viewer-repository-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/lidar-hd-viewer-repository-dark.svg">
+      <img src="assets/nav/lidar-hd-viewer-repository-light.svg" alt="Repository: NeonMC23/LiDAR-HD-Viewer" width="100%">
+    </picture>
+  </a>
+</p>
 
 ## Community Projects
 
@@ -154,7 +293,57 @@ Python 3.10+ application using PyQt6, pyqtgraph/PyOpenGL, NumPy, laspy/lazrs and
   <img src="assets/generated/sections/community-projects-light.svg" alt="Community Projects section banner" width="100%">
 </picture>
 
-No community projects are currently selected.
+<picture>
+  <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/cards/neodesk-dark-narrow.svg">
+  <source media="(max-width: 640px)" srcset="assets/cards/neodesk-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/cards/neodesk-dark.svg">
+  <img src="assets/cards/neodesk-light.svg" alt="NeoDesk — Community card. By NeonMC23. 0 stars, 1 fork, primary language JavaScript. Editorial index 01." width="100%">
+</picture>
+
+NeoDesk turns a browser's new-tab page into a customizable local productivity dashboard with a live clock, weather, smart search, quick links, widgets and a built-in terminal. Preferences are stored in the browser via localStorage.
+
+Vanilla HTML, CSS and JavaScript with no framework, package manager or build step; MIT licensed. The single-page dashboard includes index.html, main.js, style.css and assets, with a live clock, OpenWeatherMap weather, multi-engine search, quick links, quotes/date/favorites widgets, dark/light/system themes, custom backgrounds, responsive layout and localStorage persistence. Keyboard shortcuts: / search, Tab engine, Alt+T terminal, Esc close. Weather and search require internet; a hosted GitHub Pages version is linked below.
+
+<p align="center">
+  <a href="https://github.com/NeonMC23/NeoDesk">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/neodesk-repository-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/neodesk-repository-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/neodesk-repository-dark.svg">
+      <img src="assets/nav/neodesk-repository-light.svg" alt="Repository: NeonMC23/NeoDesk" width="100%">
+    </picture>
+  </a>&nbsp;&nbsp;
+  <a href="https://neonmc23.github.io/NeoDesk/">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/neodesk-website-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/neodesk-website-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/neodesk-website-dark.svg">
+      <img src="assets/nav/neodesk-website-light.svg" alt="Website: NeoDesk" width="100%">
+    </picture>
+  </a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/cards/nullsec-phone-dark-narrow.svg">
+  <source media="(max-width: 640px)" srcset="assets/cards/nullsec-phone-light-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/cards/nullsec-phone-dark.svg">
+  <img src="assets/cards/nullsec-phone-light.svg" alt="NullSec Phone — Community card. By W1CHMANOW and NeonMC23. 0 stars, 1 fork, primary language not reported. Editorial index 02." width="100%">
+</picture>
+
+NullSec Phone is a practical guide and toolkit for reclaiming a Xiaomi Redmi Note 5A (ugglite) as a customizable, privacy-focused Android device. It documents bootloader unlocking, OrangeFox Recovery, flashing a compatible custom ROM and configuring offline, open-source tools.
+
+Repository contains a step-by-step README, a companion plain-text guide and a bundled OrangeFox-ugglite archive. It covers bootloader unlocking, ADB/Fastboot flashing, OrangeFox recovery, optional Magisk root, privacy settings, F-Droid/Signal/Aegis/NewPipe suggestions and offline maps for Windows or Linux hosts; unlocking erases user data and flashing carries risk. No application source code, detected programming language or tagged releases are present. The README displays an MIT license badge but no license file was present at audit.
+
+<p align="center">
+  <a href="https://github.com/W1CHMANOW/NullSec-Phone">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/nullsec-phone-repository-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/nullsec-phone-repository-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/nullsec-phone-repository-dark.svg">
+      <img src="assets/nav/nullsec-phone-repository-light.svg" alt="Repository: W1CHMANOW/NullSec-Phone" width="100%">
+    </picture>
+  </a>
+</p>
 
 ## Build with VΞRN
 
@@ -187,10 +376,40 @@ If you are working on an independent tool, a learning resource or an experiment 
   <img src="assets/generated/sections/explore-vern-light.svg" alt="Explore VΞRN section banner" width="100%">
 </picture>
 
-- [VΞRN website](https://neonmc23.github.io/VERN/) — The published VΞRN technology knowledge platform.
-- [VΞRN - NullSec Community — Discord](https://discord.gg/VAK8RP43a9) — Discord community server for questions, knowledge sharing and projects in progress.
-- [DEV-VERN on GitHub](https://github.com/DEV-VERN) — The organization profile, its repositories and public activity.
-- [NeonMC23 — maintainer](https://github.com/NeonMC23) — Personal GitHub account of the DEV-VERN maintainer and author of the independent projects.
+<p align="center">
+  <a href="https://neonmc23.github.io/VERN/">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/explore-website-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/explore-website-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/explore-website-dark.svg">
+      <img src="assets/nav/explore-website-light.svg" alt="VΞRN website — The published VΞRN technology knowledge platform." width="100%">
+    </picture>
+  </a>&nbsp;&nbsp;
+  <a href="https://discord.gg/VAK8RP43a9">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/explore-discord-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/explore-discord-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/explore-discord-dark.svg">
+      <img src="assets/nav/explore-discord-light.svg" alt="Discord community — VΞRN - NullSec Community. Discord community server for questions, knowledge sharing and projects in progress." width="100%">
+    </picture>
+  </a>&nbsp;&nbsp;
+  <a href="https://github.com/DEV-VERN">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/explore-github-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/explore-github-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/explore-github-dark.svg">
+      <img src="assets/nav/explore-github-light.svg" alt="DEV-VERN GitHub — The organization profile, its repositories and public activity." width="100%">
+    </picture>
+  </a>&nbsp;&nbsp;
+  <a href="https://github.com/NeonMC23">
+    <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/explore-maintainer-dark-narrow.svg">
+      <source media="(max-width: 640px)" srcset="assets/nav/explore-maintainer-light-narrow.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/nav/explore-maintainer-dark.svg">
+      <img src="assets/nav/explore-maintainer-light.svg" alt="NeonMC23 — Personal GitHub account of NeonMC23 — maintainer of DEV-VERN and author of the independent projects." width="100%">
+    </picture>
+  </a>
+</p>
 
 <p align="center">
   <sub>VΞRN · DEV-VERN — generated from the showcase catalog, public GitHub metadata, Discord invite counts and GitHub Linguist colours.</sub>

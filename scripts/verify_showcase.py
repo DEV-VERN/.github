@@ -5,8 +5,9 @@ Checks, in order:
   1. Reproducibility: `generate_showcase.py --offline --check` passes.
   2. Catalog v2 contract (ready/excluded publication gates, attribution).
   3. SVG safety: every SVG parses, is self-contained and contains no active content.
-  4. Responsive assets: Hero A, Family B cards and Style B banners exist in
-     desktop/narrow and light/dark variants with the approved dimensions.
+  4. Responsive assets: Hero A, Family B cards, Style B banners, community
+     identity, project navigation buttons and Explore resource cards exist in
+     desktop/narrow and light/dark variants with approved dimensions.
   5. README compatibility: GitHub-safe tags, native Markdown heading order,
      responsive <picture> sources, relative existing assets, no tables, all
      generated assets referenced, declared links only.
@@ -34,7 +35,15 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 from catalog_v2 import validate_catalog_v2  # noqa: E402
-from showcase_render import TIER_DIMENSIONS, HERO_DIMENSIONS  # noqa: E402
+from showcase_render import (  # noqa: E402
+    COMMUNITY_IDENTITY_DIMENSIONS,
+    HERO_DIMENSIONS,
+    RESOURCE_CARD_DIMENSIONS,
+    TIER_DIMENSIONS,
+    explore_link_specs,
+    link_button_dimensions,
+    project_link_specs,
+)
 
 REPO_ROOT = HERE.parent
 SVG_NS = "{http://www.w3.org/2000/svg}"
@@ -127,16 +136,38 @@ def check_catalog(root: Path, report: Report) -> dict:
         "final editorial tiers and exclusions",
         [p["id"] for p in by_tier["featured"]] == ["vern", "forgecore", "ramforge", "fluent"]
         and [p["id"] for p in by_tier["community-highlight"]] == ["0rbis-7b", "neosense", "flux", "lidar-hd-viewer"]
-        and by_tier["community"] == []
-        and sorted(p["id"] for p in excluded) == ["flow", "gitmesh", "neodesk", "neofetch-loader", "serpantinum-studio", "webuilder"]
+        and [p["id"] for p in by_tier["community"]] == ["neodesk", "nullsec-phone"]
+        and sorted(p["id"] for p in excluded) == ["flow", "gitmesh", "neofetch-loader", "serpantinum-studio", "webuilder"]
         and all(p["publication"]["status"] == "ready" for p in ready)
         and all(p["attribution"]["status"] == "verified" for p in ready),
         f"{len(ready)} ready, {len(excluded)} excluded",
     )
+    by_id = {p["id"]: p for p in catalog["projects"]}
+    ownership_ok = True
+    for p in catalog["projects"]:
+        repo = p["repository"]
+        if repo["owner"] == "NeonMC23":
+            ownership_ok &= repo["ownership"] == "personal"
+        elif p["id"] == "nullsec-phone":
+            ownership_ok &= repo["owner"] == "W1CHMANOW" and repo["ownership"] == "external-user"
+        else:
+            ownership_ok = False
+        ownership_ok &= repo.get("upstream") is None
     report.check(
-        "repository ownership remains personal for every catalogued repository",
-        all(p["repository"]["ownership"] == "personal" and p["repository"]["owner"] == "NeonMC23" for p in catalog["projects"]),
-        "all 14 repositories remain NeonMC23 personal",
+        "repository ownership is preserved (NeonMC23 personal; NullSec Phone external-user)",
+        ownership_ok,
+        "14 NeonMC23 personal + W1CHMANOW/NullSec-Phone external-user",
+    )
+    nd, nsp = by_id["neodesk"], by_id["nullsec-phone"]
+    report.check(
+        "NeoDesk moved to Community Projects and NullSec Phone attribution gate satisfied",
+        nd["tier"] == "community" and nd["order"] == 10 and nd["publication"]["status"] == "ready"
+        and nsp["tier"] == "community" and nsp["order"] == 20 and nsp["publication"]["status"] == "ready"
+        and [d["login"] for d in nsp["developers"]] == ["W1CHMANOW", "NeonMC23"]
+        and [d["role"] for d in nsp["developers"]] == ["owner", "contributor"]
+        and nsp["attribution"]["consent"] == "confirmed"
+        and nd["attribution"]["consent"] == "not-required",
+        "NeoDesk order 10; NullSec Phone order 20 (W1CHMANOW owner, NeonMC23 contributor confirmed)",
     )
     return catalog
 
@@ -219,11 +250,18 @@ def check_svgs(root: Path, report: Report) -> list[Path]:
 
 def check_responsive_assets(root: Path, catalog: dict, dimensions: dict[str, tuple[int, int]], report: Report) -> None:
     problems: list[str] = []
-    # Discord
+    # Discord widget (frozen)
     for theme in ("light", "dark"):
         rel = f"profile/assets/generated/discord-widget-{theme}.svg"
         if dimensions.get(rel) != (1000, 112):
             problems.append(f"{rel}: {dimensions.get(rel)} != (1000, 112)")
+    # Community identity (official server icon) — independent of frozen widget
+    for theme in ("light", "dark"):
+        for layout, narrow in (("desktop", False), ("narrow", True)):
+            suffix = "-narrow" if narrow else ""
+            rel = f"profile/assets/generated/community-identity-{theme}{suffix}.svg"
+            if dimensions.get(rel) != COMMUNITY_IDENTITY_DIMENSIONS[layout]:
+                problems.append(f"{rel}: {dimensions.get(rel)} != {COMMUNITY_IDENTITY_DIMENSIONS[layout]}")
     # Hero
     for theme in ("light", "dark"):
         for layout, narrow in (("desktop", False), ("narrow", True)):
@@ -255,10 +293,38 @@ def check_responsive_assets(root: Path, catalog: dict, dimensions: dict[str, tup
     extra_cards = sorted(actual_cards - expected_card_files)
     if extra_cards:
         problems.append("unexpected card files: " + ", ".join(extra_cards))
+    # Project navigation buttons and Explore resource cards
+    expected_nav_files: set[str] = set()
+    nav_buttons = 0
+    for p in ready:
+        for spec in project_link_specs(p):
+            nav_buttons += 1
+            for theme in ("light", "dark"):
+                for layout, narrow in (("desktop", False), ("narrow", True)):
+                    suffix = "-narrow" if narrow else ""
+                    rel = f"profile/assets/nav/{p['id']}-{spec['slot']}-{theme}{suffix}.svg"
+                    expected_nav_files.add(rel)
+                    expected_dims = link_button_dimensions(spec["label"], spec["kind"], narrow)
+                    if dimensions.get(rel) != expected_dims:
+                        problems.append(f"{rel}: {dimensions.get(rel)} != {expected_dims}")
+    explore_specs = explore_link_specs(catalog)
+    for spec in explore_specs:
+        for theme in ("light", "dark"):
+            for layout, narrow in (("desktop", False), ("narrow", True)):
+                suffix = "-narrow" if narrow else ""
+                rel = f"profile/assets/nav/explore-{spec['key']}-{theme}{suffix}.svg"
+                expected_nav_files.add(rel)
+                if dimensions.get(rel) != RESOURCE_CARD_DIMENSIONS[layout]:
+                    problems.append(f"{rel}: {dimensions.get(rel)} != {RESOURCE_CARD_DIMENSIONS[layout]}")
+    actual_nav = {p.relative_to(root).as_posix() for p in (root / "profile/assets/nav").glob("*.svg")}
+    extra_nav = sorted(actual_nav - expected_nav_files)
+    missing_nav = sorted(expected_nav_files - actual_nav)
+    if extra_nav or missing_nav:
+        problems.append("nav inventory mismatch: " + ", ".join((extra_nav + missing_nav)[:4]))
     report.check(
-        "responsive Hero A / Family B / Style B assets match approved geometry",
+        "responsive Hero A / Family B / Style B / nav / identity assets match approved geometry",
         not problems,
-        "; ".join(problems[:3]) or f"{len(expected_card_files)} cards, 4 hero, 20 banners, 2 widget",
+        "; ".join(problems[:3]) or f"{len(expected_card_files)} cards, 4 hero, 20 banners, {nav_buttons} project buttons, {len(explore_specs)} Explore cards, 4 identity, 2 widget",
     )
 
 
@@ -416,6 +482,26 @@ def check_exclusions_and_frozen(root: Path, catalog: dict, report: Report) -> No
         "Discord widget assets remain byte-identical (frozen SHA-256)",
         actual_hashes == EXPECTED_DISCORD_SHA256,
         "hashes match light/dark" if actual_hashes == EXPECTED_DISCORD_SHA256 else "; ".join(f"{k}: {v[:12]}" for k, v in actual_hashes.items()),
+    )
+    icon = catalog["presentation"]["serverIdentity"]
+    icon_path = root / icon["asset"]
+    icon_ok = icon_path.is_file() and hashlib.sha256(icon_path.read_bytes()).hexdigest() == icon["sha256"]
+    embedded = 0
+    for rel in ("profile/assets/generated/community-identity-light.svg",
+                "profile/assets/generated/community-identity-dark.svg",
+                "profile/assets/generated/community-identity-light-narrow.svg",
+                "profile/assets/generated/community-identity-dark-narrow.svg",
+                "profile/assets/nav/explore-discord-light.svg",
+                "profile/assets/nav/explore-discord-dark.svg",
+                "profile/assets/nav/explore-discord-light-narrow.svg",
+                "profile/assets/nav/explore-discord-dark-narrow.svg"):
+        target = root / rel
+        if target.is_file() and "data:image/png;base64," in target.read_text(encoding="utf-8"):
+            embedded += 1
+    report.check(
+        "official Discord server icon asset and independent identity placements verified",
+        icon_ok and embedded == 8,
+        f"sha256 matches; embedded in {embedded}/8 identity/Discord Explore assets" if icon_ok and embedded == 8 else f"icon_ok={icon_ok}, embedded={embedded}",
     )
 
 

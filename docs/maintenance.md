@@ -1,7 +1,7 @@
 # DEV-VERN Showcase — Maintenance Guide
 
 Operations guide for the production **Catalog v2** showcase. For the project overview see the repository
-[`README.md`](../README.md); for the migration decision record see
+[`README.md`](../README.md); for migration and change records see
 [`docs/catalog-v2-migration-plan.md`](catalog-v2-migration-plan.md).
 
 **Contents**
@@ -9,14 +9,15 @@ Operations guide for the production **Catalog v2** showcase. For the project ove
 1. [Mental model](#mental-model)
 2. [Catalog v2 reference](#catalog-v2-reference)
 3. [Attribution and consent rules](#attribution-and-consent-rules)
-4. [Presentation system and assets](#presentation-system-and-assets)
-5. [Discord community widget](#discord-community-widget)
-6. [Recipes](#recipes)
-7. [Regenerating and verifying locally](#regenerating-and-verifying-locally)
-8. [Automated updates (GitHub Actions)](#automated-updates-github-actions)
-9. [Current selection and exclusions](#current-selection-and-exclusions)
-10. [Validation status](#validation-status)
-11. [Troubleshooting](#troubleshooting)
+4. [Visual system and asset inventory](#visual-system-and-asset-inventory)
+5. [Navigation components and community identity](#navigation-components-and-community-identity)
+6. [Frozen Discord community widget](#frozen-discord-community-widget)
+7. [Recipes](#recipes)
+8. [Regenerating and verifying locally](#regenerating-and-verifying-locally)
+9. [Automated updates (GitHub Actions)](#automated-updates-github-actions)
+10. [Current selection and exclusions](#current-selection-and-exclusions)
+11. [Validation status](#validation-status)
+12. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -24,35 +25,33 @@ Operations guide for the production **Catalog v2** showcase. For the project ove
 
 | Kind | Source | Used for |
 | --- | --- | --- |
-| **Editorial / editorial custody** | `catalog/projects.json` | Repository identity, factual ownership, editorial tier/order, developers, attribution evidence/consent, descriptions, optional links, publication status, presentation copy and Discord configuration |
+| **Editorial / custody** | `catalog/projects.json` | Repository identity and factual ownership, editorial tier/order, developers, attribution evidence/consent, copy, optional verified links, publication status, approved presentation copy, Discord widget config and official server-icon record |
 | **Automatic GitHub metadata** | `GET /repos/{owner}/{repo}` (and `/languages` fallback when `language` is null) | Primary language, stars, forks, license, fork/parent state, last push date, default branch |
 | **Pinned Linguist colours** | `scripts/linguist-colors.json` | Language dot colour by exact GitHub Linguist name (869 names, 726 exact colours), source commit `ebda35ed17a8c60935e25f0a9845507b1417e479` |
+| **Committed server icon** | `assets/discord-server-icon.png` (official Discord CDN icon, SHA-256 recorded in catalog) | Embedded as data URI in the independent top identity strip and Explore Discord card |
 | **Discord counts (frozen snapshot)** | Existing metadata snapshot `discord` state; optional explicit refresh via public invite endpoint `GET https://discord.com/api/v10/invites/<code>?with_counts=true` | Approximate `members` and `online` only, stored in snapshot `discord` |
 
 Core rules enforced on every run:
 
-- **Ownership is factual and independent of editorial tier.** `repository.ownership` is `personal` for all 14
-  current records (`owner: NeonMC23`), `organization` ↔ `DEV-VERN`, and `external-user`/`external-org` for other
-  owners. The generator checks the GitHub owner type. Inclusion in Featured or Community Highlights never changes
-  ownership, transfers, renames, forks or edits a repository.
-- **Repository tiers do not confer ownership.** Featured and Community Highlights may contain founder-owned
-  personal repositories selected by the founder. Such tiers are editorial visibility, not a claim of community
-  authorship or organization custody.
+- **Ownership is factual and independent of editorial tier.** Current records: 14 `personal` repositories owned
+  by `NeonMC23`, plus `W1CHMANOW/NullSec-Phone` as `external-user` owned by `W1CHMANOW`. `organization` ↔
+  `DEV-VERN`, other external accounts ↔ `external-user`/`external-org`. The generator checks the GitHub owner
+  type. Editorial placement never transfers, renames, forks or edits a repository.
 - **Only `ready` records are public.** `held` records have explicit blockers; `excluded` records are retained for
   internal catalog integrity only. The generator fetches, renders and writes assets/metadata only for `ready`
-  projects. Excluded records never appear in the README, card assets, section assets, metadata snapshot or
-  generated directory names.
-- **Ready gate.** A record can be `ready` only with a non-null tier, unique per-tier `order`, at least one credited
-  developer, `attribution.status = verified`, and `attribution.consent` equal to `not-required` (owner-only) or
-  `confirmed` (non-owner credit). Ready records must have no hold reasons.
-- **Editorial copy must be grounded.** Descriptions and technical context come from audited repository evidence
-  (README/source/releases/activity/docs); no invented capabilities or links. `links.docs` / `links.projectPage`
-  are optional HTTPS URLs or `null`; the repository link is always derived from `repository.url`.
+  projects. Excluded records never appear in the README, card assets, navigation, metadata snapshot or asset
+  filenames.
+- **Ready gate.** Non-null tier, unique per-tier `order`, at least one credited developer,
+  `attribution.status = verified`, and `attribution.consent` equal to `not-required` (credit limited to public
+  repository-owner metadata) or `confirmed` (non-owner contributor/representative credit). Ready records must
+  have no hold reasons.
+- **Grounded editorial content.** Descriptions and technical context come from audited repository evidence. Only
+  verified documentation/website links are rendered; there are no empty placeholders.
 - **Automatic data is never typed into the catalog.** Stars, forks, primary language and colours are not catalog
   fields.
-- **Unavailable ready repositories do not crash generation.** 404/410/451 is recorded as `unavailable` and the
-  card/alt text shows neutral placeholders (`—`, "not reported"); `--strict` makes unavailability fatal without
-  writing. Transient network/5xx/rate-limit failures abort with exit `2` before writing.
+- **Unavailable ready repositories do not crash generation.** 404/410/451 is recorded as `unavailable` and
+  card/alt text shows neutral placeholders; `--strict` makes unavailability fatal without writing. Transient
+  failures exit `2` before writing.
 
 ---
 
@@ -68,29 +67,34 @@ rules and is imported directly by the generator.
 | --- | --- |
 | `$schema` | `./schema.json` |
 | `version` | Must be integer `2` |
-| `editorialNotes` | Optional reviewer notes (up to 500 chars each) |
-| `organization` | `login: DEV-VERN`, `displayName: VΞRN`, `url`, `profileRepository: DEV-VERN/.github`, `profilePath: profile/README.md`, `maintainer: NeonMC23`, `maintainerUrl` |
-| `presentation` | Approved visual/README configuration (below) |
-| `categories` | Optional internal taxonomy (`id`, `title`, `description`, `order`); not a README section |
-| `projects` | 14 project records |
+| `editorialNotes` | Reviewer/change notes |
+| `organization` | `DEV-VERN`, `VΞRN`, `DEV-VERN/.github`, `profile/README.md`, maintainer `NeonMC23` |
+| `presentation` | Approved visual/README configuration |
+| `categories` | Internal taxonomy: `knowledge`, `local-ai`, `desktop`, `developer-tools`, `web-apps`, `mobile` |
+| `projects` | 15 project records |
 
 ### `presentation`
 
 - `hero`: `{ "variant": "hero-a", "alt": "..." }` — only Hero A is valid.
 - `positioning`: `"An independent, open and community-driven technology ecosystem."`
-- `about`: paragraphs rendered under `## About VΞRN`.
-- `sectionBannerStyle`: `"banner-b"` selected (**Typographic Rule**); `banner-a` remains valid; `banner-c`/unknown
-  values are rejected. Style B uses a restrained pink tick + right-aligned curatorial note and avoids adding a
-  second numbering system beside card indices.
-- `tiers`: `featured`, `communityHighlights`, `communityProjects` each with `title` + `description`.
-  README headings are exactly **Featured Projects**, **Community Highlights**, **Community Projects**.
+- `about`: paragraphs under `## About VΞRN`.
+- `sectionBannerStyle`: `"banner-b"` selected (**Typographic Rule**); `banner-a` remains valid; `banner-c`,
+  `null` and unknown values are rejected.
+- `serverIdentity` (required): `{ source, asset, sha256, alt }` for the official Discord server icon. `source`
+  must be the official Discord CDN icon URL from the invite endpoint; `asset` is a safe relative path under
+  `assets/`; `sha256` is verified during generation; `alt` supplies accessible text. This is independent of the
+  frozen `discord` widget configuration.
+- `tiers`: `featured`, `communityHighlights`, `communityProjects` titles/descriptions. README headings are exactly
+  **Featured Projects**, **Community Highlights**, **Community Projects**.
 - `build`: `{ "title": "Build with VΞRN", "body": [...] }`.
-- `explore`: `{ "title": "Explore VΞRN", "links": [{label, url, description}] }`.
-- `discord`: frozen configuration (`inviteUrl`, `serverName`, `message`, `callToAction`).
+- `explore`: `{ "title": "Explore VΞRN", "links": [{label, url, description}] }`. Destinations render as resource
+  cards; kind is derived from URL (`website`, `discord`, `github`, `maintainer`).
+- `discord`: frozen widget configuration (`inviteUrl`, `serverName`, `message`, `callToAction`).
 - `footer`: generated README footer sentence.
 
-README section order is fixed: Hero → positioning → **About VΞRN** → **Featured Projects** → **Community
-Highlights** → **Community Projects** → **Build with VΞRN** (incl. Discord widget) → **Explore VΞRN**.
+README section order is fixed: Hero → positioning → community identity strip → **About VΞRN** → **Featured
+Projects** → **Community Highlights** → **Community Projects** → **Build with VΞRN** (incl. frozen Discord
+widget) → **Explore VΞRN** (resource cards incl. official server icon) → footer.
 
 ### Project record
 
@@ -99,179 +103,195 @@ Optional: `displayName`, `category`.
 
 | Field | Rules |
 | --- | --- |
-| `id` | Lowercase slug; unique; used for card asset names |
+| `id` | Lowercase slug; unique; used for card/navigation filenames |
 | `repository` | `owner`, `name`, `url`, `ownership`, `upstream` (nullable). `url` must equal `https://github.com/<owner>/<name>`; unique `owner/name`; ownership/owner consistency enforced |
-| `tier` | `featured`, `community-highlight`, `community`, or `null` only for held/excluded records. **Independent of ownership** |
+| `tier` | `featured`, `community-highlight`, `community`, or `null` only for held/excluded records. Independent of ownership |
 | `order` | Integer 0–9999, unique per tier; `null` only when `tier` is `null` |
-| `developers[]` | Ordered list of `{login, role: owner\|maintainer\|contributor, representative?}`. `owner` must match repository owner; unique logins; at most one representative |
+| `developers[]` | Ordered `{login, role: owner\|maintainer\|contributor, representative?}`. `owner` matches repository owner; unique logins; at most one representative |
 | `attribution` | `status`: `verified`/`pending`/`unresolved`; `consent`: `not-required`/`confirmed`/`pending`/`not-recorded`; `evidence[]` (1–12 concrete facts); optional `notes[]` |
 | `editorial` | `description` (20–900 chars, one line) + `technicalContext` (nullable, up to 900 chars) |
 | `links` | `{ "docs": HTTPS or null, "projectPage": HTTPS or null }` |
-| `publication` | `{ "status": "ready"\|"held"\|"excluded", "reasons": [...] }`. Ready ⇒ empty reasons; held/excluded ⇒ non-empty reasons; excluded ⇒ tier/order null |
+| `publication` | `{ "status": "ready"\|"held"\|"excluded", "reasons": [...] }`. Ready ⇒ empty reasons; held/excluded ⇒ non-empty; excluded ⇒ tier/order null |
 
 ---
 
 ## Attribution and consent rules
 
-- **VΞRN** — credited developers in order: **NeonMC23** (`owner`, `representative: true`; founder, repository
-  owner, principal representative) and **OxaC2000** (`maintainer`, `representative: false`; co-maintainer, consent
-  confirmed 2026-12-24). Attribution `verified/confirmed`. Evidence records contributors API counts (NeonMC23 283,
-  OxaC2000 72), local Git history, the canonical-repository replacement approval and consent.
-- **RAMforge / forgeCORE** — credited developer is only **NeonMC23** (`owner`, representative). Audit of GitHub
-  contributors and commit history found anonymous/agent signatures (`RAMforge Agent`, `Forge Engineering`,
-  `ForgeCORE Agent`, `forgecore-agent`) with local automation emails and unconfirmed GitHub user signatures
-  (`ramforge`, `P-SOUCHON`). None are credited as human developers; the findings remain documented in the
-  attribution evidence/notes.
-- **Fluent, 0rbis-7B, NeoSense, Flux, LiDAR-HD-Viewer** — owner-only attribution (`NeonMC23`, `verified`,
-  `not-required`); contributors API evidence lists only NeonMC23 (Flux's two API entries both resolve to
-  NeonMC23).
-- All 14 catalogued repositories remain `personal` repositories of `NeonMC23`. The former `DEV-VERN` forks of
-  VERN/NeoSense/Fluent no longer exist; canonical personal repositories are used with the replacement approvals
-  and no-transfer/no-modification notes preserved in evidence. No repository was transferred or modified.
-- Excluded records (Flow, NeoDesk, Serpantinum-Studio, NeoFetch-Loader, GitMesh, WeBuilder) retain owner-only
-  attribution and explicit exclusion reasons for internal integrity only.
+- **VΞRN** — **NeonMC23** (`owner`, representative; founder, repository owner, principal representative) then
+  **OxaC2000** (`maintainer`; co-maintainer, consent confirmed 2026-12-24). Attribution `verified/confirmed`.
+- **NullSec Phone** — **W1CHMANOW** (`owner`, representative; GitHub profile name W1DEV, 5 contributions) then
+  **NeonMC23** (`contributor`, 3 contributions: pushed `OrangeFox-ugglite.zip` and updated README). Attribution
+  `verified/confirmed`. Evidence notes explicitly distinguish public repository-owner metadata (no separate
+  external consent statement recorded or claimed) from NeonMC23's own contributor credit, which the operator
+  confirmed on 2026-12-25.
+- **NeoDesk** — owner-only **NeonMC23** (`verified/not-required`). Founder confirmed Community Projects editorial
+  placement on 2026-12-25; placement does not change repository ownership.
+- **RAMforge / forgeCORE** — owner-only **NeonMC23**. Agent/automation signatures (`RAMforge Agent`,
+  `Forge Engineering`, `ForgeCORE Agent`, `forgecore-agent`) and unconfirmed signatures (`ramforge`,
+  `P-SOUCHON`) are documented but not credited as human developers.
+- **Fluent, 0rbis-7B, NeoSense, Flux, LiDAR-HD-Viewer** — owner-only **NeonMC23** (`verified/not-required`).
+- Former `DEV-VERN` forks of VERN/NeoSense/Fluent remain absent; canonical personal repositories and replacement
+  approvals/no-transfer notes are preserved in evidence.
+- Excluded records (Flow, Serpantinum-Studio, NeoFetch-Loader, GitMesh, WeBuilder) retain owner-only attribution
+  and explicit exclusion reasons for internal integrity only.
 
 ---
 
-## Presentation system and assets
+## Visual system and asset inventory
 
-Approved design implemented by `scripts/showcase_render.py` and generated by `scripts/generate_showcase.py`:
+Preserved approved design: **Hero A — Quiet Wordmark**, **Family B** cards, **Banner Style B — Typographic
+Rule**, GitHub Linguist colour dots, compact stats, desktop/narrow and light/dark variants, native Markdown
+headings.
 
 | Asset | Path pattern | Variants | Dimensions |
 | --- | --- | --- | --- |
-| Hero A Quiet Wordmark | `profile/assets/branding/hero-<theme>{,-narrow}.svg` | light/dark × desktop/narrow | 1200×280 / 360×184 |
-| Section banner Style B | `profile/assets/generated/sections/<section>-<theme>{,-narrow}.svg` | 5 sections × 4 | 1000×80 / 360×60 |
-| Featured card (Family B, Masthead) | `profile/assets/cards/<id>-<theme>{,-narrow}.svg` | 4 cards × 4 | 1000×252 / 360×212 |
-| Community Highlight card (Index Feature) | same | 4 cards × 4 | 1000×196 / 360×200 |
-| Community Project card (Index Row) | same | if present | 1000×150 / 360×190 |
-| Discord widget | `profile/assets/generated/discord-widget-<theme>.svg` | light/dark | 1000×112 |
-| Metadata snapshot | `profile/assets/generated/metadata.json` | one | version 2, ready repos only |
+| Hero A | `profile/assets/branding/hero-<theme>{,-narrow}.svg` | 4 | 1200×280 / 360×184 |
+| Section banner Style B | `profile/assets/generated/sections/<section>-<theme>{,-narrow}.svg` | 20 | 1000×80 / 360×60 |
+| Family B cards | `profile/assets/cards/<id>-<theme>{,-narrow}.svg` | 10 projects × 4 = 40 | Featured 1000×252 / 360×212; Highlight 1000×196 / 360×200; Community 1000×150 / 360×190 |
+| Community identity (top) | `profile/assets/generated/community-identity-<theme>{,-narrow}.svg` | 4 | 460×76 / 320×88 |
+| Project link buttons | `profile/assets/nav/<id>-<slot>-<theme>{,-narrow}.svg` | 18 buttons × 4 = 72 | computed per label; 40 / 34 high |
+| Explore resource cards | `profile/assets/nav/explore-<key>-<theme>{,-narrow}.svg` | 4 cards × 4 = 16 | 210×80 / 300×80 |
+| Frozen Discord widget | `profile/assets/generated/discord-widget-<theme>.svg` | 2 | 1000×112 |
+| Metadata snapshot | `profile/assets/generated/metadata.json` | 1 | version 2, ready repos only |
 
-Sections with banners: `featured-projects`, `community-highlights`, `community-projects`, `build-with-vern`,
-`explore-vern`.
+Generated inventory: **160 files** — 158 SVGs, `profile/README.md`, `metadata.json`.
 
 **Colour system.** Light panel `#F7F6F3`, ink `#1B1B1A`, muted `#55554F`, faint `#6B6B66`, rule `#D8D7D0`,
 accent `#B80072`; dark panel `#141414`, ink `#F4F4F2`, muted `#ADADA8`, faint `#85857F`, rule `#2D2D2D`, accent
-`#FF66C4`. Wordmark `Ξ` uses the accent; Hero A includes the discreet `ø FORMERLY NULLSEC COMMUNITY` reference and
+`#FF66C4`. `Ξ` uses the accent. Hero A includes `ø FORMERLY NULLSEC COMMUNITY` and
 `OPEN SOURCE · DIGITAL SOVEREIGNTY · PRIVACY · COMMUNITY`.
 
-**Languages.** Family B cards show primary language with a GitHub Linguist colour dot and the language name,
-alongside muted `STARS` / `FORKS` labels and compact counts (`1.2K`, `1.4M`). Unknown languages, Linguist
-languages without a colour and missing languages use a hollow neutral indicator and explicit alt/desc text.
+**Languages.** Cards show primary language with a GitHub Linguist colour dot and language name, muted
+`STARS`/`FORKS` labels and compact counts. Unknown/no-colour/missing languages use a hollow neutral indicator
+and explicit alt/desc text.
 
 **README.** Native Markdown `##` headings; no tables/dashboard/two-column cards; responsive `<picture>` blocks
-provide dark/light and `max-width: 640px` narrow sources (narrow variants for hero, banners and cards; light/dark
-for the Discord widget). Card entries are full-width stacked images followed by grounded description, technical
-context and declared links.
+provide dark/light and `max-width: 640px` narrow sources for hero, identity, banners, cards, buttons and Explore
+cards; light/dark for the frozen widget. All SVG paths are self-contained, attribute-styled and include
+`<title>`/`<desc>`.
 
 ---
 
-## Discord community widget
+## Navigation components and community identity
 
-Configuration is frozen in `catalog/projects.json` → `presentation.discord`:
+**Project navigation.** `project_link_specs()` in `scripts/showcase_render.py` produces an ordered list:
+1. **Repository** — always present, primary style (filled accent pill, git-branch glyph).
+2. **Documentation** — secondary outlined pill, only when `links.docs` is a verified HTTPS URL.
+3. **Website** — secondary outlined pill with globe glyph, only when `links.projectPage` is verified.
+
+`render_link_button()` generates desktop and narrow, light and dark SVGs with measured widths; README places
+them in centered inline `<p align="center">` rows of linked `<picture>` elements separated by `&nbsp;&nbsp;`.
+No unavailable resource gets a placeholder.
+
+**Explore VΞRN.** `explore_link_specs()` derives the four resource cards: Website (primary accent border),
+Discord, GitHub and Maintainer. Each uses `render_resource_card()` with a restrained eyebrow/title, icon tile,
+arrow and accessible description in alt text. The Discord card embeds the official server icon; other cards use
+vector glyphs. Cards wrap naturally on narrow screens via the `max-width: 640px` sources.
+
+**Official Discord server icon.** Source: public invite endpoint for `VAK8RP43a9` returned guild
+`1530884809336033290` with icon hash `673e3a96a3305cfe7ffa4f588cb6e90e`; downloaded from
+`https://cdn.discordapp.com/icons/1530884809336033290/673e3a96a3305cfe7ffa4f588cb6e90e.png?size=256`
+(256×256 PNG, SHA-256 `f20eefd14a7a1a15a8efe05021e4825eaafa74a8b5b7936bcf0693573199431a`) and committed at
+`assets/discord-server-icon.png`. It is embedded via data URI in:
+1. **Top community identity strip** — compact official-icon lockup with server name, community message and
+   `Join →`, placed after positioning and before **About VΞRN**, linked to the invite.
+2. **Explore VΞRN Discord card** — independent resource card using the same official icon at 36 px.
+
+The frozen Discord widget assets/renderer/counts are untouched by these placements (verifier checks their
+hashes and that the icon is embedded in all 8 identity/Discord-Explore SVGs).
+
+---
+
+## Frozen Discord community widget
+
+Configuration in `catalog/projects.json` → `presentation.discord` remains unchanged:
 
 - `inviteUrl`: `https://discord.gg/VAK8RP43a9`
 - `serverName`: `VΞRN - NullSec Community`
 - `message`: `Discover, share, learn and build.`
 - `callToAction`: `Join Server`
 
-Renderer: `render_discord_widget` in `scripts/generate_showcase.py` (preserved byte-for-byte from the published
-v1 component). Assets are frozen:
+Renderer `render_discord_widget` in `scripts/generate_showcase.py` and published assets are frozen:
 
 - light: `ceb1a764bcf1538f2b4bbf3aa191260e27da489ab0b8badaa862d368bed4aff1`
 - dark: `aa9f3a9e0e02029ec9c165bf21b01391b2f98dfbbb9c497f1de6594a7cc48167`
 
-Data rules: only public aggregate `approximate_member_count` and `approximate_presence_count`; no Authorization
-header, no bot/token, no widget.json, no member-level data. Failures render a neutral hollow indicator and
-`Community counts temporarily unavailable`; `--strict` applies to GitHub repositories only. The verifier checks
-the two hashes. Snapshot values are 118 members / 26 online. Online generation preserves those snapshot counts by
-default, so the published widget assets and hashes remain byte-identical across routine metadata refreshes.
-`--refresh-discord` is an explicit opt-in for future intentional count updates (and would require updating the
-verifier hashes); routine workflows never use it. The current published assets match the frozen hashes exactly.
+Snapshot counts remain 118 members / 26 online. Online generation preserves the snapshot's aggregate counts by
+default so hashes stay byte-identical across routine refreshes. `--refresh-discord` is explicit opt-in only and
+would intentionally change widget bytes/hashes (requiring verifier hash updates); routine workflows never use
+it. Failures still render a neutral fallback; `--strict` applies to GitHub repositories only.
 
 ---
 
 ## Recipes
 
-All edits happen in `catalog/projects.json`, then validate and regenerate. For local changes without network use
-`--offline`; online refreshes require `GH_TOKEN="$(gh auth token)"` or `GITHUB_TOKEN`. Ready repository fetches
-fit within the unauthenticated 60/hour limit.
+All edits happen in `catalog/projects.json`, then validate and regenerate. Use `--offline` for local deterministic
+regeneration; online refresh needs `GH_TOKEN="$(gh auth token)"` or `GITHUB_TOKEN`.
 
 ### Add a repository
 
-1. Confirm canonical repository identity and ownership class:
+1. Confirm canonical identity and ownership:
    ```bash
    gh api repos/<owner>/<name> --jq '{full_name, owner: .owner.login, owner_type: .owner.type, fork, parent: .parent.full_name, html_url}'
    ```
-2. Append a Catalog v2 record with unique `id`, per-tier `order`, grounded `editorial` copy, `attribution` evidence
-   and `publication: {"status": "held", "reasons": ["..."]}` until review is complete.
-3. For external or multi-developer credit, record explicit consent evidence; set `attribution.consent` to
-   `confirmed`. Automation/agent identities are never listed as human developers.
-4. To publish, change `publication` to `{"status": "ready", "reasons": []}` only after all ready-gate conditions
-   are met.
-5. Regenerate and verify.
+2. Audit README/source/releases/activity/contributors; write grounded copy and evidence.
+3. Append a Catalog v2 record with unique `id`, per-tier `order`, verified attribution/consent and
+   `publication: {"status": "held", "reasons": ["..."]}` until review completes.
+4. For non-owner developer credit, record explicit consent (`confirmed`); never present automation/agent
+   identities as humans. External-owner credit limited to public owner metadata uses `not-required` unless a
+   non-owner is also credited.
+5. Change to `{"status": "ready", "reasons": []}` only when all gates pass. Regenerate and verify.
+6. For a new category, add it to `categories` with a unique `order`.
 
 ### Change editorial tier or order
 
-Set `tier` (`featured` / `community-highlight` / `community`) and a unique `order` within that tier. Ownership is
-not changed. Community Projects currently has no ready records; the section remains present with
-`No community projects are currently selected.`
+Set `tier` and a unique `order` within that tier. Ownership is unchanged. `community-highlight`/`community` may
+contain founder-owned personal repositories by founder decision; `community` currently has NeoDesk (`10`) and
+NullSec Phone (`20`).
 
 ### Exclude or hold a record
 
-- `excluded`: set `tier: null`, `order: null`, `publication: {"status": "excluded", "reasons": ["..."]}`. The
-  record remains in the catalog but is never generated/published.
-- `held`: set `publication: {"status": "held", "reasons": ["..."]}`; tier may be null or provisional.
+- `excluded`: `tier: null`, `order: null`, `publication: {"status": "excluded", "reasons": ["..."]}`. Record
+  remains internal; no public output is generated.
+- `held`: `publication: {"status": "held", "reasons": ["..."]}`; tier may be null or provisional.
 
-### Remove a repository
+### Add or update project/resource links
 
-Remove the record from `projects`, regenerate, and commit the removed card/section assets. `apply_outputs` removes
-stale generated SVGs from `cards/`, `generated/sections/`, old `banner-*`/`hero-*` and old
-`overview-*`/`discord-widget-*` names. Never delete the frozen Discord widget unless intentionally replacing the
-approved component.
+Edit `links.docs` / `links.projectPage` (HTTPS verified URLs or `null`) or `presentation.explore.links`. The
+generator automatically adds/removes the matching nav assets and README buttons/cards; never create empty
+placeholders. To add an Explore destination, keep a unique URL/kind; kind derives from URL (Discord invite,
+organization URL, maintainer URL, else website).
 
-### Update presentation copy
+### Update the official Discord server icon
 
-Edit `presentation` fields (`positioning`, `about`, `tiers.*`, `build`, `explore`, `footer`) and regenerate. Hero
-copy is embedded in `render_hero`; banner notes in `BANNER_NOTES`; colours/tokens in `showcase_render.py`.
-`sectionBannerStyle` must remain `banner-b` for the selected Style B; `banner-c` is rejected.
+Re-check the public invite endpoint for the guild icon hash, download the official CDN PNG to
+`assets/discord-server-icon.png`, update `presentation.serverIdentity` (`source`, `asset`, `sha256`, `alt`) and
+this documentation, then regenerate. Do not modify the frozen widget for icon changes; the icon placements are
+independent assets.
 
 ### Update Linguist colours
 
-Replace `scripts/linguist-colors.json` only from a reviewed GitHub Linguist commit, update `source_commit` in that
-file and the documented commit in README/docs, then run tests. Colours are used exactly as stored; never
-approximate a missing colour.
+Replace `scripts/linguist-colors.json` only from a reviewed GitHub Linguist commit, update `source_commit` and
+documentation, then run tests.
 
 ---
 
 ## Regenerating and verifying locally
 
 ```bash
-# Contract validation
-python3 -B scripts/catalog_v2.py catalog/projects.json
-
-# Full tests (49)
-python3 -B -m unittest discover -s tests -v
-
-# Deterministic offline check (writes nothing)
-python3 -B scripts/generate_showcase.py --offline --check
-
-# Online refresh (ready repos; frozen Discord counts preserved) and regeneration
-GH_TOKEN="$(gh auth token)" python3 -B scripts/generate_showcase.py
-
-# Full verifier including GitHub GFM rendering
+python3 -B scripts/catalog_v2.py catalog/projects.json              # contract validation
+python3 -B -m unittest discover -s tests -v                         # 56 tests
+python3 -B scripts/generate_showcase.py --offline --strict          # deterministic rebuild
+python3 -B scripts/generate_showcase.py --offline --check           # 160 files up to date
+GH_TOKEN="$(gh auth token)" python3 -B scripts/generate_showcase.py # refresh GitHub metadata, frozen Discord counts
 GH_TOKEN="$(gh auth token)" python3 -B scripts/verify_showcase.py --github
 ```
 
-`verify_showcase.py` checks: offline reproducibility; Catalog v2 validity, exact tiers/exclusions, ownership;
-SVG XML/safety/self-containment/accessibility; responsive asset inventory and dimensions; README heading
-order/tag allowlist/responsive sources/assets/links; excluded-name leakage across `profile/README.md`,
-`profile/assets/**` and metadata; metadata snapshot v2 ready-only keys; frozen Discord hashes; optional GitHub
-Markdown API render parity (pictures/sources/images/links/themed-picture/relative paths/media queries); and no
-committed GitHub tokens.
-
-In CI before online regeneration, committed-artifact freshness checks are deferred with
-`SHOWCASE_DEFER_COMMITTED_CHECKS=1` (they run again after regeneration).
+`verify_showcase.py` checks: offline reproducibility; Catalog v2 validity, final tiers/exclusions, ownership and
+attribution gates; SVG XML/safety/self-containment/accessibility; responsive geometry for cards/banners/buttons/
+Explore cards/identity/widget; README heading order, allowlisted tags, responsive sources, referenced assets,
+declared links only; exclusions absent from all published files; metadata ready-only; frozen Discord hashes;
+official icon SHA-256/embedding; GitHub GFM render parity; and no committed tokens.
 
 ---
 
@@ -279,33 +299,31 @@ In CI before online regeneration, committed-artifact freshness checks are deferr
 
 Workflow: [`.github/workflows/update-showcase.yml`](../.github/workflows/update-showcase.yml).
 
-- Triggers: daily schedule `23 4 * * *`, `workflow_dispatch`, and pushes to `main` touching `catalog/**`,
+- Triggers: daily `23 4 * * *`, `workflow_dispatch`, pushes to `main` touching `catalog/**`, `assets/**`,
   `scripts/**`, `tests/**` or the workflow.
-- Permissions: least privilege `contents: write`; concurrency group per ref, no cancellation.
-- Steps: checkout + Python 3.12 (pinned action commits) → pre-regeneration tests with deferred committed checks →
-  online generator using `secrets.GITHUB_TOKEN` (GitHub metadata only; frozen Discord counts preserved; token also
-  passed as `GH_TOKEN` for `gh api markdown`) → full tests →
-  `--offline --check` + `verify_showcase.py --github` → commit `profile/README.md`, `profile/assets/cards`,
-  `profile/assets/generated`, `profile/assets/branding` only when staged diff differs, as `github-actions[bot]`,
-  and push `main`.
-- Loop protection: pushes made with `GITHUB_TOKEN` do not trigger new workflow runs; the staged-diff check makes
-  up-to-date runs no-ops.
+- Permissions: least privilege `contents: write`; concurrency group per ref.
+- Steps: checkout + Python 3.12 (pinned actions) → pre-tests with deferred committed checks → online generator
+  (ready-repository metadata; frozen Discord counts preserved; token also used for `gh api markdown`) → full
+  tests → `--offline --check` + `verify_showcase.py --github` → conditional bot commit of
+  `profile/README.md`, `profile/assets/cards`, `profile/assets/generated`, `profile/assets/branding` and
+  `profile/assets/nav`.
+- Loop protection: `GITHUB_TOKEN` pushes do not trigger new runs; staged-diff check makes no-op runs safe.
 
 ---
 
 ## Current selection and exclusions
 
-Final founder editorial decisions (2026-12-25):
+Final state after the 2026-12-25 community expansion:
 
 - **Featured (4, ready):** VΞRN, forgeCORE, RAMforge, Fluent.
 - **Community Highlights (4, ready):** 0rbis-7B, NeoSense, Flux, LiDAR-HD-Viewer.
-- **Community Projects (0):** none currently selected; section present with empty-state text.
-- **Excluded (6, internal catalog records only, never generated/published):** Flow, NeoDesk, Serpantinum-Studio,
-  NeoFetch-Loader, GitMesh, WeBuilder.
+- **Community Projects (2, ready):** NeoDesk (order 10, personal `NeonMC23`), NullSec Phone (order 20,
+  `external-user` `W1CHMANOW/NullSec-Phone`).
+- **Excluded (5, internal only, never generated/published):** Flow, Serpantinum-Studio, NeoFetch-Loader, GitMesh,
+  WeBuilder.
 
-All 14 are `personal` repositories owned by `NeonMC23`. No repository transfer, rename or modification was made.
-Grounded copy and technical context for each ready project were written from audited repository evidence
-(README, source tree, manifests, releases and activity).
+Ownership: 14 `NeonMC23` personal repositories + `W1CHMANOW/NullSec-Phone` external-user. No repository transfer,
+rename or modification was made.
 
 ---
 
@@ -313,14 +331,15 @@ Grounded copy and technical context for each ready project were written from aud
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| Catalog v2 schema + validator | Implemented | 23 contract tests in `tests/test_catalog_v2.py`; JSON Schema Draft 2020-12 validation 0 errors |
-| Attribution/consent + ready/excluded gates | Implemented/tested | Ready gate, non-owner consent, excluded tier/order null, owner-only/agent exclusions and VERN order tested |
-| Renderer Family B/Hero A/Style B | Implemented/tested | Renderer tests cover all ready projects × themes × layouts, dimensions, indices, colours, fallbacks and README structure |
-| Pipeline determinism/stale cleanup | Implemented/tested | 60 generated files; byte equality; stale card/banner/overview/section removal; `--check` no-write; invalid catalog + strict failure tests |
-| Verifier | Implemented and passing | Offline + `--github` checks all pass; GitHub GFM preserves 15 pictures, 43 sources, 15 images, 18 links, 43 media queries, 15 themed-pictures |
-| Exclusions | Verified | Excluded records absent from README, assets, metadata and filenames |
-| Discord widget frozen | Verified | SHA-256 hashes exact for light/dark; renderer/config/counts preserved; online default keeps hashes; `--refresh-discord` opt-in only |
-| Live GitHub profile/assets | Verified after publishing | Check public README and relative asset URLs on `https://github.com/DEV-VERN` and Actions run after push |
+| Catalog v2 schema + validator | Implemented | 25 contract tests; JSON Schema Draft 2020-12 valid, catalog 0 errors |
+| Attribution/consent + gates | Implemented/tested | VERN confirmed, NullSec Phone contributor confirmed with external-owner transparency notes, NeoDesk placement, excluded gates, owner-only projects |
+| Navigation + identity renderers | Implemented/tested | 18 project buttons + 4 Explore cards ×4 variants, official icon embedded, no empty links, light/dark/narrow assertions |
+| Pipeline determinism/stale cleanup | Implemented/tested | 160 generated files; byte equality; stale card/nav/section/identity/overview removal; `--check` no-write; strict/unavailable tests |
+| Verifier | Implemented and passing | Offline + `--github` checks pass; GFM preserves 40 pictures, 118 sources, 40 images, 24 links, 118 media queries, 40 themed-pictures |
+| Exclusions | Verified | 5 excluded records absent from README, assets, metadata and filenames |
+| Frozen Discord widget | Verified | SHA-256 exact for light/dark; renderer/config/counts preserved; online default keeps hashes |
+| Official server icon | Verified | SHA-256 matches source asset; embedded in 4 top identity SVGs + 4 Explore Discord card variants |
+| Live GitHub profile/assets | Verified after publishing | Check public README, nav/identity assets and Actions run after push |
 
 ---
 
@@ -328,13 +347,13 @@ Grounded copy and technical context for each ready project were written from aud
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| `Catalog v2 validation failed` | Missing/unknown field, wrong ownership/owner, duplicate id/order/repo, ready gate violation, excluded tier/order not null | Read field paths; compare `catalog/schema.json`; run `scripts/catalog_v2.py` |
-| `catalog/metadata validation failed` | GitHub canonical name/URL/owner type differs from catalog, non-ready repo in snapshot | Update catalog/repository reality; never hand-edit metadata; regenerate |
+| `Catalog v2 validation failed` | Missing/unknown field, ownership/owner mismatch, duplicate id/order/repo, ready gate violation, missing/invalid serverIdentity | Read field paths; compare `catalog/schema.json`; run `scripts/catalog_v2.py` |
+| `server icon SHA-256 mismatch` | Local `assets/discord-server-icon.png` differs from catalog record | Restore the official CDN PNG or update `presentation.serverIdentity` with verified new source/hash |
+| `catalog/metadata validation failed` | Canonical name/URL/owner type differs or snapshot contains non-ready repo | Fix catalog or regenerate snapshot; never hand-edit metadata |
 | Exit `2`, rate limit/network | Unauthenticated limit or outage | Wait or set `GH_TOKEN`; outputs untouched |
-| `--strict` failure | Ready repository unavailable (404/410/451) | Verify repository visibility/name; update catalog or remove from ready |
-| `--check` drift | Catalog/scripts/snapshot changed without regeneration, or generated files edited | Regenerate and commit outputs; never hand-edit generated files |
-| Offline snapshot unsupported | Old v1 snapshot or missing metadata.json | Run online once to regenerate snapshot v2 |
-| Verification reports excluded leak | Excluded name/URL/id in public file | Remove any manual reference; regenerate; only `ready` may publish |
-| Verification reports frozen Discord hash mismatch | Widget renderer or config changed | Restore frozen config/renderer; hashes must be exactly `ceb1a764…ff1` and `aa9f3a9e…167` |
-| Workflow `git push` 403 | Workflow permissions/branch protection/org policy | Enable Actions read+write or adjust policy |
-| Scheduled workflow paused | 60 days repository inactivity | Re-enable from Actions tab |
+| `--strict` failure | Ready repository unavailable (404/410/451) | Verify visibility/name; update catalog |
+| `--check` drift | Catalog/scripts/snapshot/icon changed without regeneration, or generated files edited | Regenerate and commit; never hand-edit generated files |
+| Verification reports frozen Discord hash mismatch | Widget renderer/config/counts changed or `--refresh-discord` used | Restore frozen widget behavior; hashes must match `ceb1a764…ff1` / `aa9f3a9e…167` |
+| Verification reports nav inventory mismatch | Missing/extra nav SVG or stale file | Regenerate; generator removes stale nav files |
+| Workflow `git push` 403 | Workflow permissions, branch protection or org policy | Enable Actions read+write or adjust policy |
+| Verification reports excluded leak | Excluded name/URL/id in public file | Remove manual reference; regenerate; only `ready` may publish |

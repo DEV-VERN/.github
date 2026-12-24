@@ -60,20 +60,26 @@ class CatalogV2ContractTest(unittest.TestCase):
             self.assertNotIn(removed, project_props)
         for present in ("repository", "tier", "order", "developers", "attribution", "editorial", "links", "publication"):
             self.assertIn(present, project_props)
+        pres = self.schema["$defs"]["presentation"]
+        self.assertIn("serverIdentity", pres["required"])
+        self.assertEqual(set(pres["properties"]["serverIdentity"]["required"]),
+                         {"source", "asset", "sha256", "alt"})
 
     def test_final_editorial_tiers_and_exclusions(self):
-        self.assertEqual(len(self.catalog["projects"]), 14)
+        self.assertEqual(len(self.catalog["projects"]), 15)
         ready = [p for p in self.catalog["projects"] if p["publication"]["status"] == "ready"]
         excluded = [p for p in self.catalog["projects"] if p["publication"]["status"] == "excluded"]
-        self.assertEqual(len(ready), 8)
-        self.assertEqual(len(excluded), 6)
+        self.assertEqual(len(ready), 10)
+        self.assertEqual(len(excluded), 5)
         featured = sorted((p for p in ready if p["tier"] == "featured"), key=lambda p: p["order"])
         highlights = sorted((p for p in ready if p["tier"] == "community-highlight"), key=lambda p: p["order"])
+        community = sorted((p for p in ready if p["tier"] == "community"), key=lambda p: p["order"])
         self.assertEqual([p["id"] for p in featured], ["vern", "forgecore", "ramforge", "fluent"])
         self.assertEqual([p["id"] for p in highlights], ["0rbis-7b", "neosense", "flux", "lidar-hd-viewer"])
-        self.assertEqual([p for p in ready if p["tier"] == "community"], [])
+        self.assertEqual([p["id"] for p in community], ["neodesk", "nullsec-phone"])
+        self.assertEqual([p["order"] for p in community], [10, 20])
         self.assertEqual(sorted(p["id"] for p in excluded),
-                         ["flow", "gitmesh", "neodesk", "neofetch-loader", "serpantinum-studio", "webuilder"])
+                         ["flow", "gitmesh", "neofetch-loader", "serpantinum-studio", "webuilder"])
         for p in ready:
             self.assertEqual(p["publication"]["reasons"], [])
             self.assertIsNotNone(p["tier"])
@@ -87,14 +93,25 @@ class CatalogV2ContractTest(unittest.TestCase):
             self.assertIsNone(p["links"]["docs"])
             self.assertIsNone(p["links"]["projectPage"])
 
-    def test_all_repositories_remain_personal_neonmc23_repositories(self):
-        self.assertEqual(len(self.catalog["projects"]), 14)
+    def test_repository_ownership_and_canonical_urls(self):
+        self.assertEqual(len(self.catalog["projects"]), 15)
+        personal = 0
+        external = 0
         for p in self.catalog["projects"]:
-            self.assertEqual(p["repository"]["owner"], "NeonMC23")
-            self.assertEqual(p["repository"]["ownership"], "personal")
-            self.assertIsNone(p["repository"]["upstream"])
-            self.assertEqual(p["repository"]["url"], f"https://github.com/NeonMC23/{p['repository']['name']}")
-            self.assertNotIn("DEV-VERN/", json.dumps(p["repository"]))
+            repo = p["repository"]
+            self.assertIsNone(repo["upstream"])
+            self.assertEqual(repo["url"], f"https://github.com/{repo['owner']}/{repo['name']}")
+            if p["id"] == "nullsec-phone":
+                external += 1
+                self.assertEqual(repo["owner"], "W1CHMANOW")
+                self.assertEqual(repo["ownership"], "external-user")
+                self.assertEqual(repo["url"], "https://github.com/W1CHMANOW/NullSec-Phone")
+            else:
+                personal += 1
+                self.assertEqual(repo["owner"], "NeonMC23")
+                self.assertEqual(repo["ownership"], "personal")
+                self.assertNotIn("DEV-VERN/", json.dumps(repo))
+        self.assertEqual((personal, external), (14, 1))
         # Deleted organization forks are reconciled to canonical personal repositories with documented evidence.
         for pid, name in (("vern", "VERN"), ("neosense", "NeoSense"), ("fluent", "Fluent")):
             p = self.project(self.catalog, pid)
@@ -137,12 +154,60 @@ class CatalogV2ContractTest(unittest.TestCase):
                     self.assertIn(login, text)
 
     def test_owner_only_projects_have_verified_attribution(self):
-        for pid in ("fluent", "0rbis-7b", "neosense", "flux", "lidar-hd-viewer"):
+        for pid in ("fluent", "0rbis-7b", "neosense", "flux", "lidar-hd-viewer", "neodesk"):
             p = self.project(self.catalog, pid)
             self.assertEqual(p["developers"], [{"login": "NeonMC23", "role": "owner", "representative": True}])
             self.assertEqual(p["attribution"]["status"], "verified")
             self.assertEqual(p["attribution"]["consent"], "not-required")
             self.assertTrue(p["attribution"]["evidence"])
+
+    def test_neodesk_community_classification_and_links(self):
+        p = self.project(self.catalog, "neodesk")
+        self.assertEqual(p["repository"], {
+            "owner": "NeonMC23", "name": "NeoDesk", "url": "https://github.com/NeonMC23/NeoDesk",
+            "ownership": "personal", "upstream": None,
+        })
+        self.assertEqual((p["tier"], p["order"]), ("community", 10))
+        self.assertEqual(p["category"], "web-apps")
+        self.assertEqual(p["publication"], {"status": "ready", "reasons": []})
+        self.assertEqual(p["links"], {"docs": None, "projectPage": "https://neonmc23.github.io/NeoDesk/"})
+        self.assertEqual(p["attribution"]["status"], "verified")
+        self.assertEqual(p["attribution"]["consent"], "not-required")
+        notes = " ".join(p["attribution"]["notes"])
+        self.assertIn("Community Projects editorial placement", notes)
+        self.assertIn("does not change repository ownership", notes)
+        self.assertIn("new-tab", p["editorial"]["description"])
+        self.assertIn("Vanilla HTML, CSS and JavaScript", p["editorial"]["technicalContext"])
+        self.assertNotIn("excluded", json.dumps(p["publication"]).lower())
+
+    def test_nullsec_phone_external_attribution_and_grounded_copy(self):
+        p = self.project(self.catalog, "nullsec-phone")
+        self.assertEqual(p["repository"], {
+            "owner": "W1CHMANOW", "name": "NullSec-Phone",
+            "url": "https://github.com/W1CHMANOW/NullSec-Phone",
+            "ownership": "external-user", "upstream": None,
+        })
+        self.assertEqual((p["tier"], p["order"], p["category"]), ("community", 20, "mobile"))
+        self.assertEqual(p["developers"], [
+            {"login": "W1CHMANOW", "role": "owner", "representative": True},
+            {"login": "NeonMC23", "role": "contributor", "representative": False},
+        ])
+        self.assertEqual(p["attribution"]["status"], "verified")
+        self.assertEqual(p["attribution"]["consent"], "confirmed")
+        evidence = " ".join(p["attribution"]["evidence"])
+        notes = " ".join(p["attribution"]["notes"])
+        self.assertIn("W1CHMANOW (5 contributions) and NeonMC23 (3 contributions)", evidence)
+        self.assertIn("Created by W1DEV", evidence)
+        self.assertIn("W1DEV", evidence)
+        self.assertIn("no separate external consent statement was recorded", notes)
+        self.assertIn("NeonMC23 own contributor credit", notes)
+        self.assertEqual(p["links"], {"docs": None, "projectPage": None})
+        self.assertEqual(p["publication"], {"status": "ready", "reasons": []})
+        copy = p["editorial"]["description"] + " " + p["editorial"]["technicalContext"]
+        for fact in ("Redmi Note 5A", "ugglite", "OrangeFox", "Magisk", "F-Droid", "No application source code",
+                     "no license file was present"):
+            self.assertIn(fact, copy)
+        self.assertEqual(sum(d["representative"] for d in p["developers"]), 1)
 
     def test_selected_projects_have_grounded_copy_and_only_declared_links(self):
         for p in self.catalog["projects"]:
@@ -160,13 +225,18 @@ class CatalogV2ContractTest(unittest.TestCase):
             "neosense": "https://github.com/NeonMC23/NeoSense/tree/main/docs",
             "flux": "https://github.com/NeonMC23/Flux/tree/main/docs",
         }
-        for pid in ("vern", "0rbis-7b", "lidar-hd-viewer", "flow", "neodesk", "serpantinum-studio",
-                    "neofetch-loader", "gitmesh", "webuilder"):
-            expected_docs[pid] = None
+        for p in self.catalog["projects"]:
+            expected_docs.setdefault(p["id"], None)
         self.assertEqual({p["id"]: p["links"]["docs"] for p in self.catalog["projects"]}, expected_docs)
-        self.assertTrue(all(p["links"]["projectPage"] is None for p in self.catalog["projects"]))
+        expected_pages = {
+            "vern": "https://neonmc23.github.io/VERN/",
+            "0rbis-7b": "https://neonmc23.github.io/0rbis-7B/",
+            "neodesk": "https://neonmc23.github.io/NeoDesk/",
+        }
+        for p in self.catalog["projects"]:
+            self.assertEqual(p["links"]["projectPage"], expected_pages.get(p["id"]), p["id"])
 
-    def test_approved_presentation_and_banner_style(self):
+    def test_approved_presentation_banner_style_and_server_identity(self):
         pres = self.catalog["presentation"]
         self.assertEqual(pres["hero"]["variant"], "hero-a")
         self.assertEqual(pres["sectionBannerStyle"], "banner-b")
@@ -176,10 +246,20 @@ class CatalogV2ContractTest(unittest.TestCase):
         self.assertEqual(pres["tiers"]["communityProjects"]["title"], "Community Projects")
         self.assertEqual(pres["build"]["title"], "Build with VΞRN")
         self.assertEqual(pres["explore"]["title"], "Explore VΞRN")
+        self.assertEqual([link["label"] for link in pres["explore"]["links"]],
+                         ["VΞRN website", "Discord community", "DEV-VERN GitHub", "NeonMC23"])
+        icon = pres["serverIdentity"]
+        self.assertEqual(icon["source"],
+                         "https://cdn.discordapp.com/icons/1530884809336033290/673e3a96a3305cfe7ffa4f588cb6e90e.png?size=256")
+        self.assertEqual(icon["asset"], "assets/discord-server-icon.png")
+        self.assertEqual(icon["sha256"], "f20eefd14a7a1a15a8efe05021e4825eaafa74a8b5b7936bcf0693573199431a")
+        self.assertEqual(icon["alt"], "VΞRN - NullSec Community Discord server icon")
         notes = " ".join(self.catalog["editorialNotes"])
         self.assertIn("Style B", notes)
         self.assertIn("Excluded records", notes)
         self.assertIn("Discord", notes)
+        self.assertIn("NeoDesk moves from excluded to Community Projects", notes)
+        self.assertIn("NullSec-Phone", notes)
 
     def test_discord_configuration_is_frozen(self):
         discord = self.catalog["presentation"]["discord"]
@@ -259,13 +339,14 @@ class CatalogV2ContractTest(unittest.TestCase):
         c = self.clone()
         p = self.project(c, "neosense")
         p["tier"] = "community"
-        p["order"] = 10
+        p["order"] = 30
         self.assertEqual(self.errors(c), [])
 
     def test_community_tier_accepts_external_owner_with_confirmed_consent(self):
         c = self.clone()
         p = self.project(c, "neosense")
         p["tier"] = "community"
+        p["order"] = 30
         p["repository"] = {
             "owner": "external-user", "name": "demo", "url": "https://github.com/external-user/demo",
             "ownership": "external-user", "upstream": None,
@@ -355,6 +436,14 @@ class CatalogV2ContractTest(unittest.TestCase):
         c = self.clone()
         c["presentation"]["sectionBannerStyle"] = "banner-a"
         self.assertEqual(self.errors(c), [])
+
+        c = self.clone()
+        c["presentation"]["serverIdentity"]["source"] = "https://example.org/icon.png"
+        self.assert_invalid(c, "does not match required pattern")
+
+        c = self.clone()
+        del c["presentation"]["serverIdentity"]
+        self.assert_invalid(c, "missing required field(s): serverIdentity")
 
         c = self.clone()
         c["presentation"]["explore"]["links"][0]["url"] = "http://example.org"

@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - "catalog/**"
+      - "assets/**"
       - "scripts/**"
       - "tests/**"
       - ".github/workflows/update-showcase.yml"
@@ -66,7 +67,7 @@ jobs:
       - name: Commit generated changes when outputs differ
         run: |
           set -euo pipefail
-          git add -- profile/README.md profile/assets/cards profile/assets/generated profile/assets/branding
+          git add -- profile/README.md profile/assets/cards profile/assets/generated profile/assets/branding profile/assets/nav
           if git diff --cached --quiet; then
             echo "Showcase is already up to date; nothing to commit."
             exit 0

@@ -192,13 +192,13 @@ More tools and experiments from the same ecosystem, listed in editorial order.
 
 ## Community and Links
 
-Where to find the organization, follow the work and join the VΞRN community on Discord.
+Where to find the organization, follow the work and join the VΞRN - NullSec Community Discord server.
 
 <p align="center">
   <a href="https://discord.gg/VAK8RP43a9">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="assets/generated/discord-widget-dark.svg">
-      <img src="assets/generated/discord-widget-light.svg" alt="VΞRN Community on Discord — approximately 119 members and 27 online. Discover, share, learn and build. Join at discord.gg/VAK8RP43a9." width="100%">
+      <img src="assets/generated/discord-widget-light.svg" alt="VΞRN - NullSec Community on Discord — approximately 118 members and 26 online. Discover, share, learn and build. Join at discord.gg/VAK8RP43a9." width="100%">
     </picture>
   </a>
 </p>
@@ -208,7 +208,7 @@ Where to find the organization, follow the work and join the VΞRN community on 
 | [DEV-VERN on GitHub](https://github.com/DEV-VERN) | The organization profile, its repositories and public activity. |
 | [NeonMC23 — maintainer](https://github.com/NeonMC23) | Personal GitHub account of the DEV-VERN maintainer and author of the independent projects. |
 | [VΞRN — live site](https://dev-vern.github.io/VERN/) | The published VΞRN knowledge platform, served as a static site from DEV-VERN/VERN. |
-| [VΞRN community — Discord](https://discord.gg/VAK8RP43a9) | Community chat for questions, knowledge sharing and projects in progress. |
+| [VΞRN - NullSec Community — Discord](https://discord.gg/VAK8RP43a9) | Discord community server for questions, knowledge sharing and projects in progress. |
 
 ---
 

@@ -196,7 +196,7 @@
           "type": "object",
           "additionalProperties": false,
           "description": "Custom VΞRN Discord community widget. Counts are fetched separately from the public Discord invite endpoint (approximate member and online counts); the widget degrades to an explicit neutral fallback when they are unavailable. No official Discord widget, bot, token or member-level data is used.",
-          "required": ["inviteUrl", "serverName", "eyebrow", "title", "message", "description", "callToAction"],
+          "required": ["inviteUrl", "serverName", "eyebrow", "message", "description", "callToAction"],
           "properties": {
             "inviteUrl": {
               "type": "string",
@@ -207,19 +207,13 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 80,
-              "description": "Community server name used in widget accessibility text."
+              "description": "Exact Discord server name (currently VΞRN - NullSec Community). Displayed as the widget headline and used in the SVG and README accessible title, description and alt text. Do not use the VΞRN ecosystem label as the server name."
             },
             "eyebrow": {
               "type": "string",
               "minLength": 1,
               "maxLength": 40,
-              "description": "Small uppercase label above the widget title."
-            },
-            "title": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 40,
-              "description": "Community identity shown as the widget's main title."
+              "description": "Small uppercase label above the server name; carries the VΞRN ecosystem context (VΞRN ON DISCORD)."
             },
             "message": {
               "type": "string",

@@ -36,14 +36,13 @@
       },
       "community": {
         "title": "Community and Links",
-        "description": "Where to find the organization, follow the work and join the VΞRN community on Discord."
+        "description": "Where to find the organization, follow the work and join the VΞRN - NullSec Community Discord server."
       }
     },
     "discord": {
       "inviteUrl": "https://discord.gg/VAK8RP43a9",
       "serverName": "VΞRN - NullSec Community",
-      "eyebrow": "VΞRN COMMUNITY · DISCORD",
-      "title": "VΞRN Community",
+      "eyebrow": "VΞRN ON DISCORD",
       "message": "Discover, share, learn and build.",
       "description": "Ask questions, share what you are learning and find people to build with.",
       "callToAction": "Join the Discord"
@@ -65,9 +64,9 @@
         "description": "The published VΞRN knowledge platform, served as a static site from DEV-VERN/VERN."
       },
       {
-        "label": "VΞRN community — Discord",
+        "label": "VΞRN - NullSec Community — Discord",
         "url": "https://discord.gg/VAK8RP43a9",
-        "description": "Community chat for questions, knowledge sharing and projects in progress."
+        "description": "Discord community server for questions, knowledge sharing and projects in progress."
       }
     ],
     "footer": "VΞRN · DEV-VERN — generated from the showcase catalog, public GitHub metadata and Discord invite counts. Edit catalog/projects.json instead of this file."

@@ -57,7 +57,7 @@ DISCORD_TIMEOUT = 8.0
 DISCORD_MAX_ATTEMPTS = 2
 DISCORD_INVITE_RE = re.compile(r"^https://discord\.(?:gg|com/invite)/([A-Za-z0-9-]+)$")
 DISCORD_WIDGET_WIDTH = 1000
-DISCORD_WIDGET_HEIGHT = 236
+DISCORD_WIDGET_HEIGHT = 240
 
 FONT_SANS = "Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"
 FONT_MONO = "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
@@ -561,7 +561,7 @@ def validate_catalog(catalog: Any, root: Path, errors: list[str]) -> None:
         discord = pres.get("discord")
         if _check_object_keys(
             discord,
-            ("inviteUrl", "serverName", "eyebrow", "title", "message", "description", "callToAction"),
+            ("inviteUrl", "serverName", "eyebrow", "message", "description", "callToAction"),
             (),
             "presentation.discord",
             errors,
@@ -583,7 +583,6 @@ def validate_catalog(catalog: Any, root: Path, errors: list[str]) -> None:
                     )
             _check_string(discord.get("serverName"), "presentation.discord.serverName", errors, max_len=80)
             _check_string(discord.get("eyebrow"), "presentation.discord.eyebrow", errors, max_len=40)
-            _check_string(discord.get("title"), "presentation.discord.title", errors, max_len=40)
             _check_string(discord.get("message"), "presentation.discord.message", errors, max_len=90)
             _check_string(discord.get("description"), "presentation.discord.description", errors, max_len=160)
             _check_string(discord.get("callToAction"), "presentation.discord.callToAction", errors, max_len=40)
@@ -1785,13 +1784,14 @@ def render_discord_widget(
     config: Mapping[str, Any],
     theme_name: str,
 ) -> str:
-    """Render the VΞRN Discord community widget (1000 × 236 SVG).
+    """Render the Discord community widget (1000 × 240 SVG).
 
-    The widget shows identity, an invitation, the short community message,
-    approximate member/online counts and a clear invite call to action. When
-    counts are unavailable it renders an explicit neutral fallback while keeping
-    the invitation fully usable. It never embeds scripts, iframes or external
-    resources.
+    The headline is the exact Discord server name from ``config['serverName']``
+    (the eyebrow carries the VΞRN ecosystem context), followed by the short
+    community message and invitation copy. Approximate member/online counts and
+    a clear invite call to action sit on the right. When counts are unavailable
+    the widget renders an explicit neutral fallback while keeping the invitation
+    fully usable. It never embeds scripts, iframes or external resources.
     """
     pal = DISCORD_WIDGET_THEMES[theme_name]
     accent = ACCENTS["pink"][0 if theme_name == "dark" else 1]
@@ -1806,17 +1806,22 @@ def render_discord_widget(
         f'<rect x="40" y="37" width="22" height="2.5" rx="1.25" fill="{accent}"/>',
     ]
 
-    # Left: VΞRN identity, invitation, community message.
+    # Left: VΞRN ecosystem context (eyebrow), exact Discord server name
+    # (headline), community message and supporting invitation copy.
+    server_name = str(config["serverName"])
     eyebrow = ellipsize(str(config["eyebrow"]).upper(), 520, 11.5, "600", mono=True, letter_spacing=1.8)
     elements.append(text_el(74, 44, esc(eyebrow), 11.5, pal["muted"], weight="600", mono=True, ls=1.8))
-    title = ellipsize(str(config["title"]), 552, 42, "700", letter_spacing=-0.8)
-    elements.append(text_el(40, 100, esc(title), 42, pal["ink"], weight="700", ls=-0.8))
+    title_size = 40.0
+    while title_size > 26 and estimate_text_width(server_name, title_size, "700", letter_spacing=-0.8) > 552:
+        title_size -= 2.0
+    headline = ellipsize(server_name, 552, title_size, "700", letter_spacing=-0.8)
+    elements.append(text_el(40, 102, esc(headline), title_size, pal["ink"], weight="700", ls=-0.8))
     message = ellipsize(str(config["message"]), 552, 21, "600", letter_spacing=-0.2)
-    elements.append(text_el(40, 133, esc(message), 21, pal["ink"], weight="600", ls=-0.2))
+    elements.append(text_el(40, 137, esc(message), 21, pal["ink"], weight="600", ls=-0.2))
     for index, line in enumerate(wrap_text(str(config["description"]), 552, 14.5, 2)):
-        elements.append(text_el(40, 161 + index * 18, esc(line), 14.5, pal["muted"]))
+        elements.append(text_el(40, 165 + index * 18, esc(line), 14.5, pal["muted"]))
 
-    elements.append(f'<line x1="628" y1="38" x2="628" y2="188" stroke="{pal["rule"]}" stroke-width="1"/>')
+    elements.append(f'<line x1="628" y1="38" x2="628" y2="192" stroke="{pal["rule"]}" stroke-width="1"/>')
 
     # Right: approximate counts (or neutral fallback) + invite call to action.
     if ok:
@@ -1842,23 +1847,31 @@ def render_discord_widget(
     else:
         elements.append(text_el(660, 46, "COMMUNITY COUNTS", 10.5, pal["faint"], weight="600", mono=True, ls=1.5))
         fallback_title = ellipsize("Temporarily unavailable", 300, 22, "600", letter_spacing=-0.2)
-        elements.append(text_el(660, 82, esc(fallback_title), 22, pal["ink"], weight="600", ls=-0.2))
+        elements.append(text_el(660, 84, esc(fallback_title), 22, pal["ink"], weight="600", ls=-0.2))
         fallback_line = ellipsize("Approximate counts unavailable right now.", 300, 13.2, "regular")
-        elements.append(text_el(660, 103, esc(fallback_line), 13.2, pal["muted"]))
+        elements.append(text_el(660, 105, esc(fallback_line), 13.2, pal["muted"]))
         footnote = "COMMUNITY COUNTS TEMPORARILY UNAVAILABLE · THE DISCORD INVITE STILL WORKS"
         counts_description = "Approximate community counts are temporarily unavailable."
 
-    elements.append(f'<line x1="660" y1="114" x2="960" y2="114" stroke="{pal["rule"]}" stroke-width="1"/>')
+    elements.append(f'<line x1="660" y1="116" x2="960" y2="116" stroke="{pal["rule"]}" stroke-width="1"/>')
     cta = ellipsize(str(config["callToAction"]), 250, 18, "700", letter_spacing=-0.1)
     elements.append(
-        text_el(660, 148, f'{esc(cta)} <tspan fill="{accent}">→</tspan>', 18, accent, weight="700", ls=-0.1)
+        text_el(660, 150, f'{esc(cta)} <tspan fill="{accent}">→</tspan>', 18, accent, weight="700", ls=-0.1)
     )
-    elements.append(text_el(660, 172, esc(display_invite), 11, pal["muted"], weight="500", mono=True, ls=0.2))
-    elements.append(text_el(40, 216, esc(footnote), 9.5, pal["faint"], weight="600", mono=True, ls=1.2))
+    elements.append(text_el(660, 174, esc(display_invite), 11, pal["muted"], weight="500", mono=True, ls=0.2))
+    elements.append(text_el(40, 220, esc(footnote), 9.5, pal["faint"], weight="600", mono=True, ls=1.2))
+    # Restrained NullSec heritage colophon (the exact server name already
+    # includes "NullSec Community"; this is a quiet historical mark, not a brand).
+    elements.append(
+        f'<text x="960" y="220" text-anchor="end" font-family="{FONT_MONO}" font-size="9.5" '
+        'font-weight="600" letter-spacing="1.2">'
+        f'<tspan fill="{accent}" font-size="12">ø</tspan>'
+        f'<tspan dx="8" fill="{pal["faint"]}">NULLSEC HERITAGE</tspan></text>'
+    )
 
-    title_attr = f"{config['title']} — VΞRN Discord community widget"
+    title_attr = f"{server_name} — Discord community widget"
     desc_attr = (
-        f"{config['title']} ({config['serverName']}) on Discord. {counts_description} "
+        f"{server_name} on Discord. {counts_description} "
         f"{config['message']} {config['description']} Join at {display_invite}."
     )
     return (
@@ -2054,14 +2067,15 @@ def render_readme(catalog: Mapping[str, Any], discord: Mapping[str, Any] | None 
         out.extend([f"## {sec['title']}", "", sec["description"].strip(), ""])
         invite_url = str(discord_config["inviteUrl"])
         display_invite = invite_url.removeprefix("https://")
+        server_name = str(discord_config["serverName"])
         if discord_state["status"] == "ok":
             widget_alt = (
-                f"{discord_config['title']} on Discord — approximately {discord_state['members']:,} members and "
+                f"{server_name} on Discord — approximately {discord_state['members']:,} members and "
                 f"{discord_state['online']:,} online. {discord_config['message']} Join at {display_invite}."
             )
         else:
             widget_alt = (
-                f"{discord_config['title']} on Discord — {discord_config['message']} Community counts are "
+                f"{server_name} on Discord — {discord_config['message']} Community counts are "
                 f"temporarily unavailable. Join at {display_invite}."
             )
         widget = _picture(

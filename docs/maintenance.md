@@ -63,7 +63,9 @@ Rules enforced by the generator on every run:
   generation or fail the scheduled workflow, including under `--strict`.
 - **Missing values are not zero.** GitHub's `0` stars is rendered as `0`; an unreported value is rendered as `—`.
   An empty license is rendered as `None`; an unavailable repository renders `—` and an unavailable notice.
-  Discord counts use a `~` prefix and "APPROX." labels and never appear as exact or real-time values.
+  Discord counts are displayed naturally (for example `29 online · 118 members`) with one discreet footnote that
+  they are approximate and may not be real-time; they are never presented as exact or real-time values, and are
+  not repeated with `~` prefixes or `APPROX.` labels.
 
 ### Current ownership audit (2026-12-23)
 

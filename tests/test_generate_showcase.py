@@ -797,35 +797,66 @@ class DiscordCommunityTest(WorkspaceCase):
 
     # --- widget rendering ------------------------------------------------ #
 
-    def test_widget_renders_approximate_counts_in_both_themes(self):
+    def test_widget_renders_presence_counts_in_both_themes(self):
         state = {"status": "ok", "members": 119, "online": 27}
         server = self.CONFIG["serverName"]
         svgs = {}
-        for theme, panel in (("light", "#F7F6F3"), ("dark", "#161616")):
+        for theme, panel, green, blurple in (
+            ("light", "#F7F6F3", "#1F9D55", "#5865F2"),
+            ("dark", "#161616", "#2DC770", "#5865F2"),
+        ):
             svg = gs.render_discord_widget(state, self.CONFIG, theme)
             svgs[theme] = svg
             root = ET.fromstring(svg)
             self.assertTrue(root.tag.endswith("svg"))
-            self.assertEqual((root.attrib["width"], root.attrib["height"]), ("1000", "240"))
+            self.assertEqual((root.attrib["width"], root.attrib["height"]), ("1000", "276"))
             self.assertEqual(len(list(root.iter("{http://www.w3.org/2000/svg}title"))), 1)
             self.assertEqual(len(list(root.iter("{http://www.w3.org/2000/svg}desc"))), 1)
             for expected in (
-                server, "VΞRN ON DISCORD", "Discover, share, learn and build.", "~119", "~27",
-                "APPROX. MEMBERS", "APPROX. ONLINE", "Join the Discord", "discord.gg/VAK8RP43a9",
-                "APPROXIMATE COUNTS FROM THE PUBLIC DISCORD INVITE · NOT REAL-TIME",
-                "NULLSEC HERITAGE", "ø", panel,
+                server, "VΞRN ON DISCORD", "Discover, share, learn and build.",
+                ">27</tspan>", ">119</tspan>", ">online</tspan>", ">members</tspan>",
+                "Join Server", "discord.gg/VAK8RP43a9",
+                "Counts are approximate and may not be real-time.",
+                "NULLSEC HERITAGE", "ø", panel, green, blurple, 'id="dw-strip"', 'id="dw-icon"',
             ):
                 self.assertIn(expected, svg)
             self.assertIn(f">{server}</text>", svg)  # exact server name is the visual headline
             self.assertIn(f'<title id="dw-title">{server} — Discord community widget</title>', svg)
             self.assertIn(f'<desc id="dw-desc">{server} on Discord.', svg)
             self.assertNotIn("VΞRN Community", svg)  # never use the ecosystem alias as the server name
-            self.assertNotIn("Temporarily unavailable", svg)
+            # Counts read naturally: one discreet footnote, no repeated "~"/"APPROX." clutter.
+            self.assertNotIn("~", svg)
+            self.assertNotIn("APPROX.", svg)
+            self.assertNotIn("APPROXIMATE COUNTS", svg)
+            self.assertEqual(svg.count("Counts are approximate and may not be real-time."), 1)
+            self.assertNotIn("temporarily unavailable", svg)
             self.assertNotIn("<script", svg)
             self.assertNotIn("<iframe", svg)
             self.assertNotIn("https://", svg)  # no external resources or links embedded in the image
             self.assertNotIn("http://", svg.replace('xmlns="http://www.w3.org/2000/svg"', ""))
         self.assertNotEqual(svgs["light"], svgs["dark"])
+
+    def test_widget_uses_discord_inspired_status_and_invite_cues(self):
+        ok = gs.render_discord_widget({"status": "ok", "members": 118, "online": 29}, self.CONFIG, "light")
+        # Green online indicator appears on the server icon and beside the presence counts.
+        self.assertEqual(ok.count('fill="#1F9D55"'), 2)
+        # Recognizable blurple "Join Server" action and restrained Discord-inspired accents.
+        self.assertIn('<rect x="760" y="82" width="200" height="48" rx="12" fill="#5865F2"/>', ok)
+        self.assertIn('>Join Server <tspan dx="8">→</tspan>', ok)
+        self.assertIn('id="dw-strip"', ok)  # pink → violet → blurple accent strip
+        self.assertIn('id="dw-icon"', ok)   # custom ø server icon tile
+        self.assertEqual(ok.count("Counts are approximate and may not be real-time."), 1)
+        self.assertNotIn("~", ok)
+        self.assertNotIn("APPROX", ok)
+
+        fallback = gs.render_discord_widget(
+            {"status": "unavailable", "reason": "timeout"}, self.CONFIG, "light"
+        )
+        # No fake green online indicator or numbers when counts are unavailable; action stays usable.
+        self.assertNotIn("#1F9D55", fallback)
+        self.assertIn("Community counts temporarily unavailable", fallback)
+        self.assertIn("Counts are approximate and may not be real-time.", fallback)
+        self.assertIn('<rect x="760" y="82" width="200" height="48" rx="12" fill="#5865F2"/>', fallback)
 
     def test_widget_fallback_is_explicit_and_still_invites(self):
         states = (
@@ -839,15 +870,21 @@ class DiscordCommunityTest(WorkspaceCase):
                 svg = gs.render_discord_widget(state, self.CONFIG, theme)
                 ET.fromstring(svg)
                 for expected in (
-                    server, "VΞRN ON DISCORD", "Discover, share, learn and build.", "Temporarily unavailable",
-                    "Approximate counts unavailable right now.", "COMMUNITY COUNTS TEMPORARILY UNAVAILABLE",
-                    "THE DISCORD INVITE STILL WORKS", "Join the Discord", "discord.gg/VAK8RP43a9",
-                    "NULLSEC HERITAGE",
+                    server, "VΞRN ON DISCORD", "Discover, share, learn and build.",
+                    "Community counts temporarily unavailable",
+                    "Counts are approximate and may not be real-time.",
+                    "Join Server", "discord.gg/VAK8RP43a9", "NULLSEC HERITAGE",
                 ):
                     self.assertIn(expected, svg)
                 self.assertNotIn("VΞRN Community", svg)
-                self.assertNotIn("~119", svg)
-                self.assertNotIn("APPROX. MEMBERS", svg)
+                self.assertNotIn("~", svg)
+                self.assertNotIn("APPROX.", svg)
+                self.assertNotIn(">119</tspan>", svg)
+                self.assertNotIn(">27</tspan>", svg)
+                self.assertNotIn(" online</tspan>", svg)
+                self.assertNotIn(" members</tspan>", svg)
+                # No green online-status indicator when counts are unavailable.
+                self.assertNotIn(gs.DISCORD_WIDGET_THEMES[theme]["green"], svg)
 
     def test_widget_identity_is_confirmed_server_name_everywhere(self):
         server = "VΞRN - NullSec Community"
@@ -877,8 +914,10 @@ class DiscordCommunityTest(WorkspaceCase):
         state = {"status": "ok", "members": 1_234_567, "online": 123_456}
         svg = gs.render_discord_widget(state, self.CONFIG, "dark")
         ET.fromstring(svg)
-        self.assertIn("~1,234,567", svg)
-        self.assertIn("~123,456", svg)
+        self.assertIn(">123,456</tspan>", svg)
+        self.assertIn(">1,234,567</tspan>", svg)
+        self.assertNotIn("~", svg)
+        self.assertIn("Counts are approximate and may not be real-time.", svg)
 
     # --- offline + pipeline behavior ------------------------------------- #
 
@@ -894,8 +933,10 @@ class DiscordCommunityTest(WorkspaceCase):
             self.assertEqual(self.run_generate(root), gs.EXIT_OK)
         light = (root / "profile/assets/generated/discord-widget-light.svg").read_text(encoding="utf-8")
         dark = (root / "profile/assets/generated/discord-widget-dark.svg").read_text(encoding="utf-8")
-        self.assertIn("~119", light)
-        self.assertIn("~27", dark)
+        self.assertIn(">119</tspan>", light)
+        self.assertIn(">27</tspan>", dark)
+        self.assertNotIn("~", light)
+        self.assertNotIn("~", dark)
         readme = (root / "profile/README.md").read_text(encoding="utf-8")
         self.assertIn("VΞRN - NullSec Community on Discord — approximately 119 members and 27 online", readme)
         self.assertNotIn("VΞRN Community on Discord", readme)
@@ -922,8 +963,10 @@ class DiscordCommunityTest(WorkspaceCase):
                                        side_effect=AssertionError("offline must not use network")):
                     self.assertEqual(self.run_generate(root), gs.EXIT_OK)
                 svg = (root / "profile/assets/generated/discord-widget-light.svg").read_text(encoding="utf-8")
-                self.assertIn("Temporarily unavailable", svg)
+                self.assertIn("Community counts temporarily unavailable", svg)
                 self.assertNotIn("~", svg)  # no numeric count values in the fallback
+                self.assertNotIn(gs.DISCORD_WIDGET_THEMES["light"]["green"], svg)  # no fake online dot
+                self.assertIn("Counts are approximate and may not be real-time.", svg)
                 readme = (root / "profile/README.md").read_text(encoding="utf-8")
                 self.assertIn("VΞRN - NullSec Community on Discord — Discover, share, learn and build. "
                               "Community counts are temporarily unavailable", readme)
@@ -941,8 +984,10 @@ class DiscordCommunityTest(WorkspaceCase):
         self.assertEqual(len(discord_transport.calls), 1)
         self.assertNotIn("Authorization", discord_transport.calls[0]["headers"])
         svg = (root / "profile/assets/generated/discord-widget-dark.svg").read_text(encoding="utf-8")
-        self.assertIn("~119", svg)
-        self.assertIn("~27", svg)
+        self.assertIn(">119</tspan>", svg)
+        self.assertIn(">27</tspan>", svg)
+        self.assertNotIn("~", svg)
+        self.assertIn("Join Server", svg)
         readme = (root / "profile/README.md").read_text(encoding="utf-8")
         self.assertIn("approximately 119 members and 27 online", readme)
         snapshot = json.loads((root / gs.METADATA_PATH).read_text(encoding="utf-8"))
@@ -959,9 +1004,11 @@ class DiscordCommunityTest(WorkspaceCase):
         self.assertEqual(len(failing.calls), 1)
         self.assertIn("Discord community counts unavailable (http_error)", stderr.getvalue())
         svg = (root / "profile/assets/generated/discord-widget-light.svg").read_text(encoding="utf-8")
-        self.assertIn("Temporarily unavailable", svg)
-        self.assertIn("THE DISCORD INVITE STILL WORKS", svg)
+        self.assertIn("Community counts temporarily unavailable", svg)
+        self.assertIn("Counts are approximate and may not be real-time.", svg)
+        self.assertIn("Join Server", svg)
         self.assertNotIn("~119", svg)
+        self.assertNotIn(gs.DISCORD_WIDGET_THEMES["light"]["green"], svg)  # no fake online dot
         readme = (root / "profile/README.md").read_text(encoding="utf-8")
         self.assertIn("Community counts are temporarily unavailable", readme)
         self.assertIn('href="https://discord.gg/VAK8RP43a9"', readme)

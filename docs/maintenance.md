@@ -141,8 +141,16 @@ optional card banners. They never change the repository URL, owner, or ownership
 ### Discord community widget (`presentation.discord`)
 
 Required object in the catalog; generated into `profile/assets/generated/discord-widget-light.svg` and
-`discord-widget-dark.svg` (1000 × 240 each) and placed in the **Community and Links** section, wrapped in a link to
+`discord-widget-dark.svg` (1000 × 276 each) and placed in the **Community and Links** section, wrapped in a link to
 `inviteUrl` (no iframe, script or external widget service).
+
+**Visual language.** A custom Discord-inspired server card in VΞRN's editorial palette: a restrained pink → violet
+→ blurple accent strip, a `ø` server-icon tile with a green online-status dot, the exact server name as headline,
+prominent natural counts with a green online indicator (`29 online · 118 members`), a blurple **Join Server**
+button with the invite label beneath it, and one discreet footer note: `Counts are approximate and may not be
+real-time.` Counts are not prefixed with `~` and are not repeated as `APPROX.` labels. In the neutral fallback the
+green status dot is replaced by a hollow neutral indicator and `Community counts temporarily unavailable`; no
+numbers or fake online indicator are shown.
 
 `serverName` is the single source of truth for the Discord server identity — there is intentionally **no separate
 `title` field**. The headline in both SVGs is the exact server name (`VΞRN - NullSec Community`), reused in the
@@ -157,15 +165,15 @@ reference without introducing a second brand. Do not present the ecosystem label
 | `eyebrow` | Small uppercase label above the server name carrying ecosystem context (`VΞRN ON DISCORD`). |
 | `message` | Short community message (`Discover, share, learn and build.`). |
 | `description` | One or two quiet supporting lines inviting participation. |
-| `callToAction` | Invite label shown with an arrow inside the widget (`Join the Discord`). Do not put counts in this copy; counts are automatic. |
+| `callToAction` | Invite button label shown with an arrow inside the blurple button (`Join Server`). Do not put counts in this copy; counts are automatic. |
 
 **Data refresh and fallback.** Online runs fetch the invite endpoint once (8 s timeout, up to 2 attempts for
 transient 429/5xx/network errors, 1 s pause; no Authorization header) and store only the aggregate counts in
 `metadata.json` under `discord`. Offline runs reuse the snapshot's `discord` section and never touch the network.
-When counts are unavailable the widget keeps its identity, message, invitation call to action and invite URL, and
-explicitly shows `Temporarily unavailable` / `COMMUNITY COUNTS TEMPORARILY UNAVAILABLE · THE DISCORD INVITE STILL
-WORKS` instead of numbers. The README `alt` text switches to a matching neutral description. `--strict` applies to
-GitHub repositories only; Discord unavailability still exits `0`.
+When counts are unavailable the widget keeps its identity, message, Join Server action and invite URL, replaces
+the green online indicator and numbers with a neutral hollow indicator and `Community counts temporarily
+unavailable`, and keeps the single discreet approximate-counts note. The README `alt` text switches to a matching
+neutral description. `--strict` applies to GitHub repositories only; Discord unavailability still exits `0`.
 
 ---
 
@@ -327,9 +335,9 @@ python3 scripts/generate_showcase.py --strict
   `--strict` unavailable repository · `2` GitHub metadata/network/rate-limit failure or missing offline snapshot.
   A Discord invite failure never changes the exit code; it is recorded as `unavailable` and rendered as the
   neutral fallback widget.
-- **Tests:** `python3 -m unittest discover -s tests -v` (67 tests, stdlib only, fully offline). Set
+- **Tests:** `python3 -m unittest discover -s tests -v` (68 tests, stdlib only, fully offline). Set
   `SHOWCASE_DEFER_COMMITTED_CHECKS=1` to skip only the three committed-artifact checks (used before
-  regeneration in CI): `SHOWCASE_DEFER_COMMITTED_CHECKS=1 python3 -m unittest discover -s tests -v` → 64 pass,
+  regeneration in CI): `SHOWCASE_DEFER_COMMITTED_CHECKS=1 python3 -m unittest discover -s tests -v` → 65 pass,
   3 skipped. All other tests use synthetic fixtures or temporary workspaces and do not depend on the committed
   generated files being current, so catalog-only edits (add, remove, reorder, recategorize, feature) still pass
   the pre-regeneration gate and reach regeneration. Discord tests cover valid responses, retries, HTTP/network
@@ -496,8 +504,8 @@ content copies are needed.
 | JSON Schema conformance of `projects.json` | **Locally tested** | Validated with `jsonschema` 4.26 (`Draft202012Validator.check_schema` + `iter_errors`) in an ephemeral environment: schema valid, catalog valid, negative control rejected. Not a runtime dependency |
 | Repository ownership + URL correctness | **Implemented and tested** | URL must equal `https://github.com/<owner>/<name>`; owner type, fork and parent cross-checked against metadata; mismatch tests |
 | GitHub API integration | **Locally tested (live, read-only)** | 14 repositories fetched with 17 requests on 2026-12-23; language fallback via `/languages`; fake-transport tests cover 404, 5xx retry, network failure, primary and secondary rate limits |
-| Discord community data | **Implemented and locally tested; live endpoint verified** | Public invite endpoint (`GET /api/v10/invites/VAK8RP43a9?with_counts=true`) returned aggregate approximate counts (118 members, 26 online at latest verification) and confirmed the guild name `VΞRN - NullSec Community`. `DiscordCommunityTest` covers valid responses, both invite URL forms, transient retry, HTTP/network failures, malformed JSON, missing/invalid counts, and verifies no `Authorization` header is sent to Discord. Official widget/`widget.json` are never used. |
-| Discord widget rendering + offline determinism | **Locally tested** | 1000×240 light/dark SVGs validate as XML/SVG with counts or the explicit neutral fallback, no scripts/iframes/external URLs; the exact server name is the headline, SVG `<title>`/`<desc>` and README alt text, and the obsolete `VΞRN Community` alias is absent. Offline generation uses snapshot `discord` with network blocked; fallback verified for unavailable and missing snapshot data. |
+| Discord community data | **Implemented and locally tested; live endpoint verified** | Public invite endpoint (`GET /api/v10/invites/VAK8RP43a9?with_counts=true`) returned aggregate approximate counts (118 members, 29 online at latest verification) and confirmed the guild name `VΞRN - NullSec Community`. `DiscordCommunityTest` covers valid responses, both invite URL forms, transient retry, HTTP/network failures, malformed JSON, missing/invalid counts, and verifies no `Authorization` header is sent to Discord. Official widget/`widget.json` are never used. |
+| Discord widget rendering + offline determinism | **Locally tested** | 1000×276 light/dark Discord-inspired server cards validate as XML/SVG with natural counts (`29 online · 118 members`), one discreet approximate-counts footnote, green online indicators, blurple Join Server button and pink→violet→blurple accents, no `~`/`APPROX.` clutter, and no scripts/iframes/external URLs. The exact server name is the headline, SVG `<title>`/`<desc>` and README alt text, and the obsolete `VΞRN Community` alias is absent. Offline generation uses snapshot `discord` with network blocked; fallback removes the green indicator/numbers for a neutral hollow mark and `Community counts temporarily unavailable`. |
 | Deterministic output | **Locally tested** | `build_outputs` identical across calls; committed files byte-identical to rebuild; second run writes 0 files; `--offline --check` passes |
 | Clean-workspace reproducibility | **Locally tested** | A sources-only copy (no `profile/`) regenerated with the live API produced a `profile/` tree byte-identical to this workspace; tests passed in the copy; second offline run wrote 0 files |
 | Renamed/deleted/private/unavailable handling | **Locally tested** | 404 snapshot tests produce placeholder cards, dashes, warnings; `--strict` writes nothing; transient failures exit 2 without touching outputs |
@@ -505,7 +513,7 @@ content copies are needed.
 | SVG visual review | **Locally tested** | Rasterised with `rsvg-convert` and inspected in dark/light themes at display width (480 px cards; 1000 px Discord widget plus a 480 px scaled preview) |
 | GitHub Markdown/SVG constraints | **Validated against GitHub's GFM API** | `scripts/verify_showcase.py --github` calls `POST /markdown` (context `DEV-VERN/.github`): 17 `<picture>`, 17 `<source>`, 17 `<img>`, 4 tables preserved; GitHub wraps each in `<themed-picture>` / `<markdown-accessiblity-table>` |
 | Relative asset path resolution on an org profile | **Verified live for prior assets** | Live page rewrites relative `profile/` assets to `/DEV-VERN/.github/raw/main/profile/…`; re-confirm the new Discord widget assets on the live org page after pushing this change |
-| GitHub Actions workflow | **Implemented; YAML parsed with PyYAML; `actionlint` 1.7.12 passes; ordering covered by `WorkflowContractTest`; executed on GitHub for prior publication** | Pinned action commits verified via `git ls-remote`; pre-regeneration mode (`SHOWCASE_DEFER_COMMITTED_CHECKS=1` → 64 passed, 3 skipped) and all command steps run locally; a new push run validates the Discord widget refresh path on GitHub |
+| GitHub Actions workflow | **Implemented; YAML parsed with PyYAML; `actionlint` 1.7.12 passes; ordering covered by `WorkflowContractTest`; executed on GitHub for prior publication** | Pinned action commits verified via `git ls-remote`; pre-regeneration mode (`SHOWCASE_DEFER_COMMITTED_CHECKS=1` → 65 passed, 3 skipped) and all command steps run locally; a new push run validates the Discord widget refresh path on GitHub |
 | Automated commit loop protection | **Verified on GitHub for prior publication** | Uses `GITHUB_TOKEN` (pushes do not trigger new workflow runs) + concurrency group + staged-diff check; re-confirm on the widget push run |
 | Live org profile rendering | **Verified live for the prior commit; verify the widget after this push** | https://github.com/DEV-VERN serves the generated profile and relative assets; confirm the rendered Discord widget, light/dark sources and invite link on the live org page after pushing |
 | Camo image proxy behaviour for `github.com`-served SVGs | **Not validated** | Expected to work as standard repository-relative images; confirm after publishing |
@@ -557,7 +565,7 @@ estimates; previews here rendered with DejaVu fallback fonts, which are wider th
 | `warning: <repo>: repository is unavailable` | Deleted, renamed, private or not visible to the token | Fix the catalog entry or remove the project; use `--strict` to make this fatal |
 | `Check failed: … generated file(s) differ` | Catalog, scripts or snapshot changed without regenerating, or generated files were hand-edited | Regenerate and commit the results; never hand-edit generated files |
 | Offline run says snapshot missing | Fresh clone without `profile/assets/generated/metadata.json` or deleted bundle | Run once online to recreate it |
-| Discord widget shows “Temporarily unavailable” | Invite endpoint timed out, returned an HTTP error, or returned malformed/missing counts | Check `discord.reason` (and `http_status`) in `profile/assets/generated/metadata.json`, confirm the invite is still public, then run an online generation. The widget intentionally keeps its invite link and neutral fallback; no GitHub token or Discord widget setting is required |
+| Discord widget shows “Community counts temporarily unavailable” | Invite endpoint timed out, returned an HTTP error, or returned malformed/missing counts | Check `discord.reason` (and `http_status`) in `profile/assets/generated/metadata.json`, confirm the invite is still public, then run an online generation. The widget intentionally keeps its Join Server action and invite link with a neutral hollow indicator; no GitHub token or Discord widget setting is required |
 | Discord widget shows an old approximate count | Counts are refreshed snapshots, not real-time | Run the generator or wait for the scheduled workflow; counts change only when the generated snapshot changes |
 | Action fails at `git push` with 403 | Workflow permissions read-only, branch protection, or org policy | See "Manual configuration required after publication" |
 | Action skipped/disabled | Scheduled workflows disabled after 60 days of inactivity, or Actions disabled | Re-enable from the Actions tab; check repository Actions settings |

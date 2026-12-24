@@ -1,150 +1,158 @@
 # DEV-VERN Showcase
 
 Source project for the **DEV-VERN** organization profile ([github.com/DEV-VERN](https://github.com/DEV-VERN)).
-It turns one declarative catalog and public GitHub metadata into a designed organization page:
-a native GitHub README plus custom, theme-aware SVG project cards.
+One declarative Catalog v2 source plus public GitHub metadata generates a native GitHub profile README and an
+approved, self-contained SVG visual system.
 
-> **Two READMEs, two jobs.**
-> This file documents the showcase project itself.
-> The generated organization profile — the page shown on the DEV-VERN GitHub organization — is
-> [`profile/README.md`](profile/README.md). Never edit that file by hand; edit `catalog/projects.json` and regenerate.
+> **Two READMEs, two jobs.** This file documents the showcase project itself. The generated organization profile
+> is [`profile/README.md`](profile/README.md) (published as `DEV-VERN/.github/profile/README.md`). Never edit that
+> file or the generated assets by hand — edit `catalog/projects.json` and regenerate.
 
 ## At a glance
 
 | | |
 | --- | --- |
-| Catalogued projects | 14 (6 featured, 8 additional) |
-| Ownership | 3 organization-owned (`DEV-VERN`) · 11 personal (`NeonMC23`) · 0 external |
-| Upstream ownership classes | `organization`, `personal`, `external-user`, `external-org` are all supported and validated |
-| Categories | 5 |
+| Catalog format | **Catalog v2** (`version: 2`) with ownership decoupled from editorial tier |
+| Catalogued records | 14 — all factual `personal` repositories owned by `NeonMC23` |
+| Published projects | **8 ready** — 4 Featured + 4 Community Highlights; **0 Community Projects** |
+| Excluded internal records | 6 — retained in the catalog only, never fetched, rendered or published |
+| Featured | VΞRN, forgeCORE, RAMforge, Fluent |
+| Community Highlights | 0rbis-7B, NeoSense, Flux, LiDAR-HD-Viewer |
+| Excluded from showcase | Flow, NeoDesk, Serpantinum-Studio, NeoFetch-Loader, GitMesh, WeBuilder |
+| Visual system | **Hero A — Quiet Wordmark** · **Family B** cards (desktop + narrow, light + dark) · **Banner Style B — Typographic Rule** · GitHub Linguist colour dots |
 | Runtime dependencies | None — Python 3.10+ standard library only |
-| Automation | GitHub Actions: daily schedule, manual run, and runs on catalog/script changes |
-| Publication target | `DEV-VERN/.github` → `profile/README.md` + `profile/assets/**` |
-| Discord community widget | Compact, minimal light/dark Discord component in **Community and Links** for **VΞRN - NullSec Community**; genuine Discord icon on a Blurple tile, natural approximate member/online counts with one green online dot, the sentence “Discover, share, learn and build.”, a small Blurple Join Server action, one discreet footnote, and an explicit neutral fallback when counts cannot be retrieved |
-| Publication state | **Not published.** `DEV-VERN/.github` did not exist at discovery and no remote is configured. |
+| Generated outputs | 60 files: 58 SVGs, `profile/README.md`, deterministic `metadata.json` |
+| Publication target | `DEV-VERN/.github` → `profile/README.md`, `profile/assets/**`, maintenance tooling |
+| Discord community widget | Frozen, byte-identical component in **Build with VΞRN**: light SHA-256 `ceb1a764…ff1`, dark SHA-256 `aa9f3a9e…167` |
+| Publication state | **Published** to `DEV-VERN/.github` on `main`; the scheduled or manual workflow refreshes generated outputs |
 
 ## How it works
 
 ```
-catalog/projects.json  ──►  scripts/generate_showcase.py  ──►  profile/README.md
-  (editorial source of truth)        │                           profile/assets/branding/*.svg
-                                    │  GET /repos/{owner}/{repo} profile/assets/cards/*.svg
-                                    ▼  (public metadata only)     profile/assets/generated/*.svg
-                          profile/assets/generated/metadata.json  (deterministic snapshot)
+catalog/projects.json ──► scripts/catalog_v2.py (validate)
+          │                      │
+          │                      ▼
+          └─────────► scripts/generate_showcase.py ──► profile/README.md
+                         │  ready projects only             profile/assets/branding/hero-*.svg
+                         │  GET /repos/{owner}/{repo}       profile/assets/cards/*.svg
+                         ▼  (public metadata only)         profile/assets/generated/sections/*.svg
+            profile/assets/generated/metadata.json         profile/assets/generated/discord-widget-*.svg
 ```
 
-- **Editorial data** lives only in the catalog: selection, owner/repo identity, descriptions, categories,
-  ownership classification, featured flag, order, labels, optional banner image, presentation settings,
-  section copy and links.
-- **Automatic data** is retrieved from the public GitHub API on every online run: language, stars, forks,
-  license, archive/fork state, parent repository and last push date. It is never typed into the catalog.
-- **Ownership is never changed.** The generator reads and verifies repositories where they live. It never
-  forks, transfers, edits or copies repository contents, and every card links to the original repository URL.
-- **Discord community counts are best-effort and aggregate-only.** The widget reads the public invite endpoint
-  (`https://discord.com/api/v10/invites/<code>?with_counts=true`, code derived from
-  `presentation.discord.inviteUrl`) and stores only approximate `members` and `online` counts in the snapshot's
-  `discord` section. No bot, token, official widget, channel/member list, username or avatar data is requested.
-  Any timeout, HTTP error, malformed response or missing count is recorded as `unavailable` and renders an
-  explicit neutral fallback; it never aborts generation or the scheduled workflow.
-- **Output is deterministic.** Same catalog + same metadata snapshot ⇒ byte-identical files. Files are
-  written only when their bytes change, and stale generated cards are removed.
+- **Editorial data** lives only in the catalog: repository identity and ownership, editorial tier/order,
+  credited developers, attribution evidence/consent, descriptions/technical context, optional documentation links
+  and publication status (`ready` / `held` / `excluded`). The approved presentation copy, banner choice and frozen
+  Discord configuration also live there.
+- **Automatic data** comes from the public GitHub API at generation time: primary language, stars, forks, license,
+  archive/fork state, parent repository and last push date. It is never stored in the catalog.
+- **Linguist colours** come from pinned `scripts/linguist-colors.json` (869 language names, 726 exact colours,
+  GitHub Linguist source commit `ebda35ed17a8c60935e25f0a9845507b1417e479`). Unknown languages, languages without a
+  colour and missing primary languages render a neutral hollow indicator; the language name is always shown.
+- **Ownership is never changed.** All 14 catalogued repositories remain `personal` under `NeonMC23`. Editorial
+  tier is independent of repository custody. The generator never transfers, forks, renames, edits or duplicates a
+  repository.
+- **Excluded records stay internal.** Only `publication.status = ready` projects are fetched, rendered into the
+  README/cards/metadata or allowed into `profile/`. Excluded records remain in `catalog/projects.json` for
+  catalog integrity but never appear in any generated output.
+- **Discord widget is frozen byte-identical.** Online generation preserves the published snapshot counts by
+  default, so the widget assets and hashes never change during routine metadata refreshes. The aggregate-only
+  invite fetch remains available behind an explicit `--refresh-discord` opt-in; failures fall back to a neutral
+  widget without aborting generation.
+- **Output is deterministic.** Same catalog + same metadata snapshot ⇒ byte-identical files. Unchanged files are
+  not rewritten and stale generated assets are removed.
 
 ## Repository layout
 
 ```
 .
-├── README.md                          # this project guide
+├── README.md                              # this project guide
 ├── catalog/
-│   ├── projects.json                  # single source of truth (organization, presentation, categories, projects)
-│   └── schema.json                    # JSON Schema (draft 2020-12) documenting and validating the catalog
-├── profile/                           # self-contained publication bundle → copied as-is into DEV-VERN/.github
-│   ├── README.md                      # GENERATED organization profile (published at profile/README.md)
+│   ├── projects.json                      # Catalog v2 single source of truth (14 records)
+│   └── schema.json                        # JSON Schema Draft 2020-12 contract
+├── profile/                               # exact publication bundle for DEV-VERN/.github
+│   ├── README.md                          # GENERATED organization profile
 │   └── assets/
-│       ├── branding/                  # GENERATED hero banners, light + dark
-│       ├── cards/                     # GENERATED <project>-light.svg / <project>-dark.svg
-│       └── generated/                 # GENERATED overview strips + Discord widget + metadata.json snapshot
+│       ├── branding/                      # GENERATED Hero A: hero-{light,dark}{,-narrow}.svg
+│       ├── cards/                         # GENERATED Family B cards: <id>-{light,dark}{,-narrow}.svg
+│       └── generated/
+│           ├── sections/                  # GENERATED Style B banners (5 sections × 4 variants)
+│           ├── discord-widget-{light,dark}.svg   # FROZEN community widget
+│           └── metadata.json              # deterministic snapshot v2 (ready repos + Discord)
 ├── scripts/
-│   ├── generate_showcase.py           # validator, GitHub client, SVG renderer, README renderer, writer
-│   └── verify_showcase.py             # reproducibility, SVG safety, README/GitHub compatibility checks
+│   ├── catalog_v2.py                      # dependency-free Catalog v2 validator + CLI
+│   ├── showcase_render.py                 # Hero A, Family B, Style B and README renderers
+│   ├── linguist-colors.json               # pinned GitHub Linguist colour table
+│   ├── generate_showcase.py               # metadata snapshot, Discord widget, build/apply pipeline
+│   └── verify_showcase.py                 # reproducibility, catalog, SVG, responsive, link, exclusion checks
 ├── tests/
-│   └── test_generate_showcase.py      # 69 offline unit/integration tests
-├── .github/
-│   └── workflows/
-│       └── update-showcase.yml        # refresh, verify and commit only when generated output differs
+│   ├── test_catalog_v2.py                 # Catalog v2 contract/gate tests (23)
+│   └── test_generate_showcase.py          # renderer, pipeline, metadata and verifier tests (26)
+├── .github/workflows/update-showcase.yml  # scheduled/manual refresh, tests, verification, bot commit
 └── docs/
-    └── maintenance.md                 # full operations guide: catalog recipes, automation, publication, validation
+    ├── maintenance.md                     # operations guide: contract, recipes, automation, validation
+    └── catalog-v2-migration-plan.md       # final Catalog v2 migration record
 ```
-
-**Local structure = publication structure.** There is no copy step or alternate layout: the project root
-mirrors the `DEV-VERN/.github` repository, and `profile/` is the exact bundle GitHub serves. The catalog and
-scripts ship alongside the profile so the scheduled workflow can regenerate assets inside `DEV-VERN/.github`.
 
 ## Quick start
 
-Requirements: Python 3.10+ (CI pins 3.12). Optional: [GitHub CLI](https://cli.github.com/) (`gh`) for an
-authenticated API token and for the GitHub rendering check. No packages to install.
+Requirements: Python 3.10+ (CI uses 3.12). Optional: GitHub CLI (`gh`) for an authenticated API token, live
+`--github` rendering verification and publishing. No packages to install.
 
 ```bash
-# 1. Run the offline test suite (no network)
-python3 -m unittest discover -s tests -v
+# 1. Validate the catalog contract
+python3 -B scripts/catalog_v2.py catalog/projects.json
 
-# 2. Confirm committed outputs match the catalog + committed metadata snapshot
-python3 scripts/generate_showcase.py --offline --check
+# 2. Run the complete offline test suite
+python3 -B -m unittest discover -s tests -v
 
-# 3. Refresh GitHub metadata + Discord invite counts and regenerate everything
-#    (public data only; a GitHub token raises the API limit from 60 to 1,000+ requests/hour)
-GH_TOKEN="$(gh auth token)" python3 scripts/generate_showcase.py
+# 3. Confirm committed outputs match catalog + snapshot
+python3 -B scripts/generate_showcase.py --offline --check
 
-# 4. Verify SVG safety, README compatibility and GitHub's own GFM rendering
-GH_TOKEN="$(gh auth token)" python3 scripts/verify_showcase.py --github
+# 4. Refresh public GitHub metadata (frozen Discord counts preserved) and regenerate
+GH_TOKEN="$(gh auth token)" python3 -B scripts/generate_showcase.py
+
+# 5. Verify SVG safety, responsive assets, links, exclusions and GitHub GFM rendering
+GH_TOKEN="$(gh auth token)" python3 -B scripts/verify_showcase.py --github
 ```
 
 ### Generator modes
 
 | Command | Behaviour |
 | --- | --- |
-| `python3 scripts/generate_showcase.py` | Fetch live public GitHub metadata and Discord invite counts, validate, render, write only changed files |
+| `python3 scripts/generate_showcase.py` | Fetch metadata for **ready** repositories (preserving frozen Discord counts), validate, render, write changed files, remove stale assets |
 | `… --offline` | Reuse `profile/assets/generated/metadata.json`; no network |
-| `… --check` | Write nothing; exit 1 if any generated file would change, is missing or is stale |
-| `… --strict` | Exit 1 without writing if any catalogued repository is unavailable on GitHub |
-| `… --root PATH` | Operate on another checkout (used by tests) |
+| `… --check` | Write nothing; exit 1 if any generated file differs, is missing or stale |
+| `… --strict` | Exit 1 without writing if any ready repository is unavailable on GitHub |
+| `… --refresh-discord` | Explicit opt-in to refresh aggregate Discord counts (intentionally changes frozen widget bytes/hashes) |
+| `… --root PATH` | Operate on another checkout (tests) |
 
-Exit codes: `0` success · `1` invalid catalog, ownership/upstream mismatch, `--strict` failure or `--check`
-drift · `2` metadata/network failure (nothing is written; previous outputs remain intact).
+Exit codes: `0` success · `1` invalid catalog, metadata conflict, `--strict` failure or `--check` drift ·
+`2` metadata/network failure (nothing written).
 
-## Current catalog
+## Catalog summary
 
-| Project | Repository | Ownership | Category | Section |
-| --- | --- | --- | --- | --- |
-| VΞRN | [DEV-VERN/VERN](https://github.com/DEV-VERN/VERN) | Organization (fork of `NeonMC23/VERN`, identical at audit) | Knowledge & Learning | Featured |
-| RAMforge | [NeonMC23/RAMforge](https://github.com/NeonMC23/RAMforge) | Personal | Local AI & Inference | Featured |
-| NeoSense | [DEV-VERN/NeoSense](https://github.com/DEV-VERN/NeoSense) | Organization (fork of `NeonMC23/NeoSense`, identical at audit) | Desktop & Systems | Featured |
-| Fluent | [DEV-VERN/Fluent](https://github.com/DEV-VERN/Fluent) | Organization (fork of `NeonMC23/Fluent`, identical at audit) | Local AI & Inference | Featured |
-| Flux | [NeonMC23/Flux](https://github.com/NeonMC23/Flux) | Personal | Desktop & Systems | Featured |
-| LiDAR-HD-Viewer | [NeonMC23/LiDAR-HD-Viewer](https://github.com/NeonMC23/LiDAR-HD-Viewer) | Personal | Desktop & Systems | Featured |
-| forgeCORE | [NeonMC23/forgeCORE](https://github.com/NeonMC23/forgeCORE) | Personal | Local AI & Inference | Additional |
-| 0rbis-7B | [NeonMC23/0rbis-7B](https://github.com/NeonMC23/0rbis-7B) | Personal | Knowledge & Learning | Additional |
-| Flow | [NeonMC23/Flow](https://github.com/NeonMC23/Flow) | Personal | Web & Local-first Apps | Additional |
-| NeoDesk | [NeonMC23/NeoDesk](https://github.com/NeonMC23/NeoDesk) | Personal | Web & Local-first Apps | Additional |
-| Serpantinum-Studio | [NeonMC23/Serpantinum-Studio](https://github.com/NeonMC23/Serpantinum-Studio) | Personal | Desktop & Systems | Additional |
-| NeoFetch-Loader | [NeonMC23/NeoFetch-Loader](https://github.com/NeonMC23/NeoFetch-Loader) | Personal | Developer Tools | Additional |
-| GitMesh | [NeonMC23/GitMesh](https://github.com/NeonMC23/GitMesh) | Personal | Developer Tools | Additional |
-| WeBuilder | [NeonMC23/WeBuilder](https://github.com/NeonMC23/WeBuilder) | Personal | Developer Tools | Additional |
+| Project | Repository (all personal) | Tier | Status |
+| --- | --- | --- | --- |
+| VΞRN | [NeonMC23/VERN](https://github.com/NeonMC23/VERN) | Featured | Ready |
+| forgeCORE | [NeonMC23/forgeCORE](https://github.com/NeonMC23/forgeCORE) | Featured | Ready |
+| RAMforge | [NeonMC23/RAMforge](https://github.com/NeonMC23/RAMforge) | Featured | Ready |
+| Fluent | [NeonMC23/Fluent](https://github.com/NeonMC23/Fluent) | Featured | Ready |
+| 0rbis-7B | [NeonMC23/0rbis-7B](https://github.com/NeonMC23/0rbis-7B) | Community Highlight | Ready |
+| NeoSense | [NeonMC23/NeoSense](https://github.com/NeonMC23/NeoSense) | Community Highlight | Ready |
+| Flux | [NeonMC23/Flux](https://github.com/NeonMC23/Flux) | Community Highlight | Ready |
+| LiDAR-HD-Viewer | [NeonMC23/LiDAR-HD-Viewer](https://github.com/NeonMC23/LiDAR-HD-Viewer) | Community Highlight | Ready |
+| Flow, NeoDesk, Serpantinum-Studio, NeoFetch-Loader, GitMesh, WeBuilder | internal catalog records | none | Excluded (never published) |
 
-Selection is documented in [`docs/maintenance.md`](docs/maintenance.md#current-selection-and-exclusions).
-The three DEV-VERN repositories are forks of NeonMC23 source repositories; they are catalogued **once**, under
-DEV-VERN, with an `upstream` field that is verified against GitHub and shown on the card.
+Attribution: VΞRN credits **NeonMC23** (owner, founder, principal representative) then **OxaC2000**
+(co-maintainer, consent confirmed). All other ready projects credit only owner **NeonMC23**; automated/agent and
+unconfirmed external commit identities for RAMforge/forgeCORE are documented but not credited. Full evidence is
+in each catalog record and [`docs/maintenance.md`](docs/maintenance.md).
 
 ## Documentation
 
-- [`docs/maintenance.md`](docs/maintenance.md) — catalog recipes (add, remove, recategorize, feature, customize),
-  local regeneration, automation, publication steps, validation status and limitations.
-- [`catalog/schema.json`](catalog/schema.json) — every catalog field, constraint and default.
-- `profile/README.md` — the generated organization profile.
-
-## Publication status
-
-This project is complete locally and committed on a local `main` branch with **no remote**. Nothing has been
-pushed, and `DEV-VERN/.github` has not been created. See
-[`docs/maintenance.md` → Publishing](docs/maintenance.md#publishing-to-dev-verngithub) for the exact steps and
-post-publication configuration required.
+- [`docs/maintenance.md`](docs/maintenance.md) — Catalog v2 reference, editorial/attribution rules, recipes,
+  automation, validation evidence and troubleshooting.
+- [`docs/catalog-v2-migration-plan.md`](docs/catalog-v2-migration-plan.md) — final migration decision and
+  verification record.
+- [`catalog/schema.json`](catalog/schema.json) — complete catalog field contract.
+- [`profile/README.md`](profile/README.md) — generated organization profile.

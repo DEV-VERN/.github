@@ -1,56 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="319" viewBox="0 0 600 319" role="img" aria-labelledby="card-title card-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
-  <title id="card-title">Flux — NeonMC23/Flux</title>
-  <desc id="card-desc">PERSONAL project in the Desktop &amp; Systems category. A native, cross-platform desktop music player in Rust: an Iced GUI and a terminal app sharing one core library and playback engine. Successor to Flow. GitHub metadata: language Rust, 0 stars, 0 forks, license MIT, last push 2026-12-19.</desc>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E1E1E"/><stop offset="1" stop-color="#131313"/></linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#74C0D4" stop-opacity="0.16"/><stop offset="1" stop-color="#74C0D4" stop-opacity="0"/></radialGradient>
-    <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#74C0D4"/><stop offset="0.5" stop-color="#74C0D4" stop-opacity="0.6"/><stop offset="1" stop-color="#74C0D4" stop-opacity="0.1"/></linearGradient>
-    <clipPath id="clip"><rect width="600" height="319" rx="18"/></clipPath>
-    <pattern id="motif" width="72" height="72" patternUnits="userSpaceOnUse" fill="none" stroke="#74C0D4" stroke-opacity="0.12" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 18H26V44H52V72"/><path d="M46 0V10H72"/><path d="M72 58H62V72"/><circle cx="26" cy="18" r="2.4"/><circle cx="52" cy="44" r="2.4"/><circle cx="62" cy="58" r="2.4"/></pattern>
-  </defs>
-  <g clip-path="url(#clip)">
-  <rect width="600" height="319" fill="url(#bg)"/>
-  <rect width="600" height="319" fill="url(#motif)"/>
-  <ellipse cx="570" cy="0" rx="300" ry="210" fill="url(#glow)"/>
-  <rect x="0" y="0" width="4" height="319" fill="url(#rail)"/>
-  <rect x="26" y="24" width="88.153" height="22" rx="11" fill="#A3E635"/>
-  <text x="70.076" y="38.672" font-size="10.2" fill="#171717" font-weight="800" text-anchor="middle" letter-spacing="1">PERSONAL</text>
-  <text x="574" y="38.468" font-size="10.2" fill="#8E8E8A" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.1">DESKTOP &amp; SYSTEMS</text>
-  <text x="26" y="84" font-size="32" fill="#FFFFFF" font-weight="750" letter-spacing="-0.3">Flux</text>
-  <rect x="518" y="54" width="56" height="56" rx="13" fill="#74C0D4" fill-opacity="0.14" stroke="#74C0D4" stroke-opacity="0.6" stroke-width="1.2"/>
-  <text x="546" y="89.2" font-size="20" fill="#74C0D4" font-weight="800" text-anchor="middle" letter-spacing="0.4">FX</text>
-  <text x="26" y="109" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="500"><tspan fill="#8E8E8A">github.com/</tspan><tspan fill="#F4F4F2">NeonMC23/Flux</tspan></text>
-  <text x="26" y="136" font-size="15.4" fill="#C4C4C0">A native, cross-platform desktop music player in Rust: an Iced GUI and a</text>
-  <text x="26" y="157" font-size="15.4" fill="#C4C4C0">terminal app sharing one core library and playback engine. Successor to</text>
-  <text x="26" y="178" font-size="15.4" fill="#C4C4C0">Flow.</text>
-  <rect x="26" y="192" width="96.849" height="22" rx="11" fill="#1F1F1F" stroke="#303030" stroke-width="1"/>
-  <text x="36" y="206.744" font-size="10.4" fill="#F4F4F2" font-weight="600" letter-spacing="0.3">Native desktop</text>
-  <rect x="129.849" y="192" width="86.608" height="22" rx="11" fill="#1F1F1F" stroke="#303030" stroke-width="1"/>
-  <text x="139.849" y="206.744" font-size="10.4" fill="#F4F4F2" font-weight="600" letter-spacing="0.3">Music player</text>
-  <rect x="223.457" y="192" width="73.475" height="22" rx="11" fill="#1F1F1F" stroke="#303030" stroke-width="1"/>
-  <text x="233.457" y="206.744" font-size="10.4" fill="#F4F4F2" font-weight="600" letter-spacing="0.3">Iced + TUI</text>
-  <rect x="26" y="232" width="548" height="46" rx="10" fill="#1F1F1F" stroke="#343434" stroke-width="1"/>
-  <text x="38" y="247" font-size="8.8" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">LANGUAGE</text>
-  <text x="166" y="247" font-size="8.8" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">STARS</text>
-  <line x1="154" y1="242" x2="154" y2="268" stroke="#303030" stroke-width="1"/>
-  <text x="252" y="247" font-size="8.8" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">FORKS</text>
-  <line x1="240" y1="242" x2="240" y2="268" stroke="#303030" stroke-width="1"/>
-  <text x="338" y="247" font-size="8.8" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">LICENSE</text>
-  <line x1="326" y1="242" x2="326" y2="268" stroke="#303030" stroke-width="1"/>
-  <text x="438" y="247" font-size="8.8" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">UPDATED</text>
-  <line x1="426" y1="242" x2="426" y2="268" stroke="#303030" stroke-width="1"/>
-  <circle cx="42" cy="262.2" r="3.4" fill="#DEA584"/>
-  <text x="52" y="266.5" font-size="13.2" fill="#F4F4F2" font-weight="600">Rust</text>
-  <polygon points="171,257.2 172.26,260.46 175.76,260.65 173.04,262.86 173.94,266.25 171,264.35 168.06,266.25 168.96,262.86 166.24,260.65 169.74,260.46" fill="#C4C4C0"/>
-  <text x="181" y="266.5" font-size="13.2" fill="#F4F4F2" font-weight="600">0</text>
-  <g fill="none" stroke="#C4C4C0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="253.2" cy="258.8" r="1.65"/><circle cx="260.8" cy="258.8" r="1.65"/><circle cx="257" cy="266" r="1.65"/><path d="M253.2 260.45V261.8Q253.2 263.2 254.7 263.2H259.3Q260.8 263.2 260.8 261.8V260.45"/><path d="M257 263.2V264.35"/></g>
-  <text x="267" y="266.5" font-size="13.2" fill="#F4F4F2" font-weight="600">0</text>
-  <text x="338" y="266.5" font-size="13.2" fill="#F4F4F2" font-weight="600">MIT</text>
-  <text x="438" y="266.5" font-size="13.2" fill="#F4F4F2" font-weight="600">2026-12-19</text>
-  <rect x="467.24" y="223.5" width="92.76" height="17" rx="8.5" fill="#1B1B1B" stroke="#303030" stroke-width="1"/>
-  <text x="513.62" y="234.952" font-size="8.2" fill="#8E8E8A" font-weight="600" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="0.9">AUTO · GITHUB</text>
-  <text x="26" y="301" font-size="10.4" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="0.9">INDEPENDENT PROJECT BY NEONMC23</text>
-  <text x="574" y="301" font-size="10.8" fill="#74C0D4" font-weight="700" text-anchor="end" letter-spacing="1">VIEW REPOSITORY →</text>
-  </g>
-  <rect x="0.75" y="0.75" width="598.5" height="317.5" rx="17.25" fill="none" stroke="#323232" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="196" viewBox="0 0 1000 196" role="img" aria-labelledby="card-title card-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="card-title">Flux — Highlight B (Community Highlight)</title>
+  <desc id="card-desc">Flux — Highlight B card, Family B (Index Feature, desktop layout). By NeonMC23. 0 stars, 0 forks, primary language Rust. Editorial index 03.</desc>
+  <rect x="0" y="0" width="1000" height="196" fill="#141414"/>
+  <rect x="0" y="0" width="1000" height="1" fill="#2D2D2D"/>
+  <rect x="0" y="195" width="1000" height="1" fill="#2D2D2D"/>
+  <text x="44" y="38" font-size="10.5" fill="#FF66C4" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.8">INDEX</text>
+  <text x="38" y="140" font-size="84" fill="#6A6A66" font-weight="700" letter-spacing="-1.8">03</text>
+  <line x1="172" y1="30" x2="172" y2="154" stroke="#2D2D2D" stroke-width="1"/>
+  <rect x="198" y="35" width="22" height="2.5" fill="#FF66C4"/>
+  <text x="232" y="46" font-size="11" fill="#ADADA8" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.9">COMMUNITY HIGHLIGHT</text>
+  <text x="198" y="96" font-size="44" fill="#F4F4F2" font-weight="700" letter-spacing="-0.9">Flux</text>
+  <text x="198" y="128" font-size="18" fill="#ADADA8"><tspan fill="#ADADA8">by</tspan><tspan dx="6" fill="#F4F4F2" font-weight="600">NeonMC23</tspan></text>
+  <line x1="198" y1="146" x2="960" y2="146" stroke="#2D2D2D" stroke-width="1"/>
+  <text x="198" y="174" font-size="10.5" fill="#85857F" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">STARS</text>
+  <text x="243.9" y="174" font-size="17" fill="#F4F4F2" font-weight="600">0</text>
+  <line x1="360" y1="158" x2="360" y2="181" stroke="#2D2D2D" stroke-width="1"/>
+  <text x="384" y="174" font-size="10.5" fill="#85857F" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">FORKS</text>
+  <text x="429.9" y="174" font-size="17" fill="#F4F4F2" font-weight="600">0</text>
+  <line x1="540" y1="158" x2="540" y2="181" stroke="#2D2D2D" stroke-width="1"/>
+  <text x="566" y="174" font-size="10.5" fill="#85857F" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">LANGUAGE</text>
+  <circle cx="639.8" cy="169.07" r="4.2" fill="#DEA584" stroke="#85857F" stroke-width="1.1"/>
+  <text x="650" y="174" font-size="17" fill="#F4F4F2" font-weight="600">Rust</text>
 </svg>

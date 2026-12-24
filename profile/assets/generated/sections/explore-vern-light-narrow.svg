@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="60" viewBox="0 0 360 60" role="img" aria-labelledby="banner-title banner-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="banner-title">Explore VΞRN — section banner</title>
+  <desc id="banner-desc">Narrow section banner: Explore VΞRN. Curatorial note omitted visually at narrow width: WHERE TO FIND VΞRN.</desc>
+  <rect x="0" y="0" width="360" height="60" fill="#F7F6F3"/>
+  <rect x="0" y="0" width="360" height="1" fill="#D8D7D0"/>
+  <rect x="0" y="59" width="360" height="1" fill="#D8D7D0"/>
+  <rect x="20" y="30" width="20" height="2.5" fill="#B80072"/>
+  <text x="52" y="39" font-size="22" fill="#1B1B1A" font-weight="700" letter-spacing="-0.3">Explore VΞRN</text>
+</svg>

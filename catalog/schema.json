@@ -1,19 +1,33 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/DEV-VERN/.github/blob/main/catalog/schema.json",
-  "title": "DEV-VERN Organization Showcase Catalog",
-  "description": "Declarative single source of truth for the DEV-VERN organization showcase: organization identity, editorial presentation, ecosystem categories and the projects that are presented. Technical repository metadata is never stored here; it is retrieved from the public GitHub API.",
+  "title": "DEV-VERN Organization Showcase Catalog — Version 2",
+  "description": "Declarative editorial data contract for the VΞRN organization showcase. Repository metadata, primary language, statistics and Linguist colours are never stored in the catalog; they are retrieved or derived by the generator. Repository ownership and editorial tier are independent: tier is editorial visibility, not custody. Projects may be ready for publication, held for unresolved editorial work, or excluded from the public showcase while retained for catalog integrity.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "organization", "presentation", "categories", "projects"],
+  "required": [
+    "version",
+    "organization",
+    "presentation",
+    "projects"
+  ],
   "properties": {
     "$schema": {
       "type": "string",
-      "description": "Relative path to this schema, used by editors for completion and validation."
+      "description": "Relative path to this schema, used by editors for validation."
     },
     "version": {
-      "const": 1,
-      "description": "Catalog format version. Increment only for breaking format changes."
+      "const": 2,
+      "description": "Catalog format version (2)."
+    },
+    "editorialNotes": {
+      "type": "array",
+      "description": "Visible editorial/unresolved notes for reviewers (e.g. why community tiers are empty).",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      }
     },
     "organization": {
       "$ref": "#/$defs/organization"
@@ -23,7 +37,7 @@
     },
     "categories": {
       "type": "array",
-      "description": "Ecosystem categories, in editorial order via each item's order.",
+      "description": "Optional internal taxonomy. Categories are not the primary editorial tier and may be omitted from the public README.",
       "minItems": 1,
       "items": {
         "$ref": "#/$defs/category"
@@ -31,8 +45,8 @@
     },
     "projects": {
       "type": "array",
-      "description": "Every catalogued project, owned by DEV-VERN or by another owner. Each repository appears at most once.",
       "minItems": 1,
+      "description": "Every catalogued project; each repository appears at most once.",
       "items": {
         "$ref": "#/$defs/project"
       }
@@ -48,18 +62,33 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9_.-]+$",
       "not": {
-        "enum": [".", ".."]
+        "enum": [
+          ".",
+          ".."
+        ]
       },
-      "description": "A GitHub repository name, matched against the owner's actual repository name."
+      "description": "A GitHub repository name, verified against the API."
+    },
+    "httpsUrl": {
+      "type": "string",
+      "pattern": "^https://[^\\s]+$",
+      "description": "An absolute HTTPS URL."
     },
     "organization": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["login", "displayName", "url", "profileRepository", "profilePath", "maintainer", "maintainerUrl"],
+      "required": [
+        "login",
+        "displayName",
+        "url",
+        "profileRepository",
+        "profilePath",
+        "maintainer",
+        "maintainerUrl"
+      ],
       "properties": {
         "login": {
-          "$ref": "#/$defs/githubLogin",
-          "description": "GitHub organization that owns this showcase and the repositories classified as organization-owned."
+          "$ref": "#/$defs/githubLogin"
         },
         "displayName": {
           "type": "string",
@@ -72,16 +101,13 @@
         },
         "profileRepository": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9_.-]+$",
-          "description": "Repository that publishes the organization profile, normally <login>/.github."
+          "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9_.-]+$"
         },
         "profilePath": {
-          "const": "profile/README.md",
-          "description": "Path of the rendered profile README inside profileRepository."
+          "const": "profile/README.md"
         },
         "maintainer": {
-          "$ref": "#/$defs/githubLogin",
-          "description": "Personal GitHub account that maintains the showcase and owns the projects classified as personal."
+          "$ref": "#/$defs/githubLogin"
         },
         "maintainerUrl": {
           "type": "string",
@@ -89,29 +115,53 @@
         }
       }
     },
-    "section": {
+    "hero": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["title", "description"],
+      "required": [
+        "variant",
+        "alt"
+      ],
+      "properties": {
+        "variant": {
+          "const": "hero-a",
+          "description": "Approved hero direction: Hero A — Quiet Wordmark."
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "tierSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "description"
+      ],
       "properties": {
         "title": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 60,
-          "description": "Markdown heading text. It also determines the generated anchor link used by the page navigation."
+          "maxLength": 60
         },
         "description": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 400,
-          "description": "Editorial introduction rendered under the section heading."
+          "maxLength": 500
         }
       }
     },
-    "link": {
+    "presentationLink": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["label", "url", "description"],
+      "required": [
+        "label",
+        "url",
+        "description"
+      ],
       "properties": {
         "label": {
           "type": "string",
@@ -119,117 +169,158 @@
           "maxLength": 60
         },
         "url": {
-          "type": "string",
-          "pattern": "^https://[^\\s]+$",
-          "description": "Public HTTPS link. Links are not fetched during generation."
+          "$ref": "#/$defs/httpsUrl"
         },
         "description": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 200
+          "maxLength": 240
+        }
+      }
+    },
+    "discord": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Frozen custom Discord community widget configuration. Do not change in v2 migration.",
+      "required": [
+        "inviteUrl",
+        "serverName",
+        "message",
+        "callToAction"
+      ],
+      "properties": {
+        "inviteUrl": {
+          "type": "string",
+          "pattern": "^https://discord\\.(?:gg|com/invite)/[A-Za-z0-9-]+$"
+        },
+        "serverName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90
+        },
+        "callToAction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
         }
       }
     },
     "presentation": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["hero", "tagline", "intro", "sections", "discord", "links", "footer"],
+      "required": [
+        "hero",
+        "positioning",
+        "about",
+        "sectionBannerStyle",
+        "tiers",
+        "build",
+        "explore",
+        "discord",
+        "footer"
+      ],
       "properties": {
         "hero": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["dark", "light", "alt"],
-          "properties": {
-            "dark": {
-              "type": "string",
-              "pattern": "^assets/branding/[A-Za-z0-9_.-]+\\.svg$",
-              "description": "Banner shown in GitHub dark themes, relative to the profile directory."
-            },
-            "light": {
-              "type": "string",
-              "pattern": "^assets/branding/[A-Za-z0-9_.-]+\\.svg$",
-              "description": "Banner shown in GitHub light themes, relative to the profile directory."
-            },
-            "alt": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 160
-            }
-          }
+          "$ref": "#/$defs/hero"
         },
-        "tagline": {
+        "positioning": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 160
+          "maxLength": 220
         },
-        "intro": {
+        "about": {
           "type": "array",
-          "description": "Introductory Markdown paragraphs, in order.",
           "minItems": 1,
           "maxItems": 6,
           "items": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 700
+            "maxLength": 900
           }
         },
-        "sections": {
+        "sectionBannerStyle": {
+          "type": "string",
+          "enum": [
+            "banner-a",
+            "banner-b"
+          ],
+          "description": "Approved section banner style: Style A or Style B. Production selects one style in the catalog (currently banner-b, Typographic Rule); null and rejected styles are invalid."
+        },
+        "tiers": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["featured", "ecosystem", "additional", "community"],
+          "required": [
+            "featured",
+            "communityHighlights",
+            "communityProjects"
+          ],
           "properties": {
             "featured": {
-              "$ref": "#/$defs/section"
+              "$ref": "#/$defs/tierSection"
             },
-            "ecosystem": {
-              "$ref": "#/$defs/section"
+            "communityHighlights": {
+              "$ref": "#/$defs/tierSection"
             },
-            "additional": {
-              "$ref": "#/$defs/section"
+            "communityProjects": {
+              "$ref": "#/$defs/tierSection"
+            }
+          }
+        },
+        "build": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "body"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
             },
-            "community": {
-              "$ref": "#/$defs/section"
+            "body": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 900
+              }
+            }
+          }
+        },
+        "explore": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "links"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            },
+            "links": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": {
+                "$ref": "#/$defs/presentationLink"
+              }
             }
           }
         },
         "discord": {
-          "type": "object",
-          "additionalProperties": false,
-          "description": "Custom VΞRN Discord community widget. Counts are fetched separately from the public Discord invite endpoint (approximate member and online counts); the widget degrades to an explicit neutral fallback when they are unavailable. No official Discord widget, bot, token or member-level data is used.",
-          "required": ["inviteUrl", "serverName", "message", "callToAction"],
-          "properties": {
-            "inviteUrl": {
-              "type": "string",
-              "pattern": "^https://discord\\.(?:gg|com/invite)/[A-Za-z0-9-]+$",
-              "description": "Public Discord invite URL. The invite code is derived from it for the public invite endpoint and the whole widget links to it."
-            },
-            "serverName": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 80,
-              "description": "Exact Discord server name (currently VΞRN - NullSec Community). Displayed as the widget identity and used in the SVG and README accessible title, description and alt text. Do not use the VΞRN ecosystem label as the server name."
-            },
-            "message": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 90,
-              "description": "Short community sentence shown beside the presence counts (Discover, share, learn and build.)."
-            },
-            "callToAction": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 40,
-              "description": "Invitation action label shown with an arrow inside the small Blurple action (Join Server)."
-            }
-          }
-        },
-        "links": {
-          "type": "array",
-          "description": "Community and useful links rendered as a native table. When empty, the table is omitted while the Discord community widget still renders.",
-          "maxItems": 12,
-          "items": {
-            "$ref": "#/$defs/link"
-          }
+          "$ref": "#/$defs/discord"
         },
         "footer": {
           "type": "string",
@@ -241,12 +332,16 @@
     "category": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "title", "description", "order"],
+      "required": [
+        "id",
+        "title",
+        "description",
+        "order"
+      ],
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-          "description": "Stable identifier referenced by projects[].category."
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
         },
         "title": {
           "type": "string",
@@ -261,116 +356,444 @@
         "order": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 9999,
-          "description": "Ascending display order. Must be unique among categories."
+          "maximum": 9999
+        }
+      }
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "owner",
+        "name",
+        "url",
+        "ownership"
+      ],
+      "properties": {
+        "owner": {
+          "$ref": "#/$defs/githubLogin",
+          "description": "Canonical GitHub repository owner. For a deleted fork, migrate to the verified canonical upstream only after editorial approval."
+        },
+        "name": {
+          "$ref": "#/$defs/repositoryName"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
+          "description": "Must equal https://github.com/<owner>/<name> exactly."
+        },
+        "ownership": {
+          "type": "string",
+          "enum": [
+            "organization",
+            "personal",
+            "external-user",
+            "external-org"
+          ],
+          "description": "Factual repository custody, independent of editorial tier: organization = DEV-VERN, personal = NeonMC23, external-* = another owner. Editorial selection never changes repository ownership."
+        },
+        "upstream": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9_.-]+$",
+          "description": "Only for true forks; must match GitHub fork/parent. Null/omitted for non-forks."
+        }
+      }
+    },
+    "developer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "login",
+        "role"
+      ],
+      "properties": {
+        "login": {
+          "$ref": "#/$defs/githubLogin"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "maintainer",
+            "contributor"
+          ],
+          "description": "Credit role. owner must match repository.owner; maintainer/contributor require evidence. Do not list unconfirmed automation, agent or alias identities as human contributors."
+        },
+        "representative": {
+          "type": "boolean",
+          "default": false,
+          "description": "At most one principal representative per project."
+        }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "consent",
+        "evidence"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "pending",
+            "unresolved"
+          ],
+          "description": "verified = credit list is supported by repository/contributor evidence and contains no unresolved identities; pending = explicit confirmation needed; unresolved = ownership/consent/role not settled."
+        },
+        "consent": {
+          "type": "string",
+          "enum": [
+            "not-required",
+            "confirmed",
+            "pending",
+            "not-recorded"
+          ],
+          "description": "not-required only where credit is limited to public repository-owner metadata; external contributor/representative credit needs confirmed or pending."
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          }
+        },
+        "notes": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          }
+        }
+      }
+    },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reasons"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "held",
+            "excluded"
+          ],
+          "description": "ready = publication-ready after editorial approval; held = unresolved editorial/attribution blockers; excluded = intentionally omitted from all generated public showcase content while retained for internal catalog integrity."
+        },
+        "reasons": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "ready"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "held",
+                  "excluded"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "editorial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "technicalContext"
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 900,
+          "pattern": "^[^\\n\\r\\t]+$",
+          "description": "Editorial description rendered as native Markdown below the SVG: purpose and problem addressed."
+        },
+        "technicalContext": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 900,
+          "pattern": "^[^\\n\\r\\t]+$",
+          "description": "Optional factual technical context (approach, relevant technologies, goals). Null when not yet editorially confirmed."
+        }
+      }
+    },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "docs",
+        "projectPage"
+      ],
+      "properties": {
+        "docs": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^https://[^\\s]+$",
+          "description": "Optional verified documentation URL; null until confirmed. Do not invent."
+        },
+        "projectPage": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^https://[^\\s]+$",
+          "description": "Optional future verified VΞRN project-page URL; null until it exists."
         }
       }
     },
     "project": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "name", "owner", "url", "description", "category", "ownership", "featured", "order"],
+      "required": [
+        "id",
+        "repository",
+        "tier",
+        "order",
+        "developers",
+        "attribution",
+        "editorial",
+        "links",
+        "publication"
+      ],
       "properties": {
         "id": {
           "type": "string",
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-          "description": "Stable slug used for generated card filenames and anchors."
-        },
-        "name": {
-          "$ref": "#/$defs/repositoryName",
-          "description": "Exact GitHub repository name. It is verified against the GitHub API."
+          "maxLength": 48
         },
         "displayName": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 40,
-          "description": "Optional editorial title shown on the card instead of name."
+          "maxLength": 40
         },
-        "owner": {
-          "$ref": "#/$defs/githubLogin",
-          "description": "GitHub user or organization that owns the repository. Never rewritten by the showcase."
+        "repository": {
+          "$ref": "#/$defs/repository"
         },
-        "url": {
-          "type": "string",
-          "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$",
-          "description": "Direct repository URL. It must equal https://github.com/<owner>/<name> exactly."
+        "tier": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "featured",
+            "community-highlight",
+            "community",
+            null
+          ],
+          "description": "Editorial visibility tier, independent of repository ownership. Null is allowed only for held or excluded records without an editorial placement."
         },
-        "description": {
-          "type": "string",
-          "minLength": 20,
-          "maxLength": 320,
-          "pattern": "^[^\\n\\r\\t]+$",
-          "description": "Editorial project description shown on the card and used as card alt text. Plain text, one line."
+        "order": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9999,
+          "description": "Display order within a tier, unique per tier. Null only when tier is null."
         },
         "category": {
           "type": "string",
-          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-          "description": "Identifier of one of the declared categories."
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
         },
-        "ownership": {
-          "type": "string",
-          "enum": ["organization", "personal", "external-user", "external-org"],
-          "description": "Ownership classification. organization = owned by organization.login; personal = owned by organization.maintainer; external-user / external-org = owned by any other GitHub user or organization. The generator verifies this against the owner login and the API's owner.type."
-        },
-        "featured": {
-          "type": "boolean",
-          "description": "true renders a large card in Featured Projects; false renders a compact card in Additional Projects."
-        },
-        "order": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9999,
-          "description": "Ascending display order within Featured Projects and Additional Projects. Must be unique among projects."
-        },
-        "labels": {
+        "developers": {
           "type": "array",
-          "description": "Optional editorial labels shown as chips on the card.",
-          "maxItems": 3,
-          "uniqueItems": true,
+          "maxItems": 20,
           "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 28,
-            "pattern": "^[^\\n\\r\\t]+$"
+            "$ref": "#/$defs/developer"
           }
         },
-        "upstream": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?/[A-Za-z0-9_.-]+$",
-          "description": "Optional upstream source repository (<owner>/<repo>) when the primary repository is a fork. Verified against the API's fork flag and parent.full_name, then shown on the card."
+        "attribution": {
+          "$ref": "#/$defs/attribution"
         },
-        "image": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*\\.(?:png|jpe?g|webp)$",
-          "description": "Optional local banner image for the card, as a path relative to the repository root (PNG, JPEG or WebP, at most 300 KiB). It is embedded as a data URI in the generated SVG so the card stays self-contained."
+        "editorial": {
+          "$ref": "#/$defs/editorial"
         },
-        "presentation": {
-          "type": "object",
-          "additionalProperties": false,
-          "description": "Optional per-project presentation settings.",
-          "properties": {
-            "accent": {
-              "type": "string",
-              "enum": ["pink", "green", "violet", "cyan", "amber", "orange", "blue", "teal"],
-              "default": "pink",
-              "description": "Accent colour from the DEV-VERN palette. Each accent has a dark-theme and a light-theme value."
-            },
-            "monogram": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 3,
-              "pattern": "^[^\\n\\r\\t<>&\"']+$",
-              "description": "One to three characters drawn in the card's monogram tile."
-            },
-            "motif": {
-              "type": "string",
-              "enum": ["grid", "dots", "circuit", "plain"],
-              "default": "grid",
-              "description": "Decorative background motif of the card."
+        "links": {
+          "$ref": "#/$defs/links"
+        },
+        "publication": {
+          "$ref": "#/$defs/publication"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "publication"
+            ],
+            "properties": {
+              "publication": {
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "ready"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "tier": {
+                "enum": [
+                  "featured",
+                  "community-highlight",
+                  "community"
+                ]
+              },
+              "order": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999
+              },
+              "developers": {
+                "minItems": 1
+              },
+              "attribution": {
+                "required": [
+                  "status",
+                  "consent"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "verified"
+                  },
+                  "consent": {
+                    "enum": [
+                      "not-required",
+                      "confirmed"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tier": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "order": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tier": {
+                "enum": [
+                  "featured",
+                  "community-highlight",
+                  "community"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "order": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "publication"
+            ],
+            "properties": {
+              "publication": {
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "excluded"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "tier": {
+                "type": "null"
+              },
+              "order": {
+                "type": "null"
+              }
             }
           }
         }
-      }
+      ]
     }
   }
 }

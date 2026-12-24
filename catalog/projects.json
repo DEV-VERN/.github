@@ -1,6 +1,14 @@
 {
   "$schema": "./schema.json",
-  "version": 1,
+  "version": 2,
+  "editorialNotes": [
+    "Repository ownership is factual and independent of editorial tier. All catalogued repositories are personal repositories under NeonMC23; no repository transfer, rename or reassignment is authorized or implied by showcase inclusion.",
+    "Excluded records are retained for internal catalog integrity only and are never rendered in the public README, metadata snapshot or generated card assets.",
+    "Featured and Community Highlights include founder-owned personal repositories selected by the founder; editorial tier does not imply institutional ownership or community authorship.",
+    "For RAMforge and forgeCORE, anonymous agent/automation commit identities are not credited as human contributors; unconfirmed external commit signatures are not credited as developers in this showcase.",
+    "Section banner Style B — Typographic Rule is chosen: a restrained pink tick and curatorial note match the card accent language and avoid introducing a second numbering system beside card indices.",
+    "Discord configuration and widget assets remain frozen from the previously published component."
+  ],
   "organization": {
     "login": "DEV-VERN",
     "displayName": "VΞRN",
@@ -12,32 +20,60 @@
   },
   "presentation": {
     "hero": {
-      "dark": "assets/branding/banner-dark.svg",
-      "light": "assets/branding/banner-light.svg",
-      "alt": "VΞRN — DEV-VERN open-source ecosystem"
+      "variant": "hero-a",
+      "alt": "VΞRN — an independent, open and community-driven technology ecosystem"
     },
-    "tagline": "Open-source systems, local AI and developer tools.",
-    "intro": [
-      "**DEV-VERN** is the home of **VΞRN** — an open-source ecosystem for people who want to understand systems, not just use them. It brings together knowledge platforms, local AI tooling, native desktop software and developer utilities.",
-      "Every project is presented where it already lives. DEV-VERN repositories carry an **ORG-OWNED** badge, the maintainer's independent projects are marked **PERSONAL**, and any third-party project would be marked **EXTERNAL**. Ownership is never altered: nothing is transferred, forked for presentation or duplicated by this showcase. Organization-owned forks credit and link directly to their original upstream repositories."
+    "positioning": "An independent, open and community-driven technology ecosystem.",
+    "about": [
+      "VΞRN brings together knowledge platforms, local AI tooling, native desktop applications and developer utilities. Its projects explore open source, digital sovereignty, privacy and independent alternatives, and document their choices rather than advertise them.",
+      "The ecosystem grows through people who learn, question, document and build together. Featured work is selected by the founder; Community Highlights bring together further projects from across the ecosystem; inclusion reflects editorial curation, not repository ownership, seniority or status."
     ],
-    "sections": {
+    "sectionBannerStyle": "banner-b",
+    "tiers": {
       "featured": {
         "title": "Featured Projects",
-        "description": "Six projects that show the range of the ecosystem — from a self-hosted knowledge platform to local inference, Linux hardware control and native desktop software."
+        "description": "Founder-selected projects representing VΞRN."
       },
-      "ecosystem": {
-        "title": "Ecosystem",
-        "description": "Every catalogued project grouped by the problem it solves. Follow a category name to its repositories."
+      "communityHighlights": {
+        "title": "Community Highlights",
+        "description": "Further selected projects from across the VΞRN ecosystem."
       },
-      "additional": {
-        "title": "Additional Projects",
-        "description": "More tools and experiments from the same ecosystem, listed in editorial order."
-      },
-      "community": {
-        "title": "Community and Links",
-        "description": "Where to find the organization, follow the work and join the VΞRN - NullSec Community Discord server."
+      "communityProjects": {
+        "title": "Community Projects",
+        "description": "Projects developed with or for the VΞRN community."
       }
+    },
+    "build": {
+      "title": "Build with VΞRN",
+      "body": [
+        "VΞRN is built in the open by people who learn by making. You do not need to be an expert to take part: ask questions, share what you learn, document what you find and contribute to the projects that interest you.",
+        "If you are working on an independent tool, a learning resource or an experiment in digital sovereignty and privacy, bring it to the community. Projects are reviewed by the maintainer and attributed to the people who build them."
+      ]
+    },
+    "explore": {
+      "title": "Explore VΞRN",
+      "links": [
+        {
+          "label": "VΞRN website",
+          "url": "https://neonmc23.github.io/VERN/",
+          "description": "The published VΞRN technology knowledge platform."
+        },
+        {
+          "label": "VΞRN - NullSec Community — Discord",
+          "url": "https://discord.gg/VAK8RP43a9",
+          "description": "Discord community server for questions, knowledge sharing and projects in progress."
+        },
+        {
+          "label": "DEV-VERN on GitHub",
+          "url": "https://github.com/DEV-VERN",
+          "description": "The organization profile, its repositories and public activity."
+        },
+        {
+          "label": "NeonMC23 — maintainer",
+          "url": "https://github.com/NeonMC23",
+          "description": "Personal GitHub account of the DEV-VERN maintainer and author of the independent projects."
+        }
+      ]
     },
     "discord": {
       "inviteUrl": "https://discord.gg/VAK8RP43a9",
@@ -45,29 +81,7 @@
       "message": "Discover, share, learn and build.",
       "callToAction": "Join Server"
     },
-    "links": [
-      {
-        "label": "DEV-VERN on GitHub",
-        "url": "https://github.com/DEV-VERN",
-        "description": "The organization profile, its repositories and public activity."
-      },
-      {
-        "label": "NeonMC23 — maintainer",
-        "url": "https://github.com/NeonMC23",
-        "description": "Personal GitHub account of the DEV-VERN maintainer and author of the independent projects."
-      },
-      {
-        "label": "VΞRN — live site",
-        "url": "https://dev-vern.github.io/VERN/",
-        "description": "The published VΞRN knowledge platform, served as a static site from DEV-VERN/VERN."
-      },
-      {
-        "label": "VΞRN - NullSec Community — Discord",
-        "url": "https://discord.gg/VAK8RP43a9",
-        "description": "Discord community server for questions, knowledge sharing and projects in progress."
-      }
-    ],
-    "footer": "VΞRN · DEV-VERN — generated from the showcase catalog, public GitHub metadata and Discord invite counts. Edit catalog/projects.json instead of this file."
+    "footer": "VΞRN · DEV-VERN — generated from the showcase catalog, public GitHub metadata, Discord invite counts and GitHub Linguist colours."
   },
   "categories": [
     {
@@ -104,244 +118,627 @@
   "projects": [
     {
       "id": "vern",
-      "name": "VERN",
       "displayName": "VΞRN",
-      "owner": "DEV-VERN",
-      "url": "https://github.com/DEV-VERN/VERN",
-      "description": "A static, self-hosted technology knowledge site with guided learning tracks and a JSON-driven reference library. It documents rather than advertises.",
-      "category": "knowledge",
-      "ownership": "organization",
-      "featured": true,
+      "repository": {
+        "owner": "NeonMC23",
+        "name": "VERN",
+        "url": "https://github.com/NeonMC23/VERN",
+        "ownership": "personal",
+        "upstream": null
+      },
+      "tier": "featured",
       "order": 10,
-      "labels": ["Static knowledge site", "Guided tracks", "Self-hosted"],
-      "upstream": "NeonMC23/VERN",
-      "presentation": {
-        "accent": "pink",
-        "monogram": "VΞ",
-        "motif": "grid"
-      }
-    },
-    {
-      "id": "ramforge",
-      "name": "RAMforge",
-      "owner": "NeonMC23",
-      "url": "https://github.com/NeonMC23/RAMforge",
-      "description": "The central local-inference runtime of the RAMforge ecosystem: inference orchestration, memory and device management, model execution and an official CLI over llama.cpp.",
-      "category": "local-ai",
-      "ownership": "personal",
-      "featured": true,
-      "order": 20,
-      "labels": ["Inference runtime", "GGUF models", "Rust CLI"],
-      "presentation": {
-        "accent": "green",
-        "monogram": "RF",
-        "motif": "circuit"
-      }
-    },
-    {
-      "id": "neosense",
-      "name": "NeoSense",
-      "owner": "DEV-VERN",
-      "url": "https://github.com/DEV-VERN/NeoSense",
-      "description": "A modern CLI and supervisor around NBFC (Notebook FanControl) for Linux, inspired by Acer NitroSense: safe, observable fan control for compatible laptops.",
-      "category": "desktop",
-      "ownership": "organization",
-      "featured": true,
-      "order": 30,
-      "labels": ["Linux fan control", "CLI + supervisor", "NBFC"],
-      "upstream": "NeonMC23/NeoSense",
-      "presentation": {
-        "accent": "orange",
-        "monogram": "NS",
-        "motif": "grid"
-      }
-    },
-    {
-      "id": "fluent",
-      "name": "Fluent",
-      "owner": "DEV-VERN",
-      "url": "https://github.com/DEV-VERN/Fluent",
-      "description": "A local AI-powered translation application that delivers high-quality translations without relying on cloud services.",
-      "category": "local-ai",
-      "ownership": "organization",
-      "featured": true,
-      "order": 40,
-      "labels": ["Local translation", "Offline AI", "Desktop app"],
-      "upstream": "NeonMC23/Fluent",
-      "presentation": {
-        "accent": "violet",
-        "monogram": "FL",
-        "motif": "dots"
-      }
-    },
-    {
-      "id": "flux",
-      "name": "Flux",
-      "owner": "NeonMC23",
-      "url": "https://github.com/NeonMC23/Flux",
-      "description": "A native, cross-platform desktop music player in Rust: an Iced GUI and a terminal app sharing one core library and playback engine. Successor to Flow.",
-      "category": "desktop",
-      "ownership": "personal",
-      "featured": true,
-      "order": 50,
-      "labels": ["Native desktop", "Music player", "Iced + TUI"],
-      "presentation": {
-        "accent": "cyan",
-        "monogram": "FX",
-        "motif": "circuit"
-      }
-    },
-    {
-      "id": "lidar-hd-viewer",
-      "name": "LiDAR-HD-Viewer",
-      "owner": "NeonMC23",
-      "url": "https://github.com/NeonMC23/LiDAR-HD-Viewer",
-      "description": "A desktop viewer for .laz and .las LiDAR point clouds with multi-tile loading, LOD rendering, satellite color projection and opaque surface rendering.",
-      "category": "desktop",
-      "ownership": "personal",
-      "featured": true,
-      "order": 60,
-      "labels": ["LiDAR point clouds", "PyQt6 + OpenGL", "Desktop viewer"],
-      "presentation": {
-        "accent": "blue",
-        "monogram": "LV",
-        "motif": "dots"
+      "category": "knowledge",
+      "developers": [
+        {
+          "login": "NeonMC23",
+          "role": "owner",
+          "representative": true
+        },
+        {
+          "login": "OxaC2000",
+          "role": "maintainer",
+          "representative": false
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "confirmed",
+        "evidence": [
+          "NeonMC23/VERN is a live non-fork repository owned by GitHub user NeonMC23; its GitHub Pages homepage is https://neonmc23.github.io/VERN/.",
+          "The former organization fork DEV-VERN/VERN returns HTTP 404; DEV-VERN now exposes only .github as a public repository (verified 2026-12-24).",
+          "GitHub contributors API reports NeonMC23 (283 contributions) and OxaC2000 (72 contributions); local Git history also records OxaC/OxaC2000 commit identities.",
+          "OxaC2000/VERN is a diverged fork (4 ahead / 240 behind on 2026-12-24); no evidence was found that it is an independent community project.",
+          "User approved the catalog-reference replacement DEV-VERN/VERN → NeonMC23/VERN on 2026-12-24. This approves the canonical catalog reference only (ownership personal, upstream removed); it does not authorize repository transfer, modification or immediate publication.",
+          "User confirmed on 2026-12-24 that NeonMC23 is the founder of VERN, is the repository owner and is designated as VERN's principal representative.",
+          "User confirmed on 2026-12-24 that OxaC2000 is a co-maintainer of VERN (represented by role maintainer) and has consented to being credited in the VΞRN showcase."
+        ],
+        "notes": [
+          "Catalog-reference replacement DEV-VERN/VERN → NeonMC23/VERN is approved (2026-12-24); publication was held pending editorial copy and technical-context approval and is now ready following final editorial approval (2026-12-25).",
+          "Attribution confirmed by the user on 2026-12-24: NeonMC23 is founder, repository owner and principal representative; OxaC2000 is co-maintainer (role maintainer) and has consented to credit. Credit order is NeonMC23 then OxaC2000.",
+          "Final editorial description and technical context approved for publication (2026-12-25)."
+        ]
+      },
+      "editorial": {
+        "description": "VΞRN is a static, self-hosted technology knowledge site built to document systems rather than advertise them. It combines guided learning tracks with a JSON-driven reference library, bringing fundamentals and advanced infrastructure topics into one self-hosted place.",
+        "technicalContext": "Vanilla HTML, CSS and JavaScript with Python build and validation scripts; no backend, database, accounts or telemetry. The Tracks engine supports 17 widget types and five exercise types; 2,744 library entries are organised across P1–P15 topic areas. Five public Tracks are complete; Tools remains planned. Google Fonts is the only external runtime service, with system fallbacks defined."
+      },
+      "links": {
+        "docs": null,
+        "projectPage": null
+      },
+      "publication": {
+        "status": "ready",
+        "reasons": []
       }
     },
     {
       "id": "forgecore",
-      "name": "forgeCORE",
-      "owner": "NeonMC23",
-      "url": "https://github.com/NeonMC23/forgeCORE",
-      "description": "The independent foundation beneath RAMforge: a thin, high-performance safe Rust layer over llama.cpp/ggml for execution, context, device and resource primitives.",
+      "repository": {
+        "owner": "NeonMC23",
+        "name": "forgeCORE",
+        "url": "https://github.com/NeonMC23/forgeCORE",
+        "ownership": "personal",
+        "upstream": null
+      },
+      "tier": "featured",
+      "order": 20,
       "category": "local-ai",
-      "ownership": "personal",
-      "featured": false,
-      "order": 70,
-      "labels": ["Native abstraction", "llama.cpp · ggml", "Rust"],
-      "presentation": {
-        "accent": "teal",
-        "monogram": "FC",
-        "motif": "circuit"
+      "developers": [
+        {
+          "login": "NeonMC23",
+          "role": "owner",
+          "representative": true
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "not-required",
+        "evidence": [
+          "NeonMC23/forgeCORE is a live non-fork repository owned by GitHub user NeonMC23; live repository metadata matches the recorded snapshot.",
+          "GitHub contributors API reports NeonMC23 (211 contributions); other commit identities are anonymous agent/automation signatures (ForgeCORE Agent, forgecore-agent, Forge Engineering) with local non-GitHub emails.",
+          "No non-owner human developer is confirmed for forgeCORE; automated/agent identities are not credited as human contributors."
+        ],
+        "notes": [
+          "Credited developer is owner NeonMC23 as maintainer and principal representative.",
+          "Automated/agent commit identities are deliberately not presented as human contributors."
+        ]
+      },
+      "editorial": {
+        "description": "forgeCORE is the independent Rust foundation beneath the RAMforge ecosystem. It provides a thin, safe abstraction over llama.cpp/ggml so higher-level tools can load GGUF models and work with devices, contexts, tensors and inference state without writing native FFI directly.",
+        "technicalContext": "Rust workspace (forge-sys, forge-core and forge-staging) built over a pinned llama.cpp/ggml revision, with integration tests and frozen scalar reference oracles. It covers backend and device discovery, GGUF model loading, contexts, batches, tokenizers, samplers, GPU-offload options, KV/state snapshots and staged or streaming execution paths, with CPU and CUDA/MoE work validated on targeted hardware. Active engineering project with explicit scope boundaries and no tagged release yet; MIT licensed."
+      },
+      "links": {
+        "docs": "https://github.com/NeonMC23/forgeCORE/tree/main/docs",
+        "projectPage": null
+      },
+      "publication": {
+        "status": "ready",
+        "reasons": []
+      }
+    },
+    {
+      "id": "ramforge",
+      "repository": {
+        "owner": "NeonMC23",
+        "name": "RAMforge",
+        "url": "https://github.com/NeonMC23/RAMforge",
+        "ownership": "personal",
+        "upstream": null
+      },
+      "tier": "featured",
+      "order": 30,
+      "category": "local-ai",
+      "developers": [
+        {
+          "login": "NeonMC23",
+          "role": "owner",
+          "representative": true
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "not-required",
+        "evidence": [
+          "NeonMC23/RAMforge is a live non-fork repository owned by GitHub user NeonMC23; live repository metadata matches the recorded snapshot.",
+          "GitHub contributors API reports NeonMC23 (420 contributions); other signatures include anonymous RAMforge Agent (7) and Forge Engineering (3) with local agent/automation emails, plus GitHub users ramforge (5) and P-SOUCHON (2).",
+          "The anonymous RAMforge Agent and Forge Engineering identities are not presented as human contributors; historical commits by users ramforge and P-SOUCHON are not credited because their roles and consent are unconfirmed."
+        ],
+        "notes": [
+          "Credited developer is owner NeonMC23 as maintainer and principal representative.",
+          "Automation/agent identities and unconfirmed external commit signatures are documented but not credited as human developers in this showcase."
+        ]
+      },
+      "editorial": {
+        "description": "RAMforge is the local inference runtime at the centre of the RAMforge ecosystem. It orchestrates model execution, memory and device residency, and the CLI/TUI workflows needed to run GGUF models that may exceed available RAM or VRAM.",
+        "technicalContext": "Rust workspace with ramforge-core, ramforge-runtime and ramforge-cli, consuming forgeCORE through a pinned Git revision. It includes GGUF inspection, file-backed tensor access, bounded LRU caching, a managed memory ledger, staged and out-of-core residency, speculative decoding, profiling, a local JSON-lines service and an optional cgroup v2 hard-memory supervisor. GPU/CUDA and MoE residency work is validated on specific hardware; releases so far are alpha pre-releases and the runtime remains under active development. Apache-2.0."
+      },
+      "links": {
+        "docs": "https://github.com/NeonMC23/RAMforge/tree/main/docs",
+        "projectPage": null
+      },
+      "publication": {
+        "status": "ready",
+        "reasons": []
+      }
+    },
+    {
+      "id": "fluent",
+      "repository": {
+        "owner": "NeonMC23",
+        "name": "Fluent",
+        "url": "https://github.com/NeonMC23/Fluent",
+        "ownership": "personal",
+        "upstream": null
+      },
+      "tier": "featured",
+      "order": 40,
+      "category": "local-ai",
+      "developers": [
+        {
+          "login": "NeonMC23",
+          "role": "owner",
+          "representative": true
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "not-required",
+        "evidence": [
+          "NeonMC23/Fluent is a live non-fork repository owned by GitHub user NeonMC23; live repository metadata matches the recorded snapshot.",
+          "GitHub contributors API lists only NeonMC23 (143 contributions).",
+          "User approved the catalog-reference replacement DEV-VERN/Fluent → NeonMC23/Fluent on 2026-12-24. This approves the canonical catalog reference only (ownership personal, upstream removed); it does not authorize repository transfer, modification or immediate publication."
+        ],
+        "notes": []
+      },
+      "editorial": {
+        "description": "Fluent is a local-first desktop application for translation and local AI chat. It runs translation models and small instruction models on the user's machine, without sending text to a cloud translation or chat service.",
+        "technicalContext": "Rust desktop application using egui/eframe with in-app model management and separate model downloads. Translation supports NLLB-200 1.3B/3.3B, MADLAD-400 3B and SMaLL-100 (up to 202 language variants depending on the model); local chat uses Qwen2.5 0.5B/1.5B Instruct GGUF models. Desktop version v0.2.0 is current; Linux x86-64 is physically validated while Windows/macOS packages are CI-built and not physically runtime-tested. Chat history is session-only. Source is MIT; model licences vary (NLLB-200 is non-commercial)."
+      },
+      "links": {
+        "docs": "https://github.com/NeonMC23/Fluent/tree/main/docs",
+        "projectPage": null
+      },
+      "publication": {
+        "status": "ready",
+        "reasons": []
       }
     },
     {
       "id": "0rbis-7b",
-      "name": "0rbis-7B",
-      "owner": "NeonMC23",
-      "url": "https://github.com/NeonMC23/0rbis-7B",
-      "description": "An offline knowledge box: a local-first web UI for navigating massive datasets — Wikipedia dumps, map tiles, documents and local AI models — without internet.",
+      "repository": {
+        "owner": "NeonMC23",
+        "name": "0rbis-7B",
+        "url": "https://github.com/NeonMC23/0rbis-7B",
+        "ownership": "personal",
+        "upstream": null
+      },
+      "tier": "community-highlight",
+      "order": 10,
       "category": "knowledge",
-      "ownership": "personal",
-      "featured": false,
-      "order": 80,
-      "labels": ["Offline-first", "Local datasets", "Knowledge UI"],
-      "presentation": {
-        "accent": "amber",
-        "monogram": "0B",
-        "motif": "grid"
+      "developers": [
+        {
+          "login": "NeonMC23",
+          "role": "owner",
+          "representative": true
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "not-required",
+        "evidence": [
+          "NeonMC23/0rbis-7B is a live non-fork repository owned by GitHub user NeonMC23; live repository metadata matches the recorded snapshot.",
+          "GitHub contributors API lists only NeonMC23 (12 contributions)."
+        ],
+        "notes": []
+      },
+      "editorial": {
+        "description": "0rbis-7B (TerraBox) is an experimental local-first interface for exploring large offline datasets such as Wikipedia dumps, map tiles, documents and local AI models. It aims to keep search, viewers and local inference in one self-hosted workspace that does not depend on internet services.",
+        "technicalContext": "Plain HTML, CSS and JavaScript front end with a Python FastAPI backend skeleton, SQLite storage and a model-manager abstraction; optional AI dependencies include llama-cpp-python, FAISS, sentence-transformers and Transformers. The repository is an early UI/backend prototype with multiple placeholder or future endpoints, no tagged releases and no license file reported."
+      },
+      "links": {
+        "docs": null,
+        "projectPage": null
+      },
+      "publication": {
+        "status": "ready",
+        "reasons": []
+      }
+    },
+    {
+      "id": "neosense",
+      "repository": {
+        "owner": "NeonMC23",
+        "name": "NeoSense",
+        "url": "https://github.com/NeonMC23/NeoSense",
+        "ownership": "personal",
+        "upstream": null
+      },
+      "tier": "community-highlight",
+      "order": 20,
+      "category": "desktop",
+      "developers": [
+        {
+          "login": "NeonMC23",
+          "role": "owner",
+          "representative": true
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "not-required",
+        "evidence": [
+          "NeonMC23/NeoSense is a live non-fork repository owned by GitHub user NeonMC23; live repository metadata matches the recorded snapshot.",
+          "GitHub contributors API lists only NeonMC23 (180 contributions).",
+          "User approved the catalog-reference replacement DEV-VERN/NeoSense → NeonMC23/NeoSense on 2026-12-24. This approves the canonical catalog reference only (ownership personal, upstream removed); it does not authorize repository transfer, modification or immediate publication."
+        ],
+        "notes": [
+          "Canonical repository replacement DEV-VERN/NeoSense → NeonMC23/NeoSense approved as a catalog reference (2026-12-24)."
+        ]
+      },
+      "editorial": {
+        "description": "NeoSense brings safe, observable fan control to Linux laptops using NBFC as the hardware backend. It wraps NBFC with one supervising daemon, explicit safety policies and recovery behaviour, so manual and profile-based fan changes remain predictable.",
+        "technicalContext": "Rust application with a root neosensed supervisor, Ratatui terminal UI, scriptable CLI with stable JSON output and a shell installer. Supports auto, silent, balanced, maximum and manual modes, temperature-driven profiles, leased fan targets, diagnostics, and systemd notify/watchdog integration. Requires Linux with systemd/hwmon and NBFC 0.5.4+; v2.4.0 and a CachyOS support build are released, with hardware validation concentrated on the documented x86-64 test machine. MIT licensed."
+      },
+      "links": {
+        "docs": "https://github.com/NeonMC23/NeoSense/tree/main/docs",
+        "projectPage": null
+      },
+      "publication": {
+        "status": "ready",
+        "reasons": []
+      }
+    },
+    {
+      "id": "flux",
+      "repository": {
+        "owner": "NeonMC23",
+        "name": "Flux",
+        "url": "https://github.com/NeonMC23/Flux",
+        "ownership": "personal",
+        "upstream": null
+      },
+      "tier": "community-highlight",
+      "order": 30,
+      "category": "desktop",
+      "developers": [
+        {
+          "login": "NeonMC23",
+          "role": "owner",
+          "representative": true
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "not-required",
+        "evidence": [
+          "NeonMC23/Flux is a live non-fork repository owned by GitHub user NeonMC23; live repository metadata matches the recorded snapshot.",
+          "GitHub contributors API returns two entries that both resolve to the NeonMC23 account (321 and 17 contributions); no external contributor is listed."
+        ],
+        "notes": []
+      },
+      "editorial": {
+        "description": "Flux is a native desktop and terminal music player written in Rust. It keeps a self-contained, portable library on disk and exposes the same core catalogue, import pipeline and playback engine through an Iced GUI and a keyboard-first TUI.",
+        "technicalContext": "Rust workspace split across library, audio, provider, platform, app, GUI and TUI crates, using Iced and Crossterm. Features include copy-only import with metadata review, stable artist/album/track identity, playlists, ratings, artwork and lyrics management, queue persistence, crossfade, visualizers and configurable themes and motion. A v0.0.1 pre-release exists, but public release is currently suspended pending manual native UX validation and signing. MIT licensed."
+      },
+      "links": {
+        "docs": "https://github.com/NeonMC23/Flux/tree/main/docs",
+        "projectPage": null
+      },
+      "publication": {
+        "status": "ready",
+        "reasons": []
+      }
+    },
+    {
+      "id": "lidar-hd-viewer",
+      "repository": {
+        "owner": "NeonMC23",
+        "name": "LiDAR-HD-Viewer",
+        "url": "https://github.com/NeonMC23/LiDAR-HD-Viewer",
+        "ownership": "personal",
+        "upstream": null
+      },
+      "tier": "community-highlight",
+      "order": 40,
+      "category": "desktop",
+      "developers": [
+        {
+          "login": "NeonMC23",
+          "role": "owner",
+          "representative": true
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "not-required",
+        "evidence": [
+          "NeonMC23/LiDAR-HD-Viewer is a live non-fork repository owned by GitHub user NeonMC23; live repository metadata matches the recorded snapshot.",
+          "GitHub contributors API lists only NeonMC23 (21 contributions)."
+        ],
+        "notes": []
+      },
+      "editorial": {
+        "description": "LiDAR View is a desktop viewer for .las and .laz LiDAR point clouds, built for inspecting individual tiles or larger multi-tile scenes in interactive 3D. It brings elevation, satellite and LAS classification colouring together with terrain-style surface rendering.",
+        "technicalContext": "Python 3.10+ application using PyQt6, pyqtgraph/PyOpenGL, NumPy, laspy/lazrs and pyproj. Features include asynchronous multi-tile loading with append or replace workflows, per-tile and global point budgets, level-of-detail rendering, classification filters, coordinate scale and offset decoding, caching, and satellite-imagery projection (internet access is required for imagery). Supports Windows, macOS and Linux with OpenGL; v0.1.0 released, with the automated setup script focused on Windows. MIT licensed."
+      },
+      "links": {
+        "docs": null,
+        "projectPage": null
+      },
+      "publication": {
+        "status": "ready",
+        "reasons": []
       }
     },
     {
       "id": "flow",
-      "name": "Flow",
-      "owner": "NeonMC23",
-      "url": "https://github.com/NeonMC23/Flow",
-      "description": "A lightweight, browser-based music player in vanilla JavaScript, HTML and CSS with album organization, real-time filtering and waveform visualization.",
+      "repository": {
+        "owner": "NeonMC23",
+        "name": "Flow",
+        "url": "https://github.com/NeonMC23/Flow",
+        "ownership": "personal",
+        "upstream": null
+      },
+      "tier": null,
+      "order": null,
       "category": "web-apps",
-      "ownership": "personal",
-      "featured": false,
-      "order": 90,
-      "labels": ["Music player", "Vanilla JS", "Web Audio"],
-      "presentation": {
-        "accent": "cyan",
-        "monogram": "FL",
-        "motif": "grid"
+      "developers": [
+        {
+          "login": "NeonMC23",
+          "role": "owner",
+          "representative": true
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "not-required",
+        "evidence": [
+          "NeonMC23/Flow is a live non-fork repository owned by NeonMC23.",
+          "GitHub contributors API lists only NeonMC23 (21 contributions)."
+        ],
+        "notes": [
+          "Attribution is owner-only; excluded from the public showcase by founder decision (2026-12-25)."
+        ]
+      },
+      "editorial": {
+        "description": "A lightweight, browser-based music player in vanilla JavaScript, HTML and CSS with album organization, real-time filtering and waveform visualization.",
+        "technicalContext": null
+      },
+      "links": {
+        "docs": null,
+        "projectPage": null
+      },
+      "publication": {
+        "status": "excluded",
+        "reasons": [
+          "Excluded from the public showcase by founder decision (2026-12-25); retained for internal catalog integrity only."
+        ]
       }
     },
     {
       "id": "neodesk",
-      "name": "NeoDesk",
-      "owner": "NeonMC23",
-      "url": "https://github.com/NeonMC23/NeoDesk",
-      "description": "A customizable browser new-tab dashboard with a live clock, weather widget, smart search, quick links, a built-in terminal and a local settings system.",
+      "repository": {
+        "owner": "NeonMC23",
+        "name": "NeoDesk",
+        "url": "https://github.com/NeonMC23/NeoDesk",
+        "ownership": "personal",
+        "upstream": null
+      },
+      "tier": null,
+      "order": null,
       "category": "web-apps",
-      "ownership": "personal",
-      "featured": false,
-      "order": 100,
-      "labels": ["New-tab dashboard", "LocalStorage", "Productivity"],
-      "presentation": {
-        "accent": "blue",
-        "monogram": "ND",
-        "motif": "grid"
+      "developers": [
+        {
+          "login": "NeonMC23",
+          "role": "owner",
+          "representative": true
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "not-required",
+        "evidence": [
+          "NeonMC23/NeoDesk is a live non-fork repository owned by NeonMC23.",
+          "GitHub contributors API lists only NeonMC23 (44 contributions)."
+        ],
+        "notes": [
+          "Attribution is owner-only; excluded from the public showcase by founder decision (2026-12-25)."
+        ]
+      },
+      "editorial": {
+        "description": "A customizable browser new-tab dashboard with a live clock, weather widget, smart search, quick links, a built-in terminal and a local settings system.",
+        "technicalContext": null
+      },
+      "links": {
+        "docs": null,
+        "projectPage": null
+      },
+      "publication": {
+        "status": "excluded",
+        "reasons": [
+          "Excluded from the public showcase by founder decision (2026-12-25); retained for internal catalog integrity only."
+        ]
       }
     },
     {
       "id": "serpantinum-studio",
-      "name": "Serpantinum-Studio",
-      "owner": "NeonMC23",
-      "url": "https://github.com/NeonMC23/Serpantinum-Studio",
-      "description": "An independent, AGPL-3.0 appearance customization application for the Serpantinum bar that runs standalone or with an experimental patched-Guide integration.",
+      "repository": {
+        "owner": "NeonMC23",
+        "name": "Serpantinum-Studio",
+        "url": "https://github.com/NeonMC23/Serpantinum-Studio",
+        "ownership": "personal",
+        "upstream": null
+      },
+      "tier": null,
+      "order": null,
       "category": "desktop",
-      "ownership": "personal",
-      "featured": false,
-      "order": 110,
-      "labels": ["QML", "Serpantinum bar", "AGPL-3.0"],
-      "presentation": {
-        "accent": "violet",
-        "monogram": "SS",
-        "motif": "plain"
+      "developers": [
+        {
+          "login": "NeonMC23",
+          "role": "owner",
+          "representative": true
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "not-required",
+        "evidence": [
+          "NeonMC23/Serpantinum-Studio is a live non-fork repository owned by NeonMC23.",
+          "GitHub contributors API lists only NeonMC23 (38 contributions)."
+        ],
+        "notes": [
+          "Attribution is owner-only; excluded from the public showcase by founder decision (2026-12-25)."
+        ]
+      },
+      "editorial": {
+        "description": "An independent, AGPL-3.0 appearance customization application for the Serpantinum bar that runs standalone or with an experimental patched-Guide integration.",
+        "technicalContext": null
+      },
+      "links": {
+        "docs": null,
+        "projectPage": null
+      },
+      "publication": {
+        "status": "excluded",
+        "reasons": [
+          "Excluded from the public showcase by founder decision (2026-12-25); retained for internal catalog integrity only."
+        ]
       }
     },
     {
       "id": "neofetch-loader",
-      "name": "NeoFetch-Loader",
-      "owner": "NeonMC23",
-      "url": "https://github.com/NeonMC23/NeoFetch-Loader",
-      "description": "A Bash script that rotates the ASCII logo and matching colors in Fastfetch every time a Konsole terminal opens.",
+      "repository": {
+        "owner": "NeonMC23",
+        "name": "NeoFetch-Loader",
+        "url": "https://github.com/NeonMC23/NeoFetch-Loader",
+        "ownership": "personal",
+        "upstream": null
+      },
+      "tier": null,
+      "order": null,
       "category": "developer-tools",
-      "ownership": "personal",
-      "featured": false,
-      "order": 120,
-      "labels": ["Bash", "Fastfetch", "Terminal setup"],
-      "presentation": {
-        "accent": "teal",
-        "monogram": "NL",
-        "motif": "plain"
+      "developers": [
+        {
+          "login": "NeonMC23",
+          "role": "owner",
+          "representative": true
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "not-required",
+        "evidence": [
+          "NeonMC23/NeoFetch-Loader is a live non-fork repository owned by NeonMC23.",
+          "GitHub contributors API lists only NeonMC23 (3 contributions)."
+        ],
+        "notes": [
+          "Attribution is owner-only; excluded from the public showcase by founder decision (2026-12-25)."
+        ]
+      },
+      "editorial": {
+        "description": "A Bash script that rotates the ASCII logo and matching colors in Fastfetch every time a Konsole terminal opens.",
+        "technicalContext": null
+      },
+      "links": {
+        "docs": null,
+        "projectPage": null
+      },
+      "publication": {
+        "status": "excluded",
+        "reasons": [
+          "Excluded from the public showcase by founder decision (2026-12-25); retained for internal catalog integrity only."
+        ]
       }
     },
     {
       "id": "gitmesh",
-      "name": "GitMesh",
-      "owner": "NeonMC23",
-      "url": "https://github.com/NeonMC23/GitMesh",
-      "description": "Keeps one logical project in a single local directory while its parts live in separate Git repositories, so teams, permissions and CI can be scoped per repo.",
+      "repository": {
+        "owner": "NeonMC23",
+        "name": "GitMesh",
+        "url": "https://github.com/NeonMC23/GitMesh",
+        "ownership": "personal",
+        "upstream": null
+      },
+      "tier": null,
+      "order": null,
       "category": "developer-tools",
-      "ownership": "personal",
-      "featured": false,
-      "order": 130,
-      "labels": ["Git workflow", "Multi-repo", "Rust"],
-      "presentation": {
-        "accent": "orange",
-        "monogram": "GM",
-        "motif": "circuit"
+      "developers": [
+        {
+          "login": "NeonMC23",
+          "role": "owner",
+          "representative": true
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "not-required",
+        "evidence": [
+          "NeonMC23/GitMesh is a live non-fork repository owned by NeonMC23.",
+          "GitHub contributors API lists only NeonMC23 (25 contributions)."
+        ],
+        "notes": [
+          "Attribution is owner-only; excluded from the public showcase by founder decision (2026-12-25)."
+        ]
+      },
+      "editorial": {
+        "description": "Keeps one logical project in a single local directory while its parts live in separate Git repositories, so teams, permissions and CI can be scoped per repo.",
+        "technicalContext": null
+      },
+      "links": {
+        "docs": null,
+        "projectPage": null
+      },
+      "publication": {
+        "status": "excluded",
+        "reasons": [
+          "Excluded from the public showcase by founder decision (2026-12-25); retained for internal catalog integrity only."
+        ]
       }
     },
     {
       "id": "webuilder",
-      "name": "WeBuilder",
-      "owner": "NeonMC23",
-      "url": "https://github.com/NeonMC23/WeBuilder",
-      "description": "A Python static-site builder that turns a declarative build.json file into a complete multi-page website with HTML, component CSS and vanilla JavaScript.",
+      "repository": {
+        "owner": "NeonMC23",
+        "name": "WeBuilder",
+        "url": "https://github.com/NeonMC23/WeBuilder",
+        "ownership": "personal",
+        "upstream": null
+      },
+      "tier": null,
+      "order": null,
       "category": "developer-tools",
-      "ownership": "personal",
-      "featured": false,
-      "order": 140,
-      "labels": ["Static sites", "build.json", "Python"],
-      "presentation": {
-        "accent": "amber",
-        "monogram": "WB",
-        "motif": "grid"
+      "developers": [
+        {
+          "login": "NeonMC23",
+          "role": "owner",
+          "representative": true
+        }
+      ],
+      "attribution": {
+        "status": "verified",
+        "consent": "not-required",
+        "evidence": [
+          "NeonMC23/WeBuilder is a live non-fork repository owned by NeonMC23.",
+          "GitHub contributors API lists only NeonMC23 (26 contributions)."
+        ],
+        "notes": [
+          "Attribution is owner-only; excluded from the public showcase by founder decision (2026-12-25)."
+        ]
+      },
+      "editorial": {
+        "description": "A Python static-site builder that turns a declarative build.json file into a complete multi-page website with HTML, component CSS and vanilla JavaScript.",
+        "technicalContext": null
+      },
+      "links": {
+        "docs": null,
+        "projectPage": null
+      },
+      "publication": {
+        "status": "excluded",
+        "reasons": [
+          "Excluded from the public showcase by founder decision (2026-12-25); retained for internal catalog integrity only."
+        ]
       }
     }
   ]

@@ -1,54 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="298" viewBox="0 0 600 298" role="img" aria-labelledby="card-title card-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
-  <title id="card-title">Fluent — DEV-VERN/Fluent</title>
-  <desc id="card-desc">ORG-OWNED project in the Local AI &amp; Inference category. A local AI-powered translation application that delivers high-quality translations without relying on cloud services. GitHub metadata is currently unavailable.</desc>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E1E1E"/><stop offset="1" stop-color="#131313"/></linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#A99BEA" stop-opacity="0.16"/><stop offset="1" stop-color="#A99BEA" stop-opacity="0"/></radialGradient>
-    <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A99BEA"/><stop offset="0.5" stop-color="#A99BEA" stop-opacity="0.6"/><stop offset="1" stop-color="#A99BEA" stop-opacity="0.1"/></linearGradient>
-    <clipPath id="clip"><rect width="600" height="298" rx="18"/></clipPath>
-    <pattern id="motif" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#FFFFFF" fill-opacity="0.10"/></pattern>
-  </defs>
-  <g clip-path="url(#clip)">
-  <rect width="600" height="298" fill="url(#bg)"/>
-  <rect width="600" height="298" fill="url(#motif)"/>
-  <ellipse cx="570" cy="0" rx="300" ry="210" fill="url(#glow)"/>
-  <rect x="0" y="0" width="4" height="298" fill="url(#rail)"/>
-  <rect x="26" y="24" width="96.717" height="22" rx="11" fill="#FF66C4"/>
-  <text x="74.358" y="38.672" font-size="10.2" fill="#171717" font-weight="800" text-anchor="middle" letter-spacing="1">ORG-OWNED</text>
-  <text x="574" y="38.468" font-size="10.2" fill="#8E8E8A" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.1">LOCAL AI &amp; INFERENCE</text>
-  <text x="26" y="84" font-size="32" fill="#FFFFFF" font-weight="750" letter-spacing="-0.3">Fluent</text>
-  <rect x="518" y="54" width="56" height="56" rx="13" fill="#A99BEA" fill-opacity="0.14" stroke="#A99BEA" stroke-opacity="0.6" stroke-width="1.2"/>
-  <text x="546" y="89.2" font-size="20" fill="#A99BEA" font-weight="800" text-anchor="middle" letter-spacing="0.4">FL</text>
-  <text x="26" y="109" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="500"><tspan fill="#8E8E8A">github.com/</tspan><tspan fill="#F4F4F2">DEV-VERN/Fluent</tspan><tspan fill="#E6B96B">  ·  metadata unavailable (HTTP 404)</tspan></text>
-  <text x="26" y="136" font-size="15.4" fill="#C4C4C0">A local AI-powered translation application that delivers high-quality</text>
-  <text x="26" y="157" font-size="15.4" fill="#C4C4C0">translations without relying on cloud services.</text>
-  <rect x="26" y="171" width="108.354" height="22" rx="11" fill="#1F1F1F" stroke="#303030" stroke-width="1"/>
-  <text x="36" y="185.744" font-size="10.4" fill="#F4F4F2" font-weight="600" letter-spacing="0.3">Local translation</text>
-  <rect x="141.354" y="171" width="69.511" height="22" rx="11" fill="#1F1F1F" stroke="#303030" stroke-width="1"/>
-  <text x="151.354" y="185.744" font-size="10.4" fill="#F4F4F2" font-weight="600" letter-spacing="0.3">Offline AI</text>
-  <rect x="217.865" y="171" width="83.094" height="22" rx="11" fill="#1F1F1F" stroke="#303030" stroke-width="1"/>
-  <text x="227.865" y="185.744" font-size="10.4" fill="#F4F4F2" font-weight="600" letter-spacing="0.3">Desktop app</text>
-  <rect x="26" y="211" width="548" height="46" rx="10" fill="#1F1F1F" stroke="#343434" stroke-width="1"/>
-  <text x="38" y="226" font-size="8.8" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">LANGUAGE</text>
-  <text x="166" y="226" font-size="8.8" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">STARS</text>
-  <line x1="154" y1="221" x2="154" y2="247" stroke="#303030" stroke-width="1"/>
-  <text x="252" y="226" font-size="8.8" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">FORKS</text>
-  <line x1="240" y1="221" x2="240" y2="247" stroke="#303030" stroke-width="1"/>
-  <text x="338" y="226" font-size="8.8" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">LICENSE</text>
-  <line x1="326" y1="221" x2="326" y2="247" stroke="#303030" stroke-width="1"/>
-  <text x="438" y="226" font-size="8.8" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">UPDATED</text>
-  <line x1="426" y1="221" x2="426" y2="247" stroke="#303030" stroke-width="1"/>
-  <text x="38" y="245.5" font-size="13.2" fill="#8E8E8A" font-weight="600">—</text>
-  <polygon points="171,236.2 172.26,239.46 175.76,239.65 173.04,241.86 173.94,245.25 171,243.35 168.06,245.25 168.96,241.86 166.24,239.65 169.74,239.46" fill="#8E8E8A"/>
-  <text x="181" y="245.5" font-size="13.2" fill="#8E8E8A" font-weight="600">—</text>
-  <g fill="none" stroke="#8E8E8A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="253.2" cy="237.8" r="1.65"/><circle cx="260.8" cy="237.8" r="1.65"/><circle cx="257" cy="245" r="1.65"/><path d="M253.2 239.45V240.8Q253.2 242.2 254.7 242.2H259.3Q260.8 242.2 260.8 240.8V239.45"/><path d="M257 242.2V243.35"/></g>
-  <text x="267" y="245.5" font-size="13.2" fill="#8E8E8A" font-weight="600">—</text>
-  <text x="338" y="245.5" font-size="13.2" fill="#8E8E8A" font-weight="600">—</text>
-  <text x="438" y="245.5" font-size="13.2" fill="#8E8E8A" font-weight="600">—</text>
-  <rect x="467.24" y="202.5" width="92.76" height="17" rx="8.5" fill="#1B1B1B" stroke="#303030" stroke-width="1"/>
-  <text x="513.62" y="213.952" font-size="8.2" fill="#8E8E8A" font-weight="600" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="0.9">AUTO · GITHUB</text>
-  <text x="26" y="280" font-size="10.4" fill="#8E8E8A" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="0.9">OWNED BY DEV-VERN</text>
-  <text x="574" y="280" font-size="10.8" fill="#A99BEA" font-weight="700" text-anchor="end" letter-spacing="1">CHECK REPOSITORY →</text>
-  </g>
-  <rect x="0.75" y="0.75" width="598.5" height="296.5" rx="17.25" fill="none" stroke="#323232" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="252" viewBox="0 0 1000 252" role="img" aria-labelledby="card-title card-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="card-title">Fluent — Featured B (Featured)</title>
+  <desc id="card-desc">Fluent — Featured B card, Family B (Masthead, desktop layout). By NeonMC23. 0 stars, 0 forks, primary language Rust.</desc>
+  <rect x="0" y="0" width="1000" height="252" fill="#141414"/>
+  <rect x="0" y="0" width="1000" height="1" fill="#2D2D2D"/>
+  <rect x="0" y="251" width="1000" height="1" fill="#2D2D2D"/>
+  <rect x="480" y="28" width="40" height="2.5" fill="#FF66C4"/>
+  <text x="500" y="52" font-size="11" fill="#FF66C4" font-weight="600" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="2.2">FEATURED PROJECT</text>
+  <text x="500" y="124" font-size="64" fill="#F4F4F2" font-weight="700" text-anchor="middle" letter-spacing="-1.4">Fluent</text>
+  <text x="500" y="160" font-size="18.5" fill="#ADADA8" text-anchor="middle"><tspan fill="#ADADA8">by</tspan><tspan dx="6" fill="#F4F4F2" font-weight="600">NeonMC23</tspan></text>
+  <line x1="64" y1="190" x2="936" y2="190" stroke="#2D2D2D" stroke-width="1"/>
+  <text x="64" y="226" font-size="10.5" fill="#85857F" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">STARS</text>
+  <text x="109.9" y="226" font-size="17" fill="#F4F4F2" font-weight="600">0</text>
+  <line x1="232" y1="205" x2="232" y2="237" stroke="#2D2D2D" stroke-width="1"/>
+  <text x="256" y="226" font-size="10.5" fill="#85857F" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">FORKS</text>
+  <text x="301.9" y="226" font-size="17" fill="#F4F4F2" font-weight="600">0</text>
+  <line x1="424" y1="205" x2="424" y2="237" stroke="#2D2D2D" stroke-width="1"/>
+  <text x="448" y="226" font-size="10.5" fill="#85857F" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">LANGUAGE</text>
+  <circle cx="521.8" cy="221.07" r="4.2" fill="#DEA584" stroke="#85857F" stroke-width="1.1"/>
+  <text x="532" y="226" font-size="17" fill="#F4F4F2" font-weight="600">Rust</text>
 </svg>

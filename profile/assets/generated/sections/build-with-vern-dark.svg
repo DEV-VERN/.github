@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="80" viewBox="0 0 1000 80" role="img" aria-labelledby="banner-title banner-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="banner-title">Build with VΞRN — section banner</title>
+  <desc id="banner-desc">Section banner: Build with VΞRN. Curatorial note: LEARN · SHARE · CONTRIBUTE.</desc>
+  <rect x="0" y="0" width="1000" height="80" fill="#141414"/>
+  <rect x="0" y="0" width="1000" height="1" fill="#2D2D2D"/>
+  <rect x="0" y="79" width="1000" height="1" fill="#2D2D2D"/>
+  <rect x="40" y="35" width="22" height="2.5" fill="#FF66C4"/>
+  <text x="960" y="48" font-size="10.5" fill="#85857F" font-weight="600" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.7">LEARN · SHARE · CONTRIBUTE</text>
+  <text x="76" y="48" font-size="27" fill="#F4F4F2" font-weight="700" letter-spacing="-0.5">Build with VΞRN</text>
+</svg>

@@ -1,53 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="239" viewBox="0 0 600 239" role="img" aria-labelledby="card-title card-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
-  <title id="card-title">0rbis-7B — NeonMC23/0rbis-7B</title>
-  <desc id="card-desc">PERSONAL project in the Knowledge &amp; Learning category. An offline knowledge box: a local-first web UI for navigating massive datasets — Wikipedia dumps, map tiles, documents and local AI models — without internet. GitHub metadata: language HTML, 0 stars, 0 forks, license None, last push 2026-03-15.</desc>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F5F4F0"/></linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#8A6A2E" stop-opacity="0.11"/><stop offset="1" stop-color="#8A6A2E" stop-opacity="0"/></radialGradient>
-    <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A6A2E"/><stop offset="0.5" stop-color="#8A6A2E" stop-opacity="0.6"/><stop offset="1" stop-color="#8A6A2E" stop-opacity="0.1"/></linearGradient>
-    <clipPath id="clip"><rect width="600" height="239" rx="18"/></clipPath>
-    <pattern id="motif" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#1B1B1A" stroke-opacity="0.04" stroke-width="1"/></pattern>
-  </defs>
-  <g clip-path="url(#clip)">
-  <rect width="600" height="239" fill="url(#bg)"/>
-  <rect width="600" height="239" fill="url(#motif)"/>
-  <ellipse cx="570" cy="0" rx="300" ry="210" fill="url(#glow)"/>
-  <rect x="0" y="0" width="4" height="239" fill="url(#rail)"/>
-  <rect x="24" y="22" width="85.911" height="20" rx="10" fill="#A3E635"/>
-  <text x="66.956" y="35.528" font-size="9.8" fill="#171717" font-weight="800" text-anchor="middle" letter-spacing="1">PERSONAL</text>
-  <text x="576" y="35.332" font-size="9.8" fill="#6B6B66" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.1">KNOWLEDGE &amp; LEARNING</text>
-  <text x="24" y="66" font-size="26" fill="#0D0D0C" font-weight="750" letter-spacing="-0.3">0rbis-7B</text>
-  <rect x="532" y="46" width="44" height="44" rx="13" fill="#8A6A2E" fill-opacity="0.14" stroke="#8A6A2E" stroke-opacity="0.6" stroke-width="1.2"/>
-  <text x="554" y="73.76" font-size="16" fill="#8A6A2E" font-weight="800" text-anchor="middle" letter-spacing="0.4">0B</text>
-  <text x="24" y="87" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.4" font-weight="500"><tspan fill="#6B6B66">github.com/</tspan><tspan fill="#1B1B1A">NeonMC23/0rbis-7B</tspan></text>
-  <text x="24" y="113" font-size="14.6" fill="#454541">An offline knowledge box: a local-first web UI for navigating massive datasets —</text>
-  <text x="24" y="132.5" font-size="14.6" fill="#454541">Wikipedia dumps, map tiles, documents and local AI models — without internet.</text>
-  <rect x="24" y="144.5" width="78.915" height="20" rx="10" fill="#F1F0EC" stroke="#DDDCD5" stroke-width="1"/>
-  <text x="34" y="158.028" font-size="9.8" fill="#1B1B1A" font-weight="600" letter-spacing="0.3">Offline-first</text>
-  <rect x="109.915" y="144.5" width="92.64" height="20" rx="10" fill="#F1F0EC" stroke="#DDDCD5" stroke-width="1"/>
-  <text x="119.915" y="158.028" font-size="9.8" fill="#1B1B1A" font-weight="600" letter-spacing="0.3">Local datasets</text>
-  <rect x="209.555" y="144.5" width="87.902" height="20" rx="10" fill="#F1F0EC" stroke="#DDDCD5" stroke-width="1"/>
-  <text x="219.555" y="158.028" font-size="9.8" fill="#1B1B1A" font-weight="600" letter-spacing="0.3">Knowledge UI</text>
-  <rect x="24" y="178.5" width="552" height="42" rx="10" fill="#F1F0EC" stroke="#D8D7D0" stroke-width="1"/>
-  <text x="36" y="192.5" font-size="8.4" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">LANGUAGE</text>
-  <text x="164.934" y="192.5" font-size="8.4" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">STARS</text>
-  <line x1="152.934" y1="188.5" x2="152.934" y2="210.5" stroke="#DDDCD5" stroke-width="1"/>
-  <text x="251.562" y="192.5" font-size="8.4" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">FORKS</text>
-  <line x1="239.562" y1="188.5" x2="239.562" y2="210.5" stroke="#DDDCD5" stroke-width="1"/>
-  <text x="338.19" y="192.5" font-size="8.4" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">LICENSE</text>
-  <line x1="326.19" y1="188.5" x2="326.19" y2="210.5" stroke="#DDDCD5" stroke-width="1"/>
-  <text x="438.92" y="192.5" font-size="8.4" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">UPDATED</text>
-  <line x1="426.92" y1="188.5" x2="426.92" y2="210.5" stroke="#DDDCD5" stroke-width="1"/>
-  <circle cx="40" cy="206.2" r="3.4" fill="#E34C26"/>
-  <text x="50" y="210.5" font-size="12.6" fill="#1B1B1A" font-weight="600">HTML</text>
-  <polygon points="169.93,201.2 171.2,204.46 174.69,204.65 171.98,206.86 172.87,210.25 169.93,208.35 167,210.25 167.89,206.86 165.18,204.65 168.67,204.46" fill="#454541"/>
-  <text x="179.934" y="210.5" font-size="12.6" fill="#1B1B1A" font-weight="600">0</text>
-  <g fill="none" stroke="#454541" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="252.762" cy="202.8" r="1.65"/><circle cx="260.362" cy="202.8" r="1.65"/><circle cx="256.562" cy="210" r="1.65"/><path d="M252.762 204.45V205.8Q252.762 207.2 254.262 207.2H258.862Q260.362 207.2 260.362 205.8V204.45"/><path d="M256.562 207.2V208.35"/></g>
-  <text x="266.562" y="210.5" font-size="12.6" fill="#1B1B1A" font-weight="600">0</text>
-  <text x="338.19" y="210.5" font-size="12.6" fill="#1B1B1A" font-weight="600">None</text>
-  <text x="438.92" y="210.5" font-size="12.6" fill="#1B1B1A" font-weight="600">2026-03-15</text>
-  <rect x="472.36" y="170" width="89.64" height="17" rx="8.5" fill="#F6F5F2" stroke="#DDDCD5" stroke-width="1"/>
-  <text x="517.18" y="181.308" font-size="7.8" fill="#6B6B66" font-weight="600" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="0.9">AUTO · GITHUB</text>
-  </g>
-  <rect x="0.75" y="0.75" width="598.5" height="237.5" rx="17.25" fill="none" stroke="#D9D8D1" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="196" viewBox="0 0 1000 196" role="img" aria-labelledby="card-title card-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="card-title">0rbis-7B — Highlight B (Community Highlight)</title>
+  <desc id="card-desc">0rbis-7B — Highlight B card, Family B (Index Feature, desktop layout). By NeonMC23. 0 stars, 0 forks, primary language HTML. Editorial index 01.</desc>
+  <rect x="0" y="0" width="1000" height="196" fill="#F7F6F3"/>
+  <rect x="0" y="0" width="1000" height="1" fill="#D8D7D0"/>
+  <rect x="0" y="195" width="1000" height="1" fill="#D8D7D0"/>
+  <text x="44" y="38" font-size="10.5" fill="#B80072" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.8">INDEX</text>
+  <text x="38" y="140" font-size="84" fill="#8C887D" font-weight="700" letter-spacing="-1.8">01</text>
+  <line x1="172" y1="30" x2="172" y2="154" stroke="#D8D7D0" stroke-width="1"/>
+  <rect x="198" y="35" width="22" height="2.5" fill="#B80072"/>
+  <text x="232" y="46" font-size="11" fill="#55554F" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.9">COMMUNITY HIGHLIGHT</text>
+  <text x="198" y="96" font-size="44" fill="#1B1B1A" font-weight="700" letter-spacing="-0.9">0rbis-7B</text>
+  <text x="198" y="128" font-size="18" fill="#55554F"><tspan fill="#55554F">by</tspan><tspan dx="6" fill="#1B1B1A" font-weight="600">NeonMC23</tspan></text>
+  <line x1="198" y1="146" x2="960" y2="146" stroke="#D8D7D0" stroke-width="1"/>
+  <text x="198" y="174" font-size="10.5" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">STARS</text>
+  <text x="243.9" y="174" font-size="17" fill="#1B1B1A" font-weight="600">0</text>
+  <line x1="360" y1="158" x2="360" y2="181" stroke="#D8D7D0" stroke-width="1"/>
+  <text x="384" y="174" font-size="10.5" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">FORKS</text>
+  <text x="429.9" y="174" font-size="17" fill="#1B1B1A" font-weight="600">0</text>
+  <line x1="540" y1="158" x2="540" y2="181" stroke="#D8D7D0" stroke-width="1"/>
+  <text x="566" y="174" font-size="10.5" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">LANGUAGE</text>
+  <circle cx="639.8" cy="169.07" r="4.2" fill="#E34C26" stroke="#8C887D" stroke-width="1.1"/>
+  <text x="650" y="174" font-size="17" fill="#1B1B1A" font-weight="600">HTML</text>
 </svg>

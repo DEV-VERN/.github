@@ -1,56 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="319" viewBox="0 0 600 319" role="img" aria-labelledby="card-title card-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
-  <title id="card-title">RAMforge — NeonMC23/RAMforge</title>
-  <desc id="card-desc">PERSONAL project in the Local AI &amp; Inference category. The central local-inference runtime of the RAMforge ecosystem: inference orchestration, memory and device management, model execution and an official CLI over llama.cpp. GitHub metadata: language Rust, 0 stars, 1 forks, license Apache-2.0, last push 2026-12-24.</desc>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F5F4F0"/></linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#4D7C0F" stop-opacity="0.11"/><stop offset="1" stop-color="#4D7C0F" stop-opacity="0"/></radialGradient>
-    <linearGradient id="rail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4D7C0F"/><stop offset="0.5" stop-color="#4D7C0F" stop-opacity="0.6"/><stop offset="1" stop-color="#4D7C0F" stop-opacity="0.1"/></linearGradient>
-    <clipPath id="clip"><rect width="600" height="319" rx="18"/></clipPath>
-    <pattern id="motif" width="72" height="72" patternUnits="userSpaceOnUse" fill="none" stroke="#4D7C0F" stroke-opacity="0.105" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M0 18H26V44H52V72"/><path d="M46 0V10H72"/><path d="M72 58H62V72"/><circle cx="26" cy="18" r="2.4"/><circle cx="52" cy="44" r="2.4"/><circle cx="62" cy="58" r="2.4"/></pattern>
-  </defs>
-  <g clip-path="url(#clip)">
-  <rect width="600" height="319" fill="url(#bg)"/>
-  <rect width="600" height="319" fill="url(#motif)"/>
-  <ellipse cx="570" cy="0" rx="300" ry="210" fill="url(#glow)"/>
-  <rect x="0" y="0" width="4" height="319" fill="url(#rail)"/>
-  <rect x="26" y="24" width="88.153" height="22" rx="11" fill="#A3E635"/>
-  <text x="70.076" y="38.672" font-size="10.2" fill="#171717" font-weight="800" text-anchor="middle" letter-spacing="1">PERSONAL</text>
-  <text x="574" y="38.468" font-size="10.2" fill="#6B6B66" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.1">LOCAL AI &amp; INFERENCE</text>
-  <text x="26" y="84" font-size="32" fill="#0D0D0C" font-weight="750" letter-spacing="-0.3">RAMforge</text>
-  <rect x="518" y="54" width="56" height="56" rx="13" fill="#4D7C0F" fill-opacity="0.14" stroke="#4D7C0F" stroke-opacity="0.6" stroke-width="1.2"/>
-  <text x="546" y="89.2" font-size="20" fill="#4D7C0F" font-weight="800" text-anchor="middle" letter-spacing="0.4">RF</text>
-  <text x="26" y="109" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" font-weight="500"><tspan fill="#6B6B66">github.com/</tspan><tspan fill="#1B1B1A">NeonMC23/RAMforge</tspan></text>
-  <text x="26" y="136" font-size="15.4" fill="#454541">The central local-inference runtime of the RAMforge ecosystem: inference</text>
-  <text x="26" y="157" font-size="15.4" fill="#454541">orchestration, memory and device management, model execution and an</text>
-  <text x="26" y="178" font-size="15.4" fill="#454541">official CLI over llama.cpp.</text>
-  <rect x="26" y="192" width="110.282" height="22" rx="11" fill="#F1F0EC" stroke="#DDDCD5" stroke-width="1"/>
-  <text x="36" y="206.744" font-size="10.4" fill="#1B1B1A" font-weight="600" letter-spacing="0.3">Inference runtime</text>
-  <rect x="143.282" y="192" width="91.021" height="22" rx="11" fill="#F1F0EC" stroke="#DDDCD5" stroke-width="1"/>
-  <text x="153.282" y="206.744" font-size="10.4" fill="#1B1B1A" font-weight="600" letter-spacing="0.3">GGUF models</text>
-  <rect x="241.303" y="192" width="65.591" height="22" rx="11" fill="#F1F0EC" stroke="#DDDCD5" stroke-width="1"/>
-  <text x="251.303" y="206.744" font-size="10.4" fill="#1B1B1A" font-weight="600" letter-spacing="0.3">Rust CLI</text>
-  <rect x="26" y="232" width="548" height="46" rx="10" fill="#F1F0EC" stroke="#D8D7D0" stroke-width="1"/>
-  <text x="38" y="247" font-size="8.8" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">LANGUAGE</text>
-  <text x="166" y="247" font-size="8.8" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">STARS</text>
-  <line x1="154" y1="242" x2="154" y2="268" stroke="#DDDCD5" stroke-width="1"/>
-  <text x="252" y="247" font-size="8.8" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">FORKS</text>
-  <line x1="240" y1="242" x2="240" y2="268" stroke="#DDDCD5" stroke-width="1"/>
-  <text x="338" y="247" font-size="8.8" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">LICENSE</text>
-  <line x1="326" y1="242" x2="326" y2="268" stroke="#DDDCD5" stroke-width="1"/>
-  <text x="438" y="247" font-size="8.8" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1">UPDATED</text>
-  <line x1="426" y1="242" x2="426" y2="268" stroke="#DDDCD5" stroke-width="1"/>
-  <circle cx="42" cy="262.2" r="3.4" fill="#DEA584"/>
-  <text x="52" y="266.5" font-size="13.2" fill="#1B1B1A" font-weight="600">Rust</text>
-  <polygon points="171,257.2 172.26,260.46 175.76,260.65 173.04,262.86 173.94,266.25 171,264.35 168.06,266.25 168.96,262.86 166.24,260.65 169.74,260.46" fill="#454541"/>
-  <text x="181" y="266.5" font-size="13.2" fill="#1B1B1A" font-weight="600">0</text>
-  <g fill="none" stroke="#454541" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="253.2" cy="258.8" r="1.65"/><circle cx="260.8" cy="258.8" r="1.65"/><circle cx="257" cy="266" r="1.65"/><path d="M253.2 260.45V261.8Q253.2 263.2 254.7 263.2H259.3Q260.8 263.2 260.8 261.8V260.45"/><path d="M257 263.2V264.35"/></g>
-  <text x="267" y="266.5" font-size="13.2" fill="#1B1B1A" font-weight="600">1</text>
-  <text x="338" y="266.5" font-size="13.2" fill="#1B1B1A" font-weight="600">Apache-2.0</text>
-  <text x="438" y="266.5" font-size="13.2" fill="#1B1B1A" font-weight="600">2026-12-24</text>
-  <rect x="467.24" y="223.5" width="92.76" height="17" rx="8.5" fill="#F6F5F2" stroke="#DDDCD5" stroke-width="1"/>
-  <text x="513.62" y="234.952" font-size="8.2" fill="#6B6B66" font-weight="600" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="0.9">AUTO · GITHUB</text>
-  <text x="26" y="301" font-size="10.4" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="0.9">INDEPENDENT PROJECT BY NEONMC23</text>
-  <text x="574" y="301" font-size="10.8" fill="#4D7C0F" font-weight="700" text-anchor="end" letter-spacing="1">VIEW REPOSITORY →</text>
-  </g>
-  <rect x="0.75" y="0.75" width="598.5" height="317.5" rx="17.25" fill="none" stroke="#D9D8D1" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="252" viewBox="0 0 1000 252" role="img" aria-labelledby="card-title card-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="card-title">RAMforge — Featured B (Featured)</title>
+  <desc id="card-desc">RAMforge — Featured B card, Family B (Masthead, desktop layout). By NeonMC23. 0 stars, 1 fork, primary language Rust.</desc>
+  <rect x="0" y="0" width="1000" height="252" fill="#F7F6F3"/>
+  <rect x="0" y="0" width="1000" height="1" fill="#D8D7D0"/>
+  <rect x="0" y="251" width="1000" height="1" fill="#D8D7D0"/>
+  <rect x="480" y="28" width="40" height="2.5" fill="#B80072"/>
+  <text x="500" y="52" font-size="11" fill="#B80072" font-weight="600" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="2.2">FEATURED PROJECT</text>
+  <text x="500" y="124" font-size="64" fill="#1B1B1A" font-weight="700" text-anchor="middle" letter-spacing="-1.4">RAMforge</text>
+  <text x="500" y="160" font-size="18.5" fill="#55554F" text-anchor="middle"><tspan fill="#55554F">by</tspan><tspan dx="6" fill="#1B1B1A" font-weight="600">NeonMC23</tspan></text>
+  <line x1="64" y1="190" x2="936" y2="190" stroke="#D8D7D0" stroke-width="1"/>
+  <text x="64" y="226" font-size="10.5" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">STARS</text>
+  <text x="109.9" y="226" font-size="17" fill="#1B1B1A" font-weight="600">0</text>
+  <line x1="232" y1="205" x2="232" y2="237" stroke="#D8D7D0" stroke-width="1"/>
+  <text x="256" y="226" font-size="10.5" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">FORKS</text>
+  <text x="301.9" y="226" font-size="17" fill="#1B1B1A" font-weight="600">1</text>
+  <line x1="424" y1="205" x2="424" y2="237" stroke="#D8D7D0" stroke-width="1"/>
+  <text x="448" y="226" font-size="10.5" fill="#6B6B66" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">LANGUAGE</text>
+  <circle cx="521.8" cy="221.07" r="4.2" fill="#DEA584" stroke="#8C887D" stroke-width="1.1"/>
+  <text x="532" y="226" font-size="17" fill="#1B1B1A" font-weight="600">Rust</text>
 </svg>

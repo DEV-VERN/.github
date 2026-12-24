@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" role="img" aria-labelledby="hero-title hero-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+  <title id="hero-title">VΞRN — Quiet Wordmark</title>
+  <desc id="hero-desc">VΞRN — an independent, open and community-driven technology ecosystem. Centred VΞRN wordmark on a warm paper panel with a discreet former NullSec Community reference and values: open source, digital sovereignty, privacy, community.</desc>
+  <rect x="0" y="0" width="1200" height="280" fill="#141414"/>
+  <rect x="0" y="0" width="1200" height="1" fill="#2D2D2D"/>
+  <rect x="0" y="279" width="1200" height="1" fill="#2D2D2D"/>
+  <text x="56" y="52" font-size="24" fill="#FF66C4" font-weight="600">ø</text>
+  <text x="84" y="49" font-size="12.5" fill="#85857F" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.8">FORMERLY NULLSEC COMMUNITY</text>
+  <text x="600" y="170" font-size="112" fill="#F4F4F2" font-weight="700" letter-spacing="0.8" text-anchor="middle"><tspan fill="#F4F4F2">V</tspan><tspan fill="#FF66C4">Ξ</tspan><tspan fill="#F4F4F2">RN</tspan></text>
+  <text x="600" y="222" font-size="13" fill="#ADADA8" font-weight="600" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="2">OPEN SOURCE  ·  DIGITAL SOVEREIGNTY  ·  PRIVACY  ·  COMMUNITY</text>
+</svg>

@@ -68,6 +68,17 @@ EXPECTED_DISCORD_SHA256 = {
     "profile/assets/generated/discord-widget-light.svg": "ceb1a764bcf1538f2b4bbf3aa191260e27da489ab0b8badaa862d368bed4aff1",
     "profile/assets/generated/discord-widget-dark.svg": "aa9f3a9e0e02029ec9c165bf21b01391b2f98dfbbb9c497f1de6594a7cc48167",
 }
+EXPECTED_PRESERVED_DISCORD_SHA256 = {
+    **EXPECTED_DISCORD_SHA256,
+    "profile/assets/generated/community-identity-light.svg": "26ced455c36484a7c180cc064d2d43aeb5b17864fbbe045d6335fafc52b0f5f2",
+    "profile/assets/generated/community-identity-dark.svg": "ff09fd74185e66eaeb34133cd1ebc55aa347044900711f828bb46454f807c7c5",
+    "profile/assets/generated/community-identity-light-narrow.svg": "ca0f20df0aedf4e8fe2b4756721608da2a8e7b91b7def9b04283540eb8e474ec",
+    "profile/assets/generated/community-identity-dark-narrow.svg": "9a02f41181f3f36327a83178a7de21b726250a26f5db5bd6236250081367d19c",
+    "profile/assets/nav/explore-discord-light.svg": "9788925c856150dc164ab0b71fc8380b95f5e975a122d56ccf051c71cd2714e4",
+    "profile/assets/nav/explore-discord-dark.svg": "b34d7efcdc822173944f4edf03bc7fe2a12ad696e363ff633b63c9ff7a8ce9bd",
+    "profile/assets/nav/explore-discord-light-narrow.svg": "d78d8c50390405877ebcabfd31637d444ccb8f67a2f98357c97de0cb8852d20a",
+    "profile/assets/nav/explore-discord-dark-narrow.svg": "32cc2548f65a3650c74f678c3b4e4d1406b33f5649009be4e03012e54269d645",
+}
 SECTION_IDS = (
     "featured-projects", "community-highlights", "community-projects",
     "build-with-vern", "explore-vern",
@@ -364,9 +375,27 @@ def check_readme(root: Path, catalog: dict, report: Report) -> str:
     pictures = re.findall(r"<picture>.*?</picture>", readme, flags=re.DOTALL)
     img_tags = re.findall(r"<img\b[^>]*>", readme)
     source_tags = re.findall(r"<source\b[^>]*>", readme)
-    missing_alt = [t for t in img_tags if " alt=" not in t or " width=" not in t]
-    report.check("every README <img> has alt and width", len(img_tags) == len(pictures) and len(pictures) > 0 and not missing_alt,
-                 f"{len(pictures)} pictures, {len(img_tags)} images, {len(source_tags)} sources")
+    missing_alt = [t for t in img_tags if ' alt="' not in t]
+    nav_imgs = [t for t in img_tags if 'src="assets/nav/' in t]
+    visual_imgs = [t for t in img_tags if 'src="assets/nav/' not in t]
+    bad_visual_width = [t for t in visual_imgs if ' width="100%"' not in t]
+    bad_nav_width = [t for t in nav_imgs if " width=" in t or "style=" in t.lower()]
+    report.check(
+        "every README <img> has alt; visuals use width=100%; nav controls omit percentage width",
+        len(img_tags) == len(pictures) and len(pictures) > 0 and not missing_alt
+        and not bad_visual_width and not bad_nav_width,
+        f"{len(pictures)} pictures, {len(img_tags)} images ({len(nav_imgs)} intrinsic nav controls), {len(source_tags)} sources",
+    )
+    centered_blocks = re.findall(r'<p align="center">.*?</p>', readme, flags=re.DOTALL)
+    centered_nav = set(re.findall(r'src="(assets/nav/[^"]+)"', "\n".join(b for b in centered_blocks if "assets/nav/" in b)))
+    all_nav = set(re.findall(r'src="(assets/nav/[^"]+)"', readme))
+    nav_blocks = [b for b in centered_blocks if "assets/nav/" in b]
+    ready_count = sum(1 for p in catalog["projects"] if p["publication"]["status"] == "ready")
+    report.check(
+        "project/resource navigation groups are centered and use intrinsic img sizing",
+        centered_nav == all_nav and len(nav_blocks) == ready_count + 1 and len(all_nav) == len(nav_imgs),
+        f"{len(nav_blocks)} centered rows, {len(nav_imgs)} intrinsic controls; no width=100%",
+    )
 
     picture_problems: list[str] = []
     for pic in pictures:
@@ -475,13 +504,13 @@ def check_exclusions_and_frozen(root: Path, catalog: dict, report: Report) -> No
         f"version {metadata.get('version')}, {len(metadata.get('repos', {}))} repos",
     )
     actual_hashes = {}
-    for rel in EXPECTED_DISCORD_SHA256:
+    for rel in EXPECTED_PRESERVED_DISCORD_SHA256:
         target = root / rel
         actual_hashes[rel] = hashlib.sha256(target.read_bytes()).hexdigest() if target.is_file() else "missing"
     report.check(
-        "Discord widget assets remain byte-identical (frozen SHA-256)",
-        actual_hashes == EXPECTED_DISCORD_SHA256,
-        "hashes match light/dark" if actual_hashes == EXPECTED_DISCORD_SHA256 else "; ".join(f"{k}: {v[:12]}" for k, v in actual_hashes.items()),
+        "frozen Discord widget, top identity and Explore Discord assets remain byte-identical",
+        actual_hashes == EXPECTED_PRESERVED_DISCORD_SHA256,
+        "all 10 preserved hashes match" if actual_hashes == EXPECTED_PRESERVED_DISCORD_SHA256 else "; ".join(f"{k}: {v[:12]}" for k, v in actual_hashes.items()),
     )
     icon = catalog["presentation"]["serverIdentity"]
     icon_path = root / icon["asset"]
@@ -552,6 +581,14 @@ def check_github_rendering(root: Path, readme: str, report: Report) -> None:
         "GitHub keeps relative asset paths intact for repository resolution",
         bool(first_imgs) and all('src="assets/' in tag for tag in first_imgs),
         "; ".join(tag[:90] for tag in first_imgs),
+    )
+    rendered_nav_imgs = [tag for tag in re.findall(r'<img\b[^>]*>', rendered) if 'src="assets/nav/' in tag]
+    report.check(
+        "GitHub preserves intrinsic nav/resource widths without full-width expansion",
+        len(rendered_nav_imgs) == len([t for t in re.findall(r'<img\b[^>]*>', readme) if 'src="assets/nav/' in t])
+        and bool(rendered_nav_imgs)
+        and all("width=" not in tag for tag in rendered_nav_imgs),
+        f"{len(rendered_nav_imgs)} nav images rendered with intrinsic SVG dimensions",
     )
     rendered_media = re.findall(r'<source\b[^>]*media="([^"]+)"', rendered)
     report.check(

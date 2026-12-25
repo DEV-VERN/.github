@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="121" height="34" viewBox="0 0 121 34" role="img" aria-labelledby="nav-title nav-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="121" height="32" viewBox="0 0 121 32" role="img" aria-labelledby="nav-title nav-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
   <title id="nav-title">Documentation link</title>
   <desc id="nav-desc">Documentation resource link button (docs).</desc>
-  <rect x="0" y="0" width="121" height="34" rx="9" fill="#F7F6F3"/>
-  <rect x="0.5" y="0.5" width="120" height="33" rx="9" fill="none" stroke="#D8D7D0" stroke-width="1"/>
-  <g fill="none" stroke="#B80072" stroke-width="1.14" stroke-linecap="round" stroke-linejoin="round"><path d="M 13.64 11.96 H 18.2 L 20.6 14.36 V 22.04 H 13.64 Z"/><path d="M 18.2 11.96 V 14.36 H 20.6"/><path d="M 15.08 17 H 19.16"/><path d="M 15.08 19.04 H 19.16"/></g>
-  <text x="28" y="21.14" font-size="11.5" fill="#1B1B1A" font-weight="600">Documentation</text>
+  <rect x="0" y="0" width="121" height="32" rx="9" fill="#F7F6F3"/>
+  <rect x="0.5" y="0.5" width="120" height="31" rx="9" fill="none" stroke="#D8D7D0" stroke-width="1"/>
+  <g fill="none" stroke="#B80072" stroke-width="1.14" stroke-linecap="round" stroke-linejoin="round"><path d="M 13.64 10.96 H 18.2 L 20.6 13.36 V 21.04 H 13.64 Z"/><path d="M 18.2 10.96 V 13.36 H 20.6"/><path d="M 15.08 16 H 19.16"/><path d="M 15.08 18.04 H 19.16"/></g>
+  <text x="28" y="20.14" font-size="11.5" fill="#1B1B1A" font-weight="600">Documentation</text>
 </svg>

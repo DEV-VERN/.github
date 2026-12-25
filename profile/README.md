@@ -60,7 +60,7 @@ Vanilla HTML, CSS and JavaScript with Python build and validation scripts; no ba
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/vern-repository-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/vern-repository-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/vern-repository-dark.svg">
-      <img src="assets/nav/vern-repository-light.svg" alt="Repository: NeonMC23/VERN" width="100%">
+      <img src="assets/nav/vern-repository-light.svg" alt="Repository: NeonMC23/VERN">
     </picture>
   </a>&nbsp;&nbsp;
   <a href="https://neonmc23.github.io/VERN/">
@@ -68,7 +68,7 @@ Vanilla HTML, CSS and JavaScript with Python build and validation scripts; no ba
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/vern-website-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/vern-website-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/vern-website-dark.svg">
-      <img src="assets/nav/vern-website-light.svg" alt="Website: VΞRN" width="100%">
+      <img src="assets/nav/vern-website-light.svg" alt="Website: VΞRN">
     </picture>
   </a>
 </p>
@@ -90,7 +90,7 @@ Rust workspace (forge-sys, forge-core and forge-staging) built over a pinned lla
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/forgecore-repository-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/forgecore-repository-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/forgecore-repository-dark.svg">
-      <img src="assets/nav/forgecore-repository-light.svg" alt="Repository: NeonMC23/forgeCORE" width="100%">
+      <img src="assets/nav/forgecore-repository-light.svg" alt="Repository: NeonMC23/forgeCORE">
     </picture>
   </a>&nbsp;&nbsp;
   <a href="https://github.com/NeonMC23/forgeCORE/tree/main/docs">
@@ -98,7 +98,7 @@ Rust workspace (forge-sys, forge-core and forge-staging) built over a pinned lla
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/forgecore-docs-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/forgecore-docs-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/forgecore-docs-dark.svg">
-      <img src="assets/nav/forgecore-docs-light.svg" alt="Documentation: forgeCORE" width="100%">
+      <img src="assets/nav/forgecore-docs-light.svg" alt="Documentation: forgeCORE">
     </picture>
   </a>
 </p>
@@ -120,7 +120,7 @@ Rust workspace with ramforge-core, ramforge-runtime and ramforge-cli, consuming 
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/ramforge-repository-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/ramforge-repository-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/ramforge-repository-dark.svg">
-      <img src="assets/nav/ramforge-repository-light.svg" alt="Repository: NeonMC23/RAMforge" width="100%">
+      <img src="assets/nav/ramforge-repository-light.svg" alt="Repository: NeonMC23/RAMforge">
     </picture>
   </a>&nbsp;&nbsp;
   <a href="https://github.com/NeonMC23/RAMforge/tree/main/docs">
@@ -128,7 +128,7 @@ Rust workspace with ramforge-core, ramforge-runtime and ramforge-cli, consuming 
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/ramforge-docs-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/ramforge-docs-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/ramforge-docs-dark.svg">
-      <img src="assets/nav/ramforge-docs-light.svg" alt="Documentation: RAMforge" width="100%">
+      <img src="assets/nav/ramforge-docs-light.svg" alt="Documentation: RAMforge">
     </picture>
   </a>
 </p>
@@ -150,7 +150,7 @@ Rust desktop application using egui/eframe with in-app model management and sepa
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/fluent-repository-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/fluent-repository-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/fluent-repository-dark.svg">
-      <img src="assets/nav/fluent-repository-light.svg" alt="Repository: NeonMC23/Fluent" width="100%">
+      <img src="assets/nav/fluent-repository-light.svg" alt="Repository: NeonMC23/Fluent">
     </picture>
   </a>&nbsp;&nbsp;
   <a href="https://github.com/NeonMC23/Fluent/tree/main/docs">
@@ -158,7 +158,7 @@ Rust desktop application using egui/eframe with in-app model management and sepa
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/fluent-docs-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/fluent-docs-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/fluent-docs-dark.svg">
-      <img src="assets/nav/fluent-docs-light.svg" alt="Documentation: Fluent" width="100%">
+      <img src="assets/nav/fluent-docs-light.svg" alt="Documentation: Fluent">
     </picture>
   </a>
 </p>
@@ -189,7 +189,7 @@ Plain HTML, CSS and JavaScript front end with a Python FastAPI backend skeleton,
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/0rbis-7b-repository-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/0rbis-7b-repository-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/0rbis-7b-repository-dark.svg">
-      <img src="assets/nav/0rbis-7b-repository-light.svg" alt="Repository: NeonMC23/0rbis-7B" width="100%">
+      <img src="assets/nav/0rbis-7b-repository-light.svg" alt="Repository: NeonMC23/0rbis-7B">
     </picture>
   </a>&nbsp;&nbsp;
   <a href="https://neonmc23.github.io/0rbis-7B/">
@@ -197,7 +197,7 @@ Plain HTML, CSS and JavaScript front end with a Python FastAPI backend skeleton,
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/0rbis-7b-website-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/0rbis-7b-website-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/0rbis-7b-website-dark.svg">
-      <img src="assets/nav/0rbis-7b-website-light.svg" alt="Website: 0rbis-7B" width="100%">
+      <img src="assets/nav/0rbis-7b-website-light.svg" alt="Website: 0rbis-7B">
     </picture>
   </a>
 </p>
@@ -219,7 +219,7 @@ Rust application with a root neosensed supervisor, Ratatui terminal UI, scriptab
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/neosense-repository-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/neosense-repository-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/neosense-repository-dark.svg">
-      <img src="assets/nav/neosense-repository-light.svg" alt="Repository: NeonMC23/NeoSense" width="100%">
+      <img src="assets/nav/neosense-repository-light.svg" alt="Repository: NeonMC23/NeoSense">
     </picture>
   </a>&nbsp;&nbsp;
   <a href="https://github.com/NeonMC23/NeoSense/tree/main/docs">
@@ -227,7 +227,7 @@ Rust application with a root neosensed supervisor, Ratatui terminal UI, scriptab
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/neosense-docs-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/neosense-docs-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/neosense-docs-dark.svg">
-      <img src="assets/nav/neosense-docs-light.svg" alt="Documentation: NeoSense" width="100%">
+      <img src="assets/nav/neosense-docs-light.svg" alt="Documentation: NeoSense">
     </picture>
   </a>
 </p>
@@ -249,7 +249,7 @@ Rust workspace split across library, audio, provider, platform, app, GUI and TUI
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/flux-repository-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/flux-repository-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/flux-repository-dark.svg">
-      <img src="assets/nav/flux-repository-light.svg" alt="Repository: NeonMC23/Flux" width="100%">
+      <img src="assets/nav/flux-repository-light.svg" alt="Repository: NeonMC23/Flux">
     </picture>
   </a>&nbsp;&nbsp;
   <a href="https://github.com/NeonMC23/Flux/tree/main/docs">
@@ -257,7 +257,7 @@ Rust workspace split across library, audio, provider, platform, app, GUI and TUI
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/flux-docs-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/flux-docs-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/flux-docs-dark.svg">
-      <img src="assets/nav/flux-docs-light.svg" alt="Documentation: Flux" width="100%">
+      <img src="assets/nav/flux-docs-light.svg" alt="Documentation: Flux">
     </picture>
   </a>
 </p>
@@ -279,7 +279,7 @@ Python 3.10+ application using PyQt6, pyqtgraph/PyOpenGL, NumPy, laspy/lazrs and
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/lidar-hd-viewer-repository-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/lidar-hd-viewer-repository-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/lidar-hd-viewer-repository-dark.svg">
-      <img src="assets/nav/lidar-hd-viewer-repository-light.svg" alt="Repository: NeonMC23/LiDAR-HD-Viewer" width="100%">
+      <img src="assets/nav/lidar-hd-viewer-repository-light.svg" alt="Repository: NeonMC23/LiDAR-HD-Viewer">
     </picture>
   </a>
 </p>
@@ -310,7 +310,7 @@ Vanilla HTML, CSS and JavaScript with no framework, package manager or build ste
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/neodesk-repository-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/neodesk-repository-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/neodesk-repository-dark.svg">
-      <img src="assets/nav/neodesk-repository-light.svg" alt="Repository: NeonMC23/NeoDesk" width="100%">
+      <img src="assets/nav/neodesk-repository-light.svg" alt="Repository: NeonMC23/NeoDesk">
     </picture>
   </a>&nbsp;&nbsp;
   <a href="https://neonmc23.github.io/NeoDesk/">
@@ -318,7 +318,7 @@ Vanilla HTML, CSS and JavaScript with no framework, package manager or build ste
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/neodesk-website-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/neodesk-website-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/neodesk-website-dark.svg">
-      <img src="assets/nav/neodesk-website-light.svg" alt="Website: NeoDesk" width="100%">
+      <img src="assets/nav/neodesk-website-light.svg" alt="Website: NeoDesk">
     </picture>
   </a>
 </p>
@@ -340,7 +340,7 @@ Repository contains a step-by-step README, a companion plain-text guide and a bu
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/nullsec-phone-repository-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/nullsec-phone-repository-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/nullsec-phone-repository-dark.svg">
-      <img src="assets/nav/nullsec-phone-repository-light.svg" alt="Repository: W1CHMANOW/NullSec-Phone" width="100%">
+      <img src="assets/nav/nullsec-phone-repository-light.svg" alt="Repository: W1CHMANOW/NullSec-Phone">
     </picture>
   </a>
 </p>
@@ -382,7 +382,7 @@ If you are working on an independent tool, a learning resource or an experiment 
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/explore-website-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/explore-website-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/explore-website-dark.svg">
-      <img src="assets/nav/explore-website-light.svg" alt="VΞRN website — The published VΞRN technology knowledge platform." width="100%">
+      <img src="assets/nav/explore-website-light.svg" alt="VΞRN website — The published VΞRN technology knowledge platform.">
     </picture>
   </a>&nbsp;&nbsp;
   <a href="https://discord.gg/VAK8RP43a9">
@@ -390,7 +390,7 @@ If you are working on an independent tool, a learning resource or an experiment 
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/explore-discord-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/explore-discord-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/explore-discord-dark.svg">
-      <img src="assets/nav/explore-discord-light.svg" alt="Discord community — VΞRN - NullSec Community. Discord community server for questions, knowledge sharing and projects in progress." width="100%">
+      <img src="assets/nav/explore-discord-light.svg" alt="Discord community — VΞRN - NullSec Community. Discord community server for questions, knowledge sharing and projects in progress.">
     </picture>
   </a>&nbsp;&nbsp;
   <a href="https://github.com/DEV-VERN">
@@ -398,7 +398,7 @@ If you are working on an independent tool, a learning resource or an experiment 
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/explore-github-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/explore-github-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/explore-github-dark.svg">
-      <img src="assets/nav/explore-github-light.svg" alt="DEV-VERN GitHub — The organization profile, its repositories and public activity." width="100%">
+      <img src="assets/nav/explore-github-light.svg" alt="DEV-VERN GitHub — The organization profile, its repositories and public activity.">
     </picture>
   </a>&nbsp;&nbsp;
   <a href="https://github.com/NeonMC23">
@@ -406,7 +406,7 @@ If you are working on an independent tool, a learning resource or an experiment 
       <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/nav/explore-maintainer-dark-narrow.svg">
       <source media="(max-width: 640px)" srcset="assets/nav/explore-maintainer-light-narrow.svg">
       <source media="(prefers-color-scheme: dark)" srcset="assets/nav/explore-maintainer-dark.svg">
-      <img src="assets/nav/explore-maintainer-light.svg" alt="NeonMC23 — Personal GitHub account of NeonMC23 — maintainer of DEV-VERN and author of the independent projects." width="100%">
+      <img src="assets/nav/explore-maintainer-light.svg" alt="NeonMC23 — Personal GitHub account of NeonMC23 — maintainer of DEV-VERN and author of the independent projects.">
     </picture>
   </a>
 </p>

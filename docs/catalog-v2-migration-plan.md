@@ -130,7 +130,7 @@ navigation components.
 
 - `python3 -B scripts/catalog_v2.py catalog/projects.json` → valid, 15 records.
 - JSON Schema Draft 2020-12 via ephemeral `jsonschema` → schema valid; catalog 0 errors.
-- Full offline suite: **56 tests, OK** (25 catalog-v2 + 31 generator/renderer/pipeline/verifier tests); deferred
+- Full offline suite: **57 tests, OK** (25 catalog-v2 + 32 generator/renderer/pipeline/verifier tests); deferred
   pre-regeneration mode also passed (2 skipped).
 - `generate_showcase.py --offline --strict` → 160 files generated, 0 written on repeat; `--offline --check` →
   all 160 files up to date.
@@ -143,4 +143,9 @@ navigation components.
   Explore resource cards, and NeoDesk/NullSec Phone Community cards in light/dark desktop/narrow.
 - All 21 unique README URLs returned HTTP 200; `W1CHMANOW/NullSec-Phone` confirmed public non-fork owned by
   User W1CHMANOW; workflow YAML valid with `assets/**` trigger and `profile/assets/nav` staging.
+- Sizing correction: project/docs/website buttons now use intrinsic content-driven widths (caps 184 desktop /
+  164 narrow), heights 36 / 32, and README nav `<img>` tags omit `width="100%"`; top community identity SVGs,
+  frozen widget and Explore Discord card assets remain byte-identical. Representative Repository-only,
+  Repository+Website, Repository+Documentation, all-three and long-label variants were inspected in light/dark
+  desktop/narrow.
 - Public post-push verification recorded in the delivery summary.

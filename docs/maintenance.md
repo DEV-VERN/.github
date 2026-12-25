@@ -149,7 +149,7 @@ headings.
 | Section banner Style B | `profile/assets/generated/sections/<section>-<theme>{,-narrow}.svg` | 20 | 1000×80 / 360×60 |
 | Family B cards | `profile/assets/cards/<id>-<theme>{,-narrow}.svg` | 10 projects × 4 = 40 | Featured 1000×252 / 360×212; Highlight 1000×196 / 360×200; Community 1000×150 / 360×190 |
 | Community identity (top) | `profile/assets/generated/community-identity-<theme>{,-narrow}.svg` | 4 | 460×76 / 320×88 |
-| Project link buttons | `profile/assets/nav/<id>-<slot>-<theme>{,-narrow}.svg` | 18 buttons × 4 = 72 | computed per label; 40 / 34 high |
+| Project link buttons | `profile/assets/nav/<id>-<slot>-<theme>{,-narrow}.svg` | 18 buttons × 4 = 72 | content-driven width capped 184 / 164; 36 / 32 high |
 | Explore resource cards | `profile/assets/nav/explore-<key>-<theme>{,-narrow}.svg` | 4 cards × 4 = 16 | 210×80 / 300×80 |
 | Frozen Discord widget | `profile/assets/generated/discord-widget-<theme>.svg` | 2 | 1000×112 |
 | Metadata snapshot | `profile/assets/generated/metadata.json` | 1 | version 2, ready repos only |
@@ -179,9 +179,12 @@ cards; light/dark for the frozen widget. All SVG paths are self-contained, attri
 2. **Documentation** — secondary outlined pill, only when `links.docs` is a verified HTTPS URL.
 3. **Website** — secondary outlined pill with globe glyph, only when `links.projectPage` is verified.
 
-`render_link_button()` generates desktop and narrow, light and dark SVGs with measured widths; README places
-them in centered inline `<p align="center">` rows of linked `<picture>` elements separated by `&nbsp;&nbsp;`.
-No unavailable resource gets a placeholder.
+`render_link_button()` generates desktop and narrow, light and dark SVGs with intrinsic content-driven widths
+(icon + label + intentional padding), consistent compact heights (**36 desktop / 32 narrow**), and sensible
+caps (**184 desktop / 164 narrow**) with readable font fit/ellipsis for very long labels. README places them in
+centered inline `<p align="center">` rows of linked `<picture>` elements separated by `&nbsp;&nbsp;`; nav `<img>`
+tags deliberately omit `width="100%"` so they never expand to the README container width, wrap naturally on
+narrow layouts, and stay on one line when space allows. No unavailable resource gets a placeholder.
 
 **Explore VΞRN.** `explore_link_specs()` derives the four resource cards: Website (primary accent border),
 Discord, GitHub and Maintainer. Each uses `render_resource_card()` with a restrained eyebrow/title, icon tile,
@@ -280,7 +283,7 @@ documentation, then run tests.
 
 ```bash
 python3 -B scripts/catalog_v2.py catalog/projects.json              # contract validation
-python3 -B -m unittest discover -s tests -v                         # 56 tests
+python3 -B -m unittest discover -s tests -v                         # 57 tests
 python3 -B scripts/generate_showcase.py --offline --strict          # deterministic rebuild
 python3 -B scripts/generate_showcase.py --offline --check           # 160 files up to date
 GH_TOKEN="$(gh auth token)" python3 -B scripts/generate_showcase.py # refresh GitHub metadata, frozen Discord counts
@@ -333,11 +336,11 @@ rename or modification was made.
 | --- | --- | --- |
 | Catalog v2 schema + validator | Implemented | 25 contract tests; JSON Schema Draft 2020-12 valid, catalog 0 errors |
 | Attribution/consent + gates | Implemented/tested | VERN confirmed, NullSec Phone contributor confirmed with external-owner transparency notes, NeoDesk placement, excluded gates, owner-only projects |
-| Navigation + identity renderers | Implemented/tested | 18 project buttons + 4 Explore cards ×4 variants, official icon embedded, no empty links, light/dark/narrow assertions |
+| Navigation + identity renderers | Implemented/tested | 18 project buttons + 4 Explore cards ×4 variants, official icon embedded, no empty links, intrinsic compact sizing/no `width=100%`, long-label caps, light/dark/narrow assertions |
 | Pipeline determinism/stale cleanup | Implemented/tested | 160 generated files; byte equality; stale card/nav/section/identity/overview removal; `--check` no-write; strict/unavailable tests |
-| Verifier | Implemented and passing | Offline + `--github` checks pass; GFM preserves 40 pictures, 118 sources, 40 images, 24 links, 118 media queries, 40 themed-pictures |
+| Verifier | Implemented and passing | Offline + `--github` checks pass; GFM preserves 40 pictures, 118 sources, 40 images, 24 links, 118 media queries, 40 themed-pictures; 22 nav images remain intrinsic (no width expansion) and centered |
 | Exclusions | Verified | 5 excluded records absent from README, assets, metadata and filenames |
-| Frozen Discord widget | Verified | SHA-256 exact for light/dark; renderer/config/counts preserved; online default keeps hashes |
+| Frozen Discord widget & identity assets | Verified | SHA-256 exact for widget light/dark, 4 top identity SVGs and 4 Explore Discord cards; renderer/config/counts preserved; online default keeps hashes |
 | Official server icon | Verified | SHA-256 matches source asset; embedded in 4 top identity SVGs + 4 Explore Discord card variants |
 | Live GitHub profile/assets | Verified after publishing | Check public README, nav/identity assets and Actions run after push |
 

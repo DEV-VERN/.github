@@ -20,7 +20,7 @@ approved, self-contained SVG visual system.
 | Community Highlights | 0rbis-7B, NeoSense, Flux, LiDAR-HD-Viewer |
 | Community Projects | NeoDesk, NullSec Phone |
 | Excluded from showcase | Flow, Serpantinum-Studio, NeoFetch-Loader, GitMesh, WeBuilder |
-| Visual system | **Hero A — Quiet Wordmark** · **Family B** cards · **Banner Style B — Typographic Rule** · GitHub Linguist colour dots · responsive icon link buttons and Explore resource cards |
+| Visual system | **Hero A — Quiet Wordmark** · **Family B** cards · **Banner Style B — Typographic Rule** · GitHub Linguist colour dots · compact intrinsic-width link buttons and Explore resource cards |
 | Community identity | Official **VΞRN - NullSec Community** Discord server icon (`ø` mark) from the Discord CDN, used in a compact top identity strip and in the Explore Discord resource card |
 | Runtime dependencies | None — Python 3.10+ standard library only |
 | Generated outputs | 160 files: 158 SVGs, `profile/README.md`, deterministic `metadata.json` |
@@ -56,10 +56,12 @@ catalog/projects.json ──► scripts/catalog_v2.py (validate)
 - **Excluded records stay internal.** Only `publication.status = ready` projects are fetched, rendered into the
   README/cards/metadata/navigation or allowed into `profile/`. Excluded records remain in `catalog/projects.json`
   for catalog integrity but never appear in generated output.
-- **Navigation components are generated.** Every project gets a centered row of responsive SVG link buttons:
-  a filled primary **Repository** button plus secondary **Documentation** and/or **Website** buttons only when
-  those verified links exist. **Explore VΞRN** uses four larger resource cards with restrained icons; the
-  Discord card uses the official server icon. No empty placeholders or generic status badges are generated.
+- **Navigation components are generated.** Every project gets a centered row of compact, content-sized SVG link
+  buttons (icon + label + padding, height 36 desktop / 32 narrow, capped at 184 / 164 px for long labels): a
+  filled primary **Repository** button plus secondary **Documentation** and/or **Website** buttons only when
+  those verified links exist. README nav images omit `width="100%"` and keep intrinsic SVG dimensions; groups
+  wrap naturally while staying centered. **Explore VΞRN** uses four compact resource cards with restrained
+  icons; the Discord card uses the official server icon. No empty placeholders or status badges are generated.
 - **Official Discord server icon** (`assets/discord-server-icon.png`, SHA-256
   `f20eefd14a7a1a15a8efe05021e4825eaafa74a8b5b7936bcf0693573199431a`) is downloaded from the Discord CDN URL
   recorded in `catalog/projects.json` → `presentation.serverIdentity` and embedded as a data URI in the
@@ -100,7 +102,7 @@ catalog/projects.json ──► scripts/catalog_v2.py (validate)
 │   └── verify_showcase.py                 # reproducibility, catalog, SVG, responsive, link, icon, exclusion checks
 ├── tests/
 │   ├── test_catalog_v2.py                 # Catalog v2 contract/gate tests (25)
-│   └── test_generate_showcase.py          # renderer, navigation, icon, pipeline and verifier tests (31)
+│   └── test_generate_showcase.py          # renderer, navigation, icon, pipeline and verifier tests (32)
 ├── .github/workflows/update-showcase.yml  # scheduled/manual refresh, tests, verification, bot commit
 └── docs/
     ├── maintenance.md                     # operations guide: contract, recipes, automation, validation
@@ -116,7 +118,7 @@ Requirements: Python 3.10+ (CI uses 3.12). Optional: GitHub CLI (`gh`) for an au
 # 1. Validate the catalog contract
 python3 -B scripts/catalog_v2.py catalog/projects.json
 
-# 2. Run the complete offline test suite (56 tests)
+# 2. Run the complete offline test suite (57 tests)
 python3 -B -m unittest discover -s tests -v
 
 # 3. Confirm committed outputs match catalog + snapshot + server icon

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="118" height="40" viewBox="0 0 118 40" role="img" aria-labelledby="nav-title nav-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="118" height="36" viewBox="0 0 118 36" role="img" aria-labelledby="nav-title nav-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
   <title id="nav-title">Repository link</title>
   <desc id="nav-desc">Repository resource link button (repository).</desc>
-  <rect x="0" y="0" width="118" height="40" rx="9" fill="#B80072"/>
-  <g fill="none" stroke="#FFFFFF" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"><circle cx="19.5" cy="15.8" r="1.95"/><circle cx="19.5" cy="24.2" r="1.95"/><circle cx="25.8" cy="17.6" r="1.95"/><path d="M 19.5 17.75 V 22.25"/><path d="M 25.8 19.55 V 21.2 Q 25.8 23.3 23.25 23.3 H 21.45"/></g>
-  <text x="37" y="24.68" font-size="13" fill="#FFFFFF" font-weight="600">Repository</text>
+  <rect x="0" y="0" width="118" height="36" rx="9" fill="#B80072"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="1.425" stroke-linecap="round" stroke-linejoin="round"><circle cx="19.5" cy="13.8" r="1.95"/><circle cx="19.5" cy="22.2" r="1.95"/><circle cx="25.8" cy="15.6" r="1.95"/><path d="M 19.5 15.75 V 20.25"/><path d="M 25.8 17.55 V 19.2 Q 25.8 21.3 23.25 21.3 H 21.45"/></g>
+  <text x="37" y="22.68" font-size="13" fill="#FFFFFF" font-weight="600">Repository</text>
 </svg>

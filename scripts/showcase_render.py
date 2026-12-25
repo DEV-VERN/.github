@@ -69,7 +69,8 @@ BANNER_NOTES = {
 }
 RESOURCE_CARD_DIMENSIONS = {"desktop": (210, 80), "narrow": (300, 80)}
 COMMUNITY_IDENTITY_DIMENSIONS = {"desktop": (460, 76), "narrow": (320, 88)}
-LINK_BUTTON_HEIGHT = {"desktop": 40, "narrow": 34}
+LINK_BUTTON_HEIGHT = {"desktop": 36, "narrow": 32}
+LINK_BUTTON_MAX_WIDTH = {"desktop": 184, "narrow": 164}
 DISCORD_GLYPH_PATH = (
     "M40.575 0C39.9562 1.09866 39.4006 2.2352 38.8954 3.397C34.0967 2.67719 29.2096 2.67719 24.3982 3.397"
     "C23.9057 2.2352 23.3374 1.09866 22.7186 0C18.2104 0.770324 13.8157 2.12155 9.64839 4.02841"
@@ -685,6 +686,7 @@ def _icon_path(kind: str, x: float, y: float, size: float, color: str) -> str:
 
 
 def link_button_dimensions(label: str, kind: str, narrow: bool) -> tuple[int, int]:
+    """Content-driven pill size: icon + label + padding, capped for long labels."""
     font = 11.5 if narrow else 13.0
     pad = 11.0 if narrow else 15.0
     icon = 12.0 if narrow else 15.0
@@ -692,11 +694,15 @@ def link_button_dimensions(label: str, kind: str, narrow: bool) -> tuple[int, in
     text_w = estimate_text_width(label, font, "600")
     width = int(math.ceil(pad * 2 + icon + gap + text_w))
     minimum = 78 if narrow else 96
-    return (max(minimum, width), LINK_BUTTON_HEIGHT["narrow" if narrow else "desktop"])
+    layout = "narrow" if narrow else "desktop"
+    return (
+        min(max(minimum, width), LINK_BUTTON_MAX_WIDTH[layout]),
+        LINK_BUTTON_HEIGHT[layout],
+    )
 
 
 def render_link_button(label: str, kind: str, theme: str, narrow: bool, primary: bool = False) -> str:
-    """Render a responsive link pill with a restrained icon and clear label."""
+    """Render a compact, intrinsic-width link pill with a restrained icon and label."""
     p = TOKENS[theme]
     w, h = link_button_dimensions(label, kind, narrow)
     pad = 11.0 if narrow else 15.0
@@ -713,7 +719,12 @@ def render_link_button(label: str, kind: str, theme: str, narrow: bool, primary:
             f'fill="none" stroke="{p["rule"]}" stroke-width="1"/>'
         )
     body.append(_icon_path(kind, pad, (h - icon) / 2, icon, icon_color))
-    body.append(text_el(pad + icon + gap, h / 2 + font * 0.36, esc(label), font, ink, weight="600"))
+    text_x = pad + icon + gap
+    text_w = w - text_x - pad
+    label_text, label_size = fit_text(
+        label, text_w, font, 10.5 if narrow else 11.0, weight="600"
+    )
+    body.append(text_el(text_x, h / 2 + label_size * 0.36, esc(label_text), label_size, ink, weight="600"))
     return _doc_svg(
         w, h, f"{label} link", f"{label} resource link button ({kind}).", body, id_prefix="nav"
     )
@@ -818,15 +829,16 @@ def render_community_identity(
 # README composition
 # --------------------------------------------------------------------------- #
 
-def _picture(base: str, alt: str, *, narrow: bool = True) -> str:
+def _picture(base: str, alt: str, *, narrow: bool = True, full_width: bool = True) -> str:
     sources = []
     if narrow:
         sources.append(f'  <source media="(prefers-color-scheme: dark) and (max-width: {NARROW_MAX_WIDTH}px)" srcset="{base}-dark-narrow.svg">')
         sources.append(f'  <source media="(max-width: {NARROW_MAX_WIDTH}px)" srcset="{base}-light-narrow.svg">')
     sources.append(f'  <source media="(prefers-color-scheme: dark)" srcset="{base}-dark.svg">')
+    width_attr = ' width="100%"' if full_width else ""
     return (
         "<picture>\n" + "\n".join(sources) + "\n"
-        f'  <img src="{base}-light.svg" alt="{esc(alt)}" width="100%">\n'
+        f'  <img src="{base}-light.svg" alt="{esc(alt)}"{width_attr}>\n'
         "</picture>"
     )
 
@@ -912,7 +924,7 @@ def _link_row(items: list[tuple[str, str, str]]) -> str:
     """Inline responsive picture-link row for GitHub README HTML blocks."""
     lines = ['<p align="center">']
     for index, (url, base, alt) in enumerate(items):
-        picture = _picture(base, alt, narrow=True)
+        picture = _picture(base, alt, narrow=True, full_width=False)
         anchor = [f'  <a href="{esc(url)}">']
         anchor.extend("    " + line for line in picture.splitlines())
         anchor.append("  </a>")

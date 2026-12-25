@@ -6,6 +6,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -25,6 +26,17 @@ DEFER = os.environ.get("SHOWCASE_DEFER_COMMITTED_CHECKS") == "1"
 DISCORD_HASHES = {
     "profile/assets/generated/discord-widget-light.svg": "ceb1a764bcf1538f2b4bbf3aa191260e27da489ab0b8badaa862d368bed4aff1",
     "profile/assets/generated/discord-widget-dark.svg": "aa9f3a9e0e02029ec9c165bf21b01391b2f98dfbbb9c497f1de6594a7cc48167",
+}
+PRESERVED_DISCORD_HASHES = {
+    **DISCORD_HASHES,
+    "profile/assets/generated/community-identity-light.svg": "26ced455c36484a7c180cc064d2d43aeb5b17864fbbe045d6335fafc52b0f5f2",
+    "profile/assets/generated/community-identity-dark.svg": "ff09fd74185e66eaeb34133cd1ebc55aa347044900711f828bb46454f807c7c5",
+    "profile/assets/generated/community-identity-light-narrow.svg": "ca0f20df0aedf4e8fe2b4756721608da2a8e7b91b7def9b04283540eb8e474ec",
+    "profile/assets/generated/community-identity-dark-narrow.svg": "9a02f41181f3f36327a83178a7de21b726250a26f5db5bd6236250081367d19c",
+    "profile/assets/nav/explore-discord-light.svg": "9788925c856150dc164ab0b71fc8380b95f5e975a122d56ccf051c71cd2714e4",
+    "profile/assets/nav/explore-discord-dark.svg": "b34d7efcdc822173944f4edf03bc7fe2a12ad696e363ff633b63c9ff7a8ce9bd",
+    "profile/assets/nav/explore-discord-light-narrow.svg": "d78d8c50390405877ebcabfd31637d444ccb8f67a2f98357c97de0cb8852d20a",
+    "profile/assets/nav/explore-discord-dark-narrow.svg": "32cc2548f65a3650c74f678c3b4e4d1406b33f5649009be4e03012e54269d645",
 }
 EXCLUDED_IDS = ["flow", "gitmesh", "neofetch-loader", "serpantinum-studio", "webuilder"]
 EXCLUDED_NAMES = ["Flow", "GitMesh", "NeoFetch-Loader", "Serpantinum-Studio", "WeBuilder"]
@@ -245,6 +257,52 @@ class RendererTests(unittest.TestCase):
             self.assertNotIn("https://", primary)
         self.assertLess(sr.link_button_dimensions("Website", "website", True)[1],
                         sr.link_button_dimensions("Website", "website", False)[1])
+        self.assertEqual(sr.LINK_BUTTON_HEIGHT, {"desktop": 36, "narrow": 32})
+        self.assertEqual(sr.LINK_BUTTON_MAX_WIDTH, {"desktop": 184, "narrow": 164})
+        for label, kind in (("Repository", "repository"), ("Documentation", "docs"), ("Website", "website")):
+            self.assertEqual(sr.link_button_dimensions(label, kind, False)[1], 36)
+            self.assertEqual(sr.link_button_dimensions(label, kind, True)[1], 32)
+        long_label = "A Very Long Resource Label That Must Stay Readable"
+        self.assertEqual(sr.link_button_dimensions(long_label, "repository", False), (184, 36))
+        self.assertEqual(sr.link_button_dimensions(long_label, "repository", True), (164, 32))
+        long_svg = sr.render_link_button(long_label, "repository", "light", False, primary=True)
+        self.assertIn("…", long_svg)
+        self.assertIn("A Very Long Resource", long_svg)
+        self.assertIn('width="184" height="36"', long_svg)
+
+    def test_compact_nav_representative_combinations_and_centered_intrinsic_markup(self):
+        # Representative combinations: repository only, +website, +documentation, and all three.
+        combos = [
+            ("nullsec-phone", [("repository", "Repository")]),
+            ("vern", [("repository", "Repository"), ("website", "Website")]),
+            ("forgecore", [("repository", "Repository"), ("docs", "Documentation")]),
+        ]
+        for pid, expected in combos:
+            self.assertEqual([(s["slot"], s["label"]) for s in sr.project_link_specs(self.by_id[pid])], expected)
+        three = copy.deepcopy(self.by_id["forgecore"])
+        three["links"]["projectPage"] = "https://example.org/forgecore"
+        specs3 = sr.project_link_specs(three)
+        self.assertEqual([s["slot"] for s in specs3], ["repository", "docs", "website"])
+        widths = [sr.link_button_dimensions(s["label"], s["kind"], True)[0] for s in specs3]
+        self.assertEqual([sr.link_button_dimensions(s["label"], s["kind"], False)[1] for s in specs3], [36, 36, 36])
+        self.assertEqual([sr.link_button_dimensions(s["label"], s["kind"], True)[1] for s in specs3], [32, 32, 32])
+        self.assertLess(sum(widths) + 16, 360)  # three narrow buttons fit one 360px line with balanced gaps
+        readme = sr.render_readme(self.catalog, self.metadata)
+        nav_img_tags = re.findall(r'<img\b[^>]*src="assets/nav/[^"]+"[^>]*>', readme)
+        self.assertEqual(len(nav_img_tags), 22)
+        for tag in nav_img_tags:
+            self.assertIn(' alt="', tag)
+            self.assertNotIn(" width=", tag)
+            self.assertNotIn("style=", tag)
+        # Non-nav visuals remain full-width as approved.
+        for tag in re.findall(r'<img\b[^>]*>', readme):
+            if 'src="assets/nav/' not in tag:
+                self.assertIn(' width="100%"', tag)
+        # Nav rows are centered and every button/card sits inside one of them.
+        rows = [block for block in re.findall(r'<p align="center">.*?</p>', readme, flags=re.DOTALL) if "assets/nav/" in block]
+        self.assertEqual(len(rows), 11)
+        self.assertIn("VΞRN - NullSec Community", readme.split("## About VΞRN", 1)[0])
+        self.assertIn('assets/generated/community-identity-light.svg" alt="VΞRN - NullSec Community', readme.split("## About VΞRN", 1)[0])
 
     def test_resource_cards_and_official_server_icon_embedding(self):
         icon_uri = gen.load_server_icon_data_uri(self.catalog, ROOT)
@@ -395,9 +453,10 @@ class BuildAndPipelineTests(unittest.TestCase):
         return next(p["repository"]["name"] for p in self.catalog["projects"] if p["id"] == pid)
 
     def test_discord_widget_is_byte_identical_to_frozen_assets(self):
-        for rel, expected in DISCORD_HASHES.items():
+        for rel, expected in PRESERVED_DISCORD_HASHES.items():
             self.assertIn(rel, self.outputs)
             self.assertEqual(hashlib.sha256(self.outputs[rel]).hexdigest(), expected, rel)
+            self.assertEqual(hashlib.sha256((ROOT / rel).read_bytes()).hexdigest(), expected, rel)
 
     def test_discord_widget_unavailable_fallback_is_neutral(self):
         config = self.catalog["presentation"]["discord"]

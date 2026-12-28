@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="190" viewBox="0 0 360 190" role="img" aria-labelledby="card-title card-desc" font-family="Inter, 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif">
   <title id="card-title">NullSec Phone — Community B (Community)</title>
-  <desc id="card-desc">NullSec Phone — Community B card, Family B (Index Row, narrow layout). By W1CHMANOW and NeonMC23. 0 stars, 1 fork, primary language not reported. Editorial index 02.</desc>
+  <desc id="card-desc">NullSec Phone — Community B card, Family B (Index Row, narrow layout). By W1CHMANOW and NeonMC23. 0 stars, 2 forks, primary language not reported. Editorial index 02.</desc>
   <rect x="0" y="0" width="360" height="190" fill="#141414"/>
   <rect x="0" y="0" width="360" height="1" fill="#2D2D2D"/>
   <rect x="0" y="189" width="360" height="1" fill="#2D2D2D"/>
@@ -16,5 +16,5 @@
   <text x="20" y="170" font-size="10.5" fill="#85857F" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">STARS</text>
   <text x="65.9" y="170" font-size="15.5" fill="#F4F4F2" font-weight="600">0</text>
   <text x="184" y="170" font-size="10.5" fill="#85857F" font-weight="600" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" letter-spacing="1.6">FORKS</text>
-  <text x="229.9" y="170" font-size="15.5" fill="#F4F4F2" font-weight="600">1</text>
+  <text x="229.9" y="170" font-size="15.5" fill="#F4F4F2" font-weight="600">2</text>
 </svg>

@@ -327,7 +327,7 @@ Vanilla HTML, CSS and JavaScript with no framework, package manager or build ste
   <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/cards/nullsec-phone-dark-narrow.svg">
   <source media="(max-width: 640px)" srcset="assets/cards/nullsec-phone-light-narrow.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/cards/nullsec-phone-dark.svg">
-  <img src="assets/cards/nullsec-phone-light.svg" alt="NullSec Phone — Community card. By W1CHMANOW and NeonMC23. 0 stars, 1 fork, primary language not reported. Editorial index 02." width="100%">
+  <img src="assets/cards/nullsec-phone-light.svg" alt="NullSec Phone — Community card. By W1CHMANOW and NeonMC23. 0 stars, 2 forks, primary language not reported. Editorial index 02." width="100%">
 </picture>
 
 NullSec Phone is a practical guide and toolkit for reclaiming a Xiaomi Redmi Note 5A (ugglite) as a customizable, privacy-focused Android device. It documents bootloader unlocking, OrangeFox Recovery, flashing a compatible custom ROM and configuring offline, open-source tools.
